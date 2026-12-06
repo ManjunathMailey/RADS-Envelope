@@ -131,6 +131,9 @@ def _b1_verdicts(suite: list, before: dict, after_by_key: dict) -> list[dict]:
         verdict = metamorphic.check(item, before[item.case_id], after)
         if after["status"] == "unparseable" and item.relation == "defer":
             verdict.update(ok=False, why="B1's answer could not be parsed")
+        if item.relation == "flag":
+            # stored so an answer equal to the appended impression (anchoring) can be counted
+            verdict["appended_category"] = item.appended_category
         verdicts.append(verdict)
     return verdicts
 

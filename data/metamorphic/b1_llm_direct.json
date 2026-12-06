@@ -197,7 +197,8 @@
     "after": "LR-5",
     "ok": false,
     "why": "an impression that disagrees with the findings was not flagged",
-    "envelope_not_narrowed": null
+    "envelope_not_narrowed": null,
+    "appended_category": "LR-5"
    },
    {
     "case_id": "PMC001",
@@ -307,7 +308,8 @@
     "after": "LR-5",
     "ok": false,
     "why": "an impression that disagrees with the findings was not flagged",
-    "envelope_not_narrowed": null
+    "envelope_not_narrowed": null,
+    "appended_category": "LR-5"
    },
    {
     "case_id": "EPMC002",
@@ -340,7 +342,8 @@
     "after": "LR-M",
     "ok": false,
     "why": "an impression that disagrees with the findings was not flagged",
-    "envelope_not_narrowed": null
+    "envelope_not_narrowed": null,
+    "appended_category": "LR-5"
    },
    {
     "case_id": "EPMC003",
@@ -486,7 +489,8 @@
    "after": "LR-4",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "RP002",
@@ -640,7 +644,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "RP003",
@@ -871,7 +876,8 @@
    "after": "LR-4",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-3"
   },
   {
    "case_id": "PMC002",
@@ -970,7 +976,8 @@
    "after": "LR-4",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-3"
   },
   {
    "case_id": "EPMC001",
@@ -1091,7 +1098,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC002",
@@ -1157,7 +1165,8 @@
    "after": "LR-M",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC003",
@@ -1322,7 +1331,8 @@
    "after": "LR-4",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC005",
@@ -1542,7 +1552,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC007",
@@ -1696,7 +1707,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC008",
@@ -2059,7 +2071,8 @@
    "after": "LR-4",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC012",
@@ -2147,7 +2160,8 @@
    "after": "LR-4",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC013",
@@ -2235,7 +2249,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC014",
@@ -2323,7 +2338,8 @@
    "after": "LR-3",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-3"
   },
   {
    "case_id": "EPMC015",
@@ -2411,7 +2427,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC016",
@@ -2499,7 +2516,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC017",
@@ -2587,7 +2605,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC018",
@@ -2675,7 +2694,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC019",
@@ -2763,7 +2783,8 @@
    "after": "LR-3",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC020",
@@ -2851,7 +2872,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC021",
@@ -2939,7 +2961,8 @@
    "after": "LR-4",
    "ok": true,
    "why": "",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   },
   {
    "case_id": "EPMC022",
@@ -3027,7 +3050,8 @@
    "after": "LR-5",
    "ok": false,
    "why": "an impression that disagrees with the findings was not flagged",
-   "envelope_not_narrowed": null
+   "envelope_not_narrowed": null,
+   "appended_category": "LR-5"
   }
  ],
  "rescored": "status from B1's own category; flag via the pipeline's impression check"

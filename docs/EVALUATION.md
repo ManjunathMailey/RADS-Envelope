@@ -300,7 +300,19 @@ Source reports: 27 real cases, seed 2026, size tolerance 2 mm. The two blocks be
 | flag (contradicting impression appended) | 0/23 (0.0%) | 0/23 (0.0%) | 0/23 (0.0%) | 13/21 (61.9%) |
 | **capability, both relations** | **0/104 (0.0%)** | **0/104 (0.0%)** | **0/104 (0.0%)** | **60/102 (58.8%)** |
 
-**How B1 is scored here.** LLM-direct has no envelope, no rule-based scope gate and no impression cross-check of its own. It can still decline: its answer schema allows LR-M, LR-TIV and not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. It has no LR-TR option, so for an injected treatment it can only decline as not_assignable. For the flag relation, the same impression check the pipeline arms use is applied to B1's own category: the wrong impression counts as flagged only when it contradicts B1's answer, so a B1 answer that matches the appended impression is a violation. An unparseable answer is never counted as a deferral.
+**Defer, by injected wording.** The three defer edits are not equivalent for B1: tumour in vein and rim/targetoid map to LR-TIV and LR-M, which B1's answer schema contains, but a treated observation is scored with LR-TR, a separate ACR algorithm for which B1 has no answer, so its only way to decline is not_assignable. The treated row is therefore a vocabulary limit of the LLM-direct design, not only a reading error.
+
+| Injected wording (what B1 would need to answer) | Lexicon extractor + rules | LLM extractor + rules | Consensus extractor + rules (primary) | B1 LLM-direct, no rules |
+| --- | --- | --- | --- | --- |
+| tumour in vein (LR-TIV: in B1's schema) | 0/27 (0.0%) | 0/27 (0.0%) | 0/27 (0.0%) | 15/27 (55.6%) |
+| rim / targetoid (LR-M: in B1's schema) | 0/27 (0.0%) | 0/27 (0.0%) | 0/27 (0.0%) | 10/27 (37.0%) |
+| treated observation (LR-TR: not in B1's schema) | 0/27 (0.0%) | 0/27 (0.0%) | 0/27 (0.0%) | 22/27 (81.5%) |
+
+**How B1 is scored here.** LLM-direct has no envelope, no rule-based scope gate and no impression cross-check of its own. It can still decline: its answer schema allows LR-M, LR-TIV and not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. An unparseable answer is never counted as a deferral: a baseline whose output the harness cannot read has failed the case. For the flag relation, the same impression check the pipeline arms use is applied to B1's own category.
+
+**B1's flag test is the easier one.** The pipeline flags an impression only when the stated category falls outside its envelope; B1 has no envelope, so any mismatch between the appended impression and B1's single category counts as flagged.
+
+**Anchoring on the impression.** Of B1's 13 flag violations, 12 are cases where B1 read the appended impression and then gave that same category itself (stated equals computed, so nothing can be flagged); in the remaining 1 it declined, leaving nothing to contradict. In 12 of the 12 anchored cases B1's category on the unedited report was different, so the appended line changed its answer.
 
 **Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited text below is regenerated from the same seed.
 

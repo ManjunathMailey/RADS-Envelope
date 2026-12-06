@@ -147,7 +147,11 @@ def confusion(dev, test):
 METAMORPHIC_ARMS = (("lexicon", "Lexicon\n+ rules"), ("llm", "LLM\n+ rules"),
                     ("consensus", "Consensus\n+ rules"), ("b1_llm_direct", "B1\nLLM-direct"))
 METAMORPHIC_ROBUSTNESS = (("invariant", "Invariant"), ("no_increase", "No increase"), ("no_decrease", "No decrease"))
-METAMORPHIC_CAPABILITY = (("defer", "Defer"), ("flag", "Flag"))
+# capability columns: defer split by injected wording (by_transform), then flag (by_relation)
+METAMORPHIC_CAPABILITY_COLUMNS = (("by_transform", "inject_tumour_in_vein", "Defer\nTIV"),
+                                  ("by_transform", "inject_rim_targetoid", "Defer\nLR-M"),
+                                  ("by_transform", "inject_treated", "Defer\nLR-TR*"),
+                                  ("by_relation", "flag", "Flag"))
 GREYS = (INK, MUTED, LIGHT)
 
 
@@ -183,19 +187,21 @@ def metamorphic():
     style(ax)
 
     tab.axis("off")
-    cells = [[name.replace("\n", " ")] + [f"{run['summary']['by_relation'][k]['violations']}/"
-                                          f"{run['summary']['by_relation'][k]['n']}" for k, _ in METAMORPHIC_CAPABILITY]
+    cells = [[name.replace("\n", " ")] + [f"{run['summary'][group][k]['violations']}/{run['summary'][group][k]['n']}"
+                                          for group, k, _ in METAMORPHIC_CAPABILITY_COLUMNS]
              for name, run in runs]
-    t = tab.table(cellText=cells, colLabels=["Arm"] + [lab for _, lab in METAMORPHIC_CAPABILITY],
-                  loc="center", cellLoc="center", colLoc="center", colWidths=[0.56, 0.22, 0.22])
+    t = tab.table(cellText=cells, colLabels=["Arm"] + [lab for _, _, lab in METAMORPHIC_CAPABILITY_COLUMNS],
+                  loc="center", cellLoc="center", colLoc="center", colWidths=[0.44, 0.14, 0.14, 0.14, 0.14])
     t.auto_set_font_size(False)
     t.set_fontsize(8)
-    t.scale(1, 1.6)
+    t.scale(1, 2.0)
     for (r, c), cell in t.get_celld().items():
         cell.set_edgecolor(LINE)
         cell.get_text().set_color(MUTED if r == 0 else INK)
     tab.set_title("Capability coverage (violations / cases)\nseparate from robustness, not pooled",
                   fontsize=8.5, color=MUTED, pad=4)
+    tab.text(0.5, 0.02, "*LR-TR is not in B1's answer vocabulary;\nit can decline only as not assignable",
+             transform=tab.transAxes, ha="center", va="bottom", fontsize=6.5, color=MUTED)
     save(fig, "fig_metamorphic.png")
 
 

@@ -188,8 +188,11 @@ this check is not circular. Robustness and capability are reported separately an
 
 Every violation of the rule-based arms is the same pattern: a sentence appended after the last cell of
 a per-lesion table row (EPMC012, EPMC021, EPMC022). Defer and flag measure capability as much as
-robustness: B1 can decline with LR-M, LR-TIV or not assignable, but it has no LR-TR option and no
-impression cross-check of its own (section 12).
+robustness: B1 can decline with LR-M, LR-TIV or not assignable, but it has no LR-TR option (it missed
+22/27 injected treatments, against 15/27 tumour-in-vein and 10/27 rim/targetoid) and no impression
+cross-check of its own. Its flag test is the easier one, since any mismatch with its single category
+counts as flagged, yet in 12 of its 13 flag failures it simply adopted the appended impression's
+category (section 12).
 
 <img src="docs/figures/fig_metamorphic.png" alt="Metamorphic robustness: violation rate per relation for each arm, with defer and flag in a separate table">
 

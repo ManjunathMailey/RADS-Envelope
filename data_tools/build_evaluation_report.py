@@ -394,6 +394,9 @@ METAMORPHIC_ROBUSTNESS = (("invariant", "invariant (meaning-preserving edit: cat
                           ("no_decrease", "no decrease (observation enlarged)"))
 METAMORPHIC_CAPABILITY = (("defer", "defer (LR-TIV / LR-TR / LR-M wording injected)"),
                           ("flag", "flag (contradicting impression appended)"))
+METAMORPHIC_DEFER_TRANSFORMS = (("inject_tumour_in_vein", "tumour in vein (LR-TIV: in B1's schema)"),
+                                ("inject_rim_targetoid", "rim / targetoid (LR-M: in B1's schema)"),
+                                ("inject_treated", "treated observation (LR-TR: not in B1's schema)"))
 METAMORPHIC_EXAMPLES_PER_ARM = 8
 
 
@@ -475,15 +478,40 @@ def metamorphic_section() -> list[str]:
                   "contradicting-impression edit is generated only when the arm's own category leaves a category the "
                   "findings cannot support, so its count differs between arms.", ""]
     lines += table(METAMORPHIC_CAPABILITY, "capability, both relations")
-    if runs.get("b1_llm_direct"):
+    lines += ["", "**Defer, by injected wording.** The three defer edits are not equivalent for B1: tumour in vein and "
+                  "rim/targetoid map to LR-TIV and LR-M, which B1's answer schema contains, but a treated observation "
+                  "is scored with LR-TR, a separate ACR algorithm for which B1 has no answer, so its only way to "
+                  "decline is not_assignable. The treated row is therefore a vocabulary limit of the LLM-direct "
+                  "design, not only a reading error.", "",
+              "| Injected wording (what B1 would need to answer) | " + " | ".join(n for _, n in METAMORPHIC_ARMS) + " |",
+              "| --- |" + " --- |" * len(METAMORPHIC_ARMS)]
+    for transform, label in METAMORPHIC_DEFER_TRANSFORMS:
+        lines.append(f"| {label} | " + " | ".join(fmt(runs[a]["summary"]["by_transform"].get(transform)) if runs[a]
+                                                else "pending" for a, _ in METAMORPHIC_ARMS) + " |")
+    b1 = runs.get("b1_llm_direct")
+    if b1:
+        flags = [v for v in b1["verdicts"] if v["relation"] == "flag"]
+        failed = [v for v in flags if not v["ok"]]
+        anchored = [v for v in failed if v.get("appended_category") and v["after"] == v["appended_category"]]
+        declined = [v for v in failed if v["after"] in ("LR-M", "LR-TIV", "not_assignable")]
         lines += ["", "**How B1 is scored here.** LLM-direct has no envelope, no rule-based scope gate and no impression "
                       "cross-check of its own. It can still decline: its answer schema allows LR-M, LR-TIV and "
-                      "not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. It has "
-                      "no LR-TR option, so for an injected treatment it can only decline as not_assignable. For the flag "
-                      "relation, the same impression check the pipeline arms use is applied to B1's own category: the "
-                      "wrong impression counts as flagged only when it contradicts B1's answer, so a B1 answer that "
-                      "matches the appended impression is a violation. An unparseable answer is never counted as a "
-                      "deferral."]
+                      "not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. An "
+                      "unparseable answer is never counted as a deferral: a baseline whose output the harness cannot "
+                      "read has failed the case. For the flag relation, the same impression check the pipeline arms "
+                      "use is applied to B1's own category.", "",
+                  "**B1's flag test is the easier one.** The pipeline flags an impression only when the stated "
+                  "category falls outside its envelope; B1 has no envelope, so any mismatch between the appended "
+                  "impression and B1's single category counts as flagged.", ""]
+        if "appended_category" in (flags[0] if flags else {}):
+            lines.append(f"**Anchoring on the impression.** Of B1's {len(failed)} flag violations, {len(anchored)} "
+                         "are cases where B1 read the appended impression and then gave that same category itself "
+                         "(stated equals computed, so nothing can be flagged)"
+                         + (f"; in the remaining {len(declined)} it declined, leaving nothing to contradict."
+                            if declined else ".")
+                         + f" In {sum(v['before'] != v['after'] for v in anchored)} of the {len(anchored)} anchored "
+                         "cases B1's category on the unedited report was different, so the appended line changed "
+                         "its answer.")
     lines += ["", "**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited "
                   "text below is regenerated from the same seed.", ""]
     texts = _metamorphic_texts(first["seed"])
