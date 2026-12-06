@@ -296,6 +296,8 @@ Source reports: 27 real cases, seed 2026, size tolerance 2 mm. Edited reports ge
 
 Ours-consensus, the pre-registered primary arm, has 3 violations against 2 (lexicon) and 1 (LLM): its violations are exactly the union of its two extractors', because consensus unions their failure modes rather than cancelling them, so on this metric it cannot beat its best component.
 
+**EPMC022 is an open violation.** Its mechanism differs from the lexicon's table-row failure: after the appended sentence the LLM extractor returns APHE as absent with no evidence, although the row still reads APHE: Yes, and 11.1 mm with washout alone is LR-3 (LR-5 to LR-3). A planned schema check (a feature asserted present or absent with empty evidence becomes not documented) will not clear it: under the ACR tie-break not documented resolves to absent, so the category stays LR-3 and the invariant stays violated. The check would only widen the envelope honestly. This violation is reported as open, with its mechanism named, and is not expected to be fixed.
+
 **Capability coverage, reported separately.** These relations test whether an arm has a deferral path and an impression cross-check, so they measure capability as much as robustness.
 
 | Relation | Lexicon extractor + rules | LLM extractor + rules | Consensus extractor + rules (primary) | B1 LLM-direct, no rules |
@@ -321,7 +323,7 @@ B1 produced a parseable answer on all 27 unedited reports. Its smaller flag deno
 | rim / targetoid (LR-M: in B1's schema) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 10/27 (37.0%; 21.5 to 55.8) |
 | treated observation (LR-TR: not in B1's schema) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 22/27 (81.5%; 63.3 to 91.8) |
 
-B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoid cases are reachable with its vocabulary, and it deferred on 29 of those 54, so it also fails 25 deferrals it has the words for: the LR-TR gap does not explain the result on its own.
+B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoid cases are reachable with its vocabulary, and it deferred on 29 of those 54, so it also fails 25 deferrals it has the words for: the LR-TR gap does not explain the result on its own. Only the treated row (22/27) is a vocabulary limit; the tumour-in-vein (15/27) and rim/targetoid (10/27) failures are not. The pooled defer rate hides that B1 is unreliable even where it is capable, which is the more damaging of the two findings.
 
 **How B1 is scored here.** LLM-direct has no envelope, no rule-based scope gate and no impression cross-check of its own. It can still decline: its answer schema allows LR-M, LR-TIV and not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. An unparseable answer is never counted as a deferral: a baseline whose output the harness cannot read has failed the case. For the flag relation, the same impression check the pipeline arms use is applied to B1's own category.
 

@@ -477,6 +477,14 @@ def _metamorphic_comparison(runs: dict) -> list[str]:
         else:
             lines += ["", f"Ours-consensus, the pre-registered primary arm: {len(bad[primary])} violations; "
                           f"{len(bad[primary] & union)} shared with its extractors, {len(bad[primary] - union)} its own."]
+    if any(c == "EPMC022" for c, _ in bad.get("llm", ())):
+        lines += ["", "**EPMC022 is an open violation.** Its mechanism differs from the lexicon's table-row failure: "
+                      "after the appended sentence the LLM extractor returns APHE as absent with no evidence, although "
+                      "the row still reads APHE: Yes, and 11.1 mm with washout alone is LR-3 (LR-5 to LR-3). A planned schema check "
+                      "(a feature asserted present or absent with empty evidence becomes not documented) will not clear "
+                      "it: under the ACR tie-break not documented resolves to absent, so the category stays LR-3 and "
+                      "the invariant stays violated. The check would only widen the envelope honestly. This violation "
+                      "is reported as open, with its mechanism named, and is not expected to be fixed."]
     return lines
 
 
@@ -587,7 +595,13 @@ def metamorphic_section() -> list[str]:
         lines += ["", f"B1 deferred on {all_ok} of {all_n} defer cases. Only the {ex_n} tumour-in-vein and "
                       f"rim/targetoid cases are reachable with its vocabulary, and it deferred on {ex_ok} of those "
                       f"{ex_n}, so it also fails {ex_n - ex_ok} deferrals it has the words for: the LR-TR gap does "
-                      "not explain the result on its own."]
+                      "not explain the result on its own. "
+                      + f"Only the treated row ({bt['inject_treated']['violations']}/{bt['inject_treated']['n']}) is "
+                        "a vocabulary limit; the tumour-in-vein "
+                        f"({bt['inject_tumour_in_vein']['violations']}/{bt['inject_tumour_in_vein']['n']}) and "
+                        f"rim/targetoid ({bt['inject_rim_targetoid']['violations']}/{bt['inject_rim_targetoid']['n']}) "
+                        "failures are not. The pooled defer rate hides that B1 is unreliable even where it is "
+                        "capable, which is the more damaging of the two findings."]
         flags =[v for v in b1["verdicts"] if v["relation"] == "flag"]
         failed = [v for v in flags if not v["ok"]]
         anchored = [v for v in failed if v.get("appended_category") and v["after"] == v["appended_category"]]
