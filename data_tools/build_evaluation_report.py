@@ -426,6 +426,60 @@ def _metamorphic_texts(seed: int) -> dict:
     return {(c.case_id, c.transform): (c.source_text, c.text) for c in metamorphic.build(cases, {}, seed=seed)}
 
 
+def _mcnemar_exact(x: set, y: set) -> tuple[int, int, float]:
+    """Two-sided exact McNemar test on paired verdicts: x, y are the violating case keys of two arms
+    over the same edited reports. Returns (only x violates, only y violates, p)."""
+    from math import comb
+    b, c = len(x - y), len(y - x)
+    n = b + c
+    if n == 0:
+        return b, c, 1.0
+    return b, c, min(1.0, 2 * sum(comb(n, i) for i in range(min(b, c) + 1)) / 2 ** n)
+
+
+def _metamorphic_comparison(runs: dict) -> list[str]:
+    """What the robustness table supports, stated at the level the sample size allows."""
+    robust = {k for k, _ in METAMORPHIC_ROBUSTNESS}
+    rule_arms = [a for a, _ in METAMORPHIC_ARMS if a != "b1_llm_direct" and runs.get(a)]
+    if not runs.get("b1_llm_direct") or not rule_arms:
+        return []
+    names = dict(METAMORPHIC_ARMS)
+    bad = {a: {(v["case_id"], v["transform"]) for v in runs[a]["verdicts"] if v["relation"] in robust and not v["ok"]}
+           for a in [*rule_arms, "b1_llm_direct"]}
+    n = {a: sum(1 for v in runs[a]["verdicts"] if v["relation"] in robust) for a in bad}
+    rule_k, rule_n = sum(len(bad[a]) for a in rule_arms), sum(n[a] for a in rule_arms)
+    b1_rate = len(bad["b1_llm_direct"]) / n["b1_llm_direct"]
+    ratio = b1_rate / (rule_k / rule_n) if rule_k else float("inf")
+    vs_b1 = [f"{names[a].split(' extractor')[0].lower()} p = {_mcnemar_exact(bad['b1_llm_direct'], bad[a])[2]:.3f}"
+             for a in rule_arms]
+    between = [_mcnemar_exact(bad[a], bad[b])[2] for i, a in enumerate(rule_arms) for b in rule_arms[i + 1:]]
+    from radsenvelope.evaluation.metrics import wilson
+    b1_lo = wilson(len(bad["b1_llm_direct"]), n["b1_llm_direct"])[0]
+    overlapping = [names[a] for a in rule_arms if wilson(len(bad[a]), n[a])[1] >= b1_lo]
+    lines = ["", f"**What this table supports.** The separation is between rule-based categorisation and the "
+                 f"LLM-direct arm: B1 violates at about {ratio:.0f} times the pooled rate of the three rule-based arms "
+                 f"({rule_k}/{rule_n}). On the same edited reports a paired exact McNemar test gives, B1 against each "
+                 f"rule-based arm: {'; '.join(vs_b1)}. The three rule-based arms are indistinguishable at this sample "
+                 f"size (pairwise p >= {min(between):.1f}; at n = {n[rule_arms[0]]} a one-case difference is not a "
+                 "difference), so their order in the table carries no information."]
+    if overlapping:
+        lines[-1] += (" The intervals alone do not show the separation for every pair: B1's lower bound "
+                      f"({100 * b1_lo:.1f} %) touches the upper bound of {', '.join(overlapping)}, which is why the "
+                      "paired test, not interval overlap, is the comparison reported.")
+    primary = "consensus"
+    if primary in rule_arms and {"lexicon", "llm"} <= set(rule_arms):
+        union = bad["lexicon"] | bad["llm"]
+        if bad[primary] == union:
+            lines += ["", f"Ours-consensus, the pre-registered primary arm, has {len(bad[primary])} violations against "
+                          f"{len(bad['lexicon'])} (lexicon) and {len(bad['llm'])} (LLM): its violations are exactly the "
+                          "union of its two extractors', because consensus unions their failure modes rather than "
+                          "cancelling them, so on this metric it cannot beat its best component."]
+        else:
+            lines += ["", f"Ours-consensus, the pre-registered primary arm: {len(bad[primary])} violations; "
+                          f"{len(bad[primary] & union)} shared with its extractors, {len(bad[primary] - union)} its own."]
+    return lines
+
+
 def metamorphic_section() -> list[str]:
     runs = {arm: load(METAMORPHIC / f"{arm}.json") for arm, _ in METAMORPHIC_ARMS}
     lines = ["## 12. Metamorphic robustness (real reports)", "",
@@ -444,17 +498,26 @@ def metamorphic_section() -> list[str]:
     if not done:
         return lines + ["Pending: run `python -m radsenvelope.evaluation.metamorphic_run` for each arm.", ""]
     first = next(iter(done.values()))
+    generated = " · ".join(f"{name}: {runs[a]['generated_cases']}" for a, name in METAMORPHIC_ARMS if runs[a])
     lines.append(f"Source reports: {first['source_cases']} real cases · seed {first['seed']} · size tolerance "
-                 f"{first['tolerance_mm']:g} mm. The two blocks below answer different questions and are never "
-                 "pooled into one rate.")
+                 f"{first['tolerance_mm']:g} mm. Edited reports generated per arm: {generated}. The invariant, "
+                 "no-increase, no-decrease and defer cases are identical for every arm; the flag cases are "
+                 "arm-relative (see below), which is the only reason the counts differ. Every rate is shown with its "
+                 "95 % Wilson score interval, in percent. The two blocks below answer different questions and are "
+                 "never pooled into one rate.")
 
     def pooled(r, keys):
         rows = [r["summary"]["by_relation"][k] for k in keys if k in r["summary"]["by_relation"]]
         n, bad = sum(t["n"] for t in rows), sum(t["violations"] for t in rows)
         return {"n": n, "violations": bad, "rate": bad / n if n else 0.0}
 
+    from radsenvelope.evaluation.metrics import wilson
+
     def fmt(t):
-        return f"{t['violations']}/{t['n']} ({100 * t['rate']:.1f}%)" if t and t["n"] else "–"
+        if not (t and t["n"]):
+            return "–"
+        lo, hi = wilson(t["violations"], t["n"])
+        return f"{t['violations']}/{t['n']} ({100 * t['rate']:.1f}%; {100 * lo:.1f}–{100 * hi:.1f})"
 
     def table(relations, total_label):
         out = ["| Relation | " + " | ".join(name for _, name in METAMORPHIC_ARMS) + " |",
@@ -473,11 +536,37 @@ def metamorphic_section() -> list[str]:
                   "numeric category (deferred or not assignable) is not comparable under the no-increase and "
                   "no-decrease relations and is counted as satisfied.", ""]
     lines += table(METAMORPHIC_ROBUSTNESS, "robustness, all three relations")
+    lines += _metamorphic_comparison(runs)
     lines += ["", "**Capability coverage, reported separately.** These relations test whether an arm has a deferral "
-                  "path and an impression cross-check, so they measure capability as much as robustness. The "
-                  "contradicting-impression edit is generated only when the arm's own category leaves a category the "
-                  "findings cannot support, so its count differs between arms.", ""]
+                  "path and an impression cross-check, so they measure capability as much as robustness.", ""]
     lines += table(METAMORPHIC_CAPABILITY, "capability, both relations")
+    lines += ["", "**Why the flag counts differ.** A contradicting impression is defined against what that system "
+                  "computed on the unedited report, so a report on which the system gave no category (deferred or not "
+                  "assignable) has no flag case. Reports without one, with the system's answer on the unedited "
+                  "report:", ""]
+    for arm, name in METAMORPHIC_ARMS:
+        r = runs[arm]
+        if not r:
+            continue
+        before = {v["case_id"]: v["before"] for v in r["verdicts"]}
+        with_flag = {v["case_id"] for v in r["verdicts"] if v["relation"] == "flag"}
+        none = sorted(set(before) - with_flag)
+        lines.append(f"- {name}: {len(with_flag)} of {len(before)} reports have a flag case; none for "
+                     + ", ".join(f"{c} ({before[c] or 'deferred or not assignable'})" for c in none) + ".")
+    b1 = runs.get("b1_llm_direct")
+    if b1:
+        b1_before = {v["case_id"]: v["before"] for v in b1["verdicts"]}
+        unparseable = sorted(c for c, cat in b1_before.items() if cat is None)
+        pipe = next((runs[a] for a, _ in METAMORPHIC_ARMS if a != "b1_llm_direct" and runs[a]), None)
+        pipe_before = {v["case_id"]: v["before"] for v in pipe["verdicts"]} if pipe else {}
+        b1_only = sorted(c for c, cat in b1_before.items() if cat == "not_assignable" and pipe_before.get(c))
+        lines += ["", f"B1 produced a parseable answer on all {len(b1_before)} unedited reports"
+                      + (f" except {', '.join(unparseable)}" if unparseable else "")
+                      + ". Its smaller flag denominator is not an exclusion: on "
+                      + f"{sum(cat in ('not_assignable', 'LR-M', 'LR-TIV') for cat in b1_before.values())} unedited "
+                        "reports it gave no category, and on "
+                      + f"{len(b1_only)} of them ({', '.join(b1_only)}) it answered not assignable where the "
+                        "rule-based arms assigned a category, before any transformation was applied."]
     lines += ["", "**Defer, by injected wording.** The three defer edits are not equivalent for B1: tumour in vein and "
                   "rim/targetoid map to LR-TIV and LR-M, which B1's answer schema contains, but a treated observation "
                   "is scored with LR-TR, a separate ACR algorithm for which B1 has no answer, so its only way to "
@@ -490,7 +579,16 @@ def metamorphic_section() -> list[str]:
                                                 else "pending" for a, _ in METAMORPHIC_ARMS) + " |")
     b1 = runs.get("b1_llm_direct")
     if b1:
-        flags = [v for v in b1["verdicts"] if v["relation"] == "flag"]
+        bt = b1["summary"]["by_transform"]
+        expressible = [bt[t] for t in ("inject_tumour_in_vein", "inject_rim_targetoid") if t in bt]
+        ex_n, ex_ok = sum(t["n"] for t in expressible), sum(t["n"] - t["violations"] for t in expressible)
+        all_n = sum(bt[t]["n"] for t, _ in METAMORPHIC_DEFER_TRANSFORMS if t in bt)
+        all_ok = sum(bt[t]["n"] - bt[t]["violations"] for t, _ in METAMORPHIC_DEFER_TRANSFORMS if t in bt)
+        lines += ["", f"B1 deferred on {all_ok} of {all_n} defer cases. Only the {ex_n} tumour-in-vein and "
+                      f"rim/targetoid cases are reachable with its vocabulary, and it deferred on {ex_ok} of those "
+                      f"{ex_n}, so it also fails {ex_n - ex_ok} deferrals it has the words for: the LR-TR gap does "
+                      "not explain the result on its own."]
+        flags =[v for v in b1["verdicts"] if v["relation"] == "flag"]
         failed = [v for v in flags if not v["ok"]]
         anchored = [v for v in failed if v.get("appended_category") and v["after"] == v["appended_category"]]
         declined = [v for v in failed if v["after"] in ("LR-M", "LR-TIV", "not_assignable")]

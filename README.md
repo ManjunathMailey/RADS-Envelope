@@ -179,15 +179,19 @@ category unchanged, weakening evidence must not raise it, and a larger size must
 expected behaviour comes from the edit, not from the rule table, so unlike the robustness test above
 this check is not circular. Robustness and capability are reported separately and never pooled.
 
-| System | Robustness violations (138 edited reports, same for every arm) | Defer (81) | Flag |
+| System | Robustness violations (138 edited reports, same for every arm; 95% Wilson CI) | Defer (81) | Flag (arm-relative) |
 | --- | --- | --- | --- |
-| Lexicon extractor + rules | 2/138 (1.4%) | 0/81 | 0/23 |
-| LLM extractor + rules | 1/138 (0.7%) | 0/81 | 0/23 |
-| **Consensus extractor + rules (primary)** | 3/138 (2.2%) | 0/81 | 0/23 |
-| B1 LLM-direct, no rules | 14/138 (10.1%) | 47/81 | 13/21 |
+| Lexicon extractor + rules | 2/138 (1.4%; 0.4 to 5.1) | 0/81 | 0/23 |
+| LLM extractor + rules | 1/138 (0.7%; 0.1 to 4.0) | 0/81 | 0/23 |
+| **Consensus extractor + rules (primary)** | 3/138 (2.2%; 0.7 to 6.2) | 0/81 | 0/23 |
+| B1 LLM-direct, no rules | 14/138 (10.1%; 6.1 to 16.3) | 47/81 | 13/21 |
 
-Every violation of the rule-based arms is the same pattern: a sentence appended after the last cell of
-a per-lesion table row (EPMC012, EPMC021, EPMC022). Defer and flag measure capability as much as
+The separation is rule-based versus LLM-direct: B1 violates at about 7 times the pooled rule-based
+rate (paired exact McNemar p = 0.001 to 0.013 against each rule-based arm). The three rule-based arms
+are indistinguishable at this sample size; the primary consensus arm has the most violations because
+it unions its two extractors' failure modes rather than cancelling them. Every rule-based violation
+follows a sentence appended after the last cell of a per-lesion table row (EPMC012 and EPMC021 in the
+lexicon, EPMC022 in the LLM, by a different mechanism). Defer and flag measure capability as much as
 robustness: B1 can decline with LR-M, LR-TIV or not assignable, but it has no LR-TR option (it missed
 22/27 injected treatments, against 15/27 tumour-in-vein and 10/27 rim/targetoid) and no impression
 cross-check of its own. Its flag test is the easier one, since any mismatch with its single category

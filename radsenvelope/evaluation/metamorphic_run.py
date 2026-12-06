@@ -5,9 +5,12 @@ Run the metamorphic suite over the real cases, for one system at a time.
     python -m radsenvelope.evaluation.metamorphic_run --extractor consensus
     python -m radsenvelope.evaluation.metamorphic_run --arm b1          # LLM-direct, needs the model
 
-Writes data/metamorphic/<arm>.json with every verdict and a summary. The suite is built from the
-source reports only, so the same cases are produced for every arm with the same seed, and the
-arms are directly comparable.
+Writes data/metamorphic/<arm>.json with every verdict and a summary. The invariant, no_increase,
+no_decrease and defer cases are built from the source reports and the seed only, so they are
+identical for every arm and directly comparable. The flag cases are necessarily arm-relative: the
+appended impression is a category the arm's own output on the unedited report cannot support, so
+no flag case exists for a report on which the arm gave no category (deferred or not assignable),
+and the number of generated cases differs between arms.
 """
 from __future__ import annotations
 

@@ -14,6 +14,15 @@ New-Item -ItemType Directory -Force $out | Out-Null
 Write-Host "1/4 Test suite" -ForegroundColor Green
 & $py -m pytest -q 2>&1 | Tee-Object -FilePath (Join-Path $out "pytest.txt")
 if ($LASTEXITCODE -ne 0) { throw "Tests failed; see $out\pytest.txt" }
+# The two CT-geometry tests need numpy, which lives only in .venv-data (the app's .venv stays without it),
+# so they skip above and are run here instead. If .venv-data is missing, say so rather than pass silently.
+$pyData = ".\.venv-data\Scripts\python.exe"
+if (Test-Path $pyData) {
+    & $pyData -m pytest -q -rs tests\test_data_acquisition.py -k "max_axial or nrrd" 2>&1 | Tee-Object -Append -FilePath (Join-Path $out "pytest.txt")
+    if ($LASTEXITCODE -ne 0) { throw "numpy tests failed; see $out\pytest.txt" }
+} else {
+    Write-Host "  .venv-data not found: the 2 numpy tests (CT geometry, NRRD reader) were NOT run" -ForegroundColor Yellow
+}
 
 Write-Host "2/4 Robustness test (rule-generated gold), 200 reports" -ForegroundColor Green
 & $py -m radsenvelope.evaluation.benchmark --n 200 --seed 7 --compare 2>&1 | Tee-Object -FilePath (Join-Path $out "robustness.txt")

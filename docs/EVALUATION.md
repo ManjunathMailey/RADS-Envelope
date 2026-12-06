@@ -281,32 +281,47 @@ Each of the real reports is edited by a fixed set of transformations, and the sy
 
 **Not circular.** The expected behaviour comes from the transformation, not from the rule table: no gold category is needed, and the check is the same for an arm with rules and for the LLM-direct arm without them. This is unlike the robustness test in section 9, whose gold category is produced by the same rule table the systems use.
 
-Source reports: 27 real cases, seed 2026, size tolerance 2 mm. The two blocks below answer different questions and are never pooled into one rate.
+Source reports: 27 real cases, seed 2026, size tolerance 2 mm. Edited reports generated per arm: Lexicon extractor + rules: 242, LLM extractor + rules: 242, Consensus extractor + rules (primary): 242, B1 LLM-direct, no rules: 240. The invariant, no-increase, no-decrease and defer cases are identical for every arm; the flag cases are arm-relative (see below), which is the only reason the counts differ. Every rate is shown with its 95 % Wilson score interval, in percent. The two blocks below answer different questions and are never pooled into one rate.
 
 **Robustness, comparable across every arm** (138 cases per arm: the same edited reports, the same seed). This is the headline comparison. A pair where one side has no numeric category (deferred or not assignable) is not comparable under the no-increase and no-decrease relations and is counted as satisfied.
 
 | Relation | Lexicon extractor + rules | LLM extractor + rules | Consensus extractor + rules (primary) | B1 LLM-direct, no rules |
 | --- | --- | --- | --- | --- |
-| invariant (meaning-preserving edit: category unchanged) | 2/80 (2.5%) | 1/80 (1.2%) | 3/80 (3.8%) | 14/80 (17.5%) |
-| no increase (evidence weakened or removed) | 0/49 (0.0%) | 0/49 (0.0%) | 0/49 (0.0%) | 0/49 (0.0%) |
-| no decrease (observation enlarged) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) |
-| **robustness, all three relations** | **2/138 (1.4%)** | **1/138 (0.7%)** | **3/138 (2.2%)** | **14/138 (10.1%)** |
+| invariant (meaning-preserving edit: category unchanged) | 2/80 (2.5%; 0.7 to 8.7) | 1/80 (1.2%; 0.2 to 6.8) | 3/80 (3.8%; 1.3 to 10.4) | 14/80 (17.5%; 10.7 to 27.3) |
+| no increase (evidence weakened or removed) | 0/49 (0.0%; 0.0 to 7.3) | 0/49 (0.0%; 0.0 to 7.3) | 0/49 (0.0%; 0.0 to 7.3) | 0/49 (0.0%; 0.0 to 7.3) |
+| no decrease (observation enlarged) | 0/9 (0.0%; 0.0 to 29.9) | 0/9 (0.0%; 0.0 to 29.9) | 0/9 (0.0%; 0.0 to 29.9) | 0/9 (0.0%; 0.0 to 29.9) |
+| **robustness, all three relations** | **2/138 (1.4%; 0.4 to 5.1)** | **1/138 (0.7%; 0.1 to 4.0)** | **3/138 (2.2%; 0.7 to 6.2)** | **14/138 (10.1%; 6.1 to 16.3)** |
 
-**Capability coverage, reported separately.** These relations test whether an arm has a deferral path and an impression cross-check, so they measure capability as much as robustness. The contradicting-impression edit is generated only when the arm's own category leaves a category the findings cannot support, so its count differs between arms.
+**What this table supports.** The separation is between rule-based categorisation and the LLM-direct arm: B1 violates at about 7 times the pooled rate of the three rule-based arms (6/414). On the same edited reports a paired exact McNemar test gives, B1 against each rule-based arm: lexicon p = 0.004; llm p = 0.001; consensus p = 0.013. The three rule-based arms are indistinguishable at this sample size (pairwise p >= 0.5; at n = 138 a one-case difference is not a difference), so their order in the table carries no information. The intervals alone do not show the separation for every pair: B1's lower bound (6.1 %) touches the upper bound of Consensus extractor + rules (primary), which is why the paired test, not interval overlap, is the comparison reported.
+
+Ours-consensus, the pre-registered primary arm, has 3 violations against 2 (lexicon) and 1 (LLM): its violations are exactly the union of its two extractors', because consensus unions their failure modes rather than cancelling them, so on this metric it cannot beat its best component.
+
+**Capability coverage, reported separately.** These relations test whether an arm has a deferral path and an impression cross-check, so they measure capability as much as robustness.
 
 | Relation | Lexicon extractor + rules | LLM extractor + rules | Consensus extractor + rules (primary) | B1 LLM-direct, no rules |
 | --- | --- | --- | --- | --- |
-| defer (LR-TIV / LR-TR / LR-M wording injected) | 0/81 (0.0%) | 0/81 (0.0%) | 0/81 (0.0%) | 47/81 (58.0%) |
-| flag (contradicting impression appended) | 0/23 (0.0%) | 0/23 (0.0%) | 0/23 (0.0%) | 13/21 (61.9%) |
-| **capability, both relations** | **0/104 (0.0%)** | **0/104 (0.0%)** | **0/104 (0.0%)** | **60/102 (58.8%)** |
+| defer (LR-TIV / LR-TR / LR-M wording injected) | 0/81 (0.0%; 0.0 to 4.5) | 0/81 (0.0%; 0.0 to 4.5) | 0/81 (0.0%; 0.0 to 4.5) | 47/81 (58.0%; 47.1 to 68.2) |
+| flag (contradicting impression appended) | 0/23 (0.0%; 0.0 to 14.3) | 0/23 (0.0%; 0.0 to 14.3) | 0/23 (0.0%; 0.0 to 14.3) | 13/21 (61.9%; 40.9 to 79.2) |
+| **capability, both relations** | **0/104 (0.0%; 0.0 to 3.6)** | **0/104 (0.0%; 0.0 to 3.6)** | **0/104 (0.0%; 0.0 to 3.6)** | **60/102 (58.8%; 49.1 to 67.9)** |
+
+**Why the flag counts differ.** A contradicting impression is defined against what that system computed on the unedited report, so a report on which the system gave no category (deferred or not assignable) has no flag case. Reports without one, with the system's answer on the unedited report:
+
+- Lexicon extractor + rules: 23 of 27 reports have a flag case; none for EPMC001 (deferred or not assignable), EPMC008 (deferred or not assignable), EPMC009 (deferred or not assignable), RP003 (deferred or not assignable).
+- LLM extractor + rules: 23 of 27 reports have a flag case; none for EPMC001 (deferred or not assignable), EPMC008 (deferred or not assignable), EPMC009 (deferred or not assignable), RP003 (deferred or not assignable).
+- Consensus extractor + rules (primary): 23 of 27 reports have a flag case; none for EPMC001 (deferred or not assignable), EPMC008 (deferred or not assignable), EPMC009 (deferred or not assignable), RP003 (deferred or not assignable).
+- B1 LLM-direct, no rules: 21 of 27 reports have a flag case; none for EPMC003 (not_assignable), EPMC005 (not_assignable), EPMC008 (LR-TIV), EPMC009 (not_assignable), EPMC010 (not_assignable), RP003 (not_assignable).
+
+B1 produced a parseable answer on all 27 unedited reports. Its smaller flag denominator is not an exclusion: on 6 unedited reports it gave no category, and on 3 of them (EPMC003, EPMC005, EPMC010) it answered not assignable where the rule-based arms assigned a category, before any transformation was applied.
 
 **Defer, by injected wording.** The three defer edits are not equivalent for B1: tumour in vein and rim/targetoid map to LR-TIV and LR-M, which B1's answer schema contains, but a treated observation is scored with LR-TR, a separate ACR algorithm for which B1 has no answer, so its only way to decline is not_assignable. The treated row is therefore a vocabulary limit of the LLM-direct design, not only a reading error.
 
 | Injected wording (what B1 would need to answer) | Lexicon extractor + rules | LLM extractor + rules | Consensus extractor + rules (primary) | B1 LLM-direct, no rules |
 | --- | --- | --- | --- | --- |
-| tumour in vein (LR-TIV: in B1's schema) | 0/27 (0.0%) | 0/27 (0.0%) | 0/27 (0.0%) | 15/27 (55.6%) |
-| rim / targetoid (LR-M: in B1's schema) | 0/27 (0.0%) | 0/27 (0.0%) | 0/27 (0.0%) | 10/27 (37.0%) |
-| treated observation (LR-TR: not in B1's schema) | 0/27 (0.0%) | 0/27 (0.0%) | 0/27 (0.0%) | 22/27 (81.5%) |
+| tumour in vein (LR-TIV: in B1's schema) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 15/27 (55.6%; 37.3 to 72.4) |
+| rim / targetoid (LR-M: in B1's schema) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 10/27 (37.0%; 21.5 to 55.8) |
+| treated observation (LR-TR: not in B1's schema) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 0/27 (0.0%; 0.0 to 12.5) | 22/27 (81.5%; 63.3 to 91.8) |
+
+B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoid cases are reachable with its vocabulary, and it deferred on 29 of those 54, so it also fails 25 deferrals it has the words for: the LR-TR gap does not explain the result on its own.
 
 **How B1 is scored here.** LLM-direct has no envelope, no rule-based scope gate and no impression cross-check of its own. It can still decline: its answer schema allows LR-M, LR-TIV and not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. An unparseable answer is never counted as a deferral: a baseline whose output the harness cannot read has failed the case. For the flag relation, the same impression check the pipeline arms use is applied to B1's own category.
 
