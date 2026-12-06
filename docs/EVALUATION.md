@@ -274,3 +274,52 @@ Method: every concrete promise in the pre-project deck and synopsis was listed (
 | 21 | 4 | 8 | 11 | 44 | 66% (29/44) | 73% (29/40) |
 
 End-of-plan items (all missing, excluded in the last column): paper, provisional patent, prior-art search, radiologist review. Missing otherwise: Lung-RADS, BI-RADS, the RXL-RADSet external test, the risk-coverage curve, token and retry cost, radiologist agreement. Changed: Ollama JSON-schema decoding instead of vLLM with Outlines; 27 real cases plus 200 generated reports instead of ~1,000 synthetic reports; the hybrid arm as post-hoc correction (B4); confidence-based abstention as the Certainty Envelope.
+
+## 12. Metamorphic robustness (real reports)
+
+Each of the real reports is edited by a fixed set of transformations, and the system's output on the edited report is compared with its own output on the original. Every transformation carries a relation that the output must satisfy: a meaning-preserving edit (synonym, unit conversion, sentence order, an unrelated normal finding, whitespace) must leave the category unchanged; weakening or removing evidence must not raise it; enlarging the observation must not lower it; injecting tumour-in-vein, treatment or rim/targetoid wording must produce a deferral; an appended impression that the findings cannot support must be flagged.
+
+**Not circular.** The expected behaviour comes from the transformation, not from the rule table: no gold category is needed, and the check is the same for an arm with rules and for the LLM-direct arm without them. This is unlike the robustness test in section 9, whose gold category is produced by the same rule table the systems use.
+
+Source reports: 27 real cases, seed 2026, size tolerance 2 mm. The two blocks below answer different questions and are never pooled into one rate.
+
+**Robustness, comparable across every arm** (138 cases per arm: the same edited reports, the same seed). This is the headline comparison. A pair where one side has no numeric category (deferred or not assignable) is not comparable under the no-increase and no-decrease relations and is counted as satisfied.
+
+| Relation | Lexicon extractor + rules | LLM extractor + rules | Consensus extractor + rules (primary) | B1 LLM-direct, no rules |
+| --- | --- | --- | --- | --- |
+| invariant (meaning-preserving edit: category unchanged) | 2/80 (2.5%) | 1/80 (1.2%) | 3/80 (3.8%) | 14/80 (17.5%) |
+| no increase (evidence weakened or removed) | 0/49 (0.0%) | 0/49 (0.0%) | 0/49 (0.0%) | 0/49 (0.0%) |
+| no decrease (observation enlarged) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) |
+| **robustness, all three relations** | **2/138 (1.4%)** | **1/138 (0.7%)** | **3/138 (2.2%)** | **14/138 (10.1%)** |
+
+**Capability coverage, reported separately.** These relations test whether an arm has a deferral path and an impression cross-check, so they measure capability as much as robustness. The contradicting-impression edit is generated only when the arm's own category leaves a category the findings cannot support, so its count differs between arms.
+
+| Relation | Lexicon extractor + rules | LLM extractor + rules | Consensus extractor + rules (primary) | B1 LLM-direct, no rules |
+| --- | --- | --- | --- | --- |
+| defer (LR-TIV / LR-TR / LR-M wording injected) | 0/81 (0.0%) | 0/81 (0.0%) | 0/81 (0.0%) | 47/81 (58.0%) |
+| flag (contradicting impression appended) | 0/23 (0.0%) | 0/23 (0.0%) | 0/23 (0.0%) | 13/21 (61.9%) |
+| **capability, both relations** | **0/104 (0.0%)** | **0/104 (0.0%)** | **0/104 (0.0%)** | **60/102 (58.8%)** |
+
+**How B1 is scored here.** LLM-direct has no envelope, no rule-based scope gate and no impression cross-check of its own. It can still decline: its answer schema allows LR-M, LR-TIV and not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. It has no LR-TR option, so for an injected treatment it can only decline as not_assignable. For the flag relation, the same impression check the pipeline arms use is applied to B1's own category: the wrong impression counts as flagged only when it contradicts B1's answer, so a B1 answer that matches the appended impression is a violation. An unparseable answer is never counted as a deferral.
+
+**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited text below is regenerated from the same seed.
+
+- Lexicon extractor + rules: 2 robustness violations.
+  - EPMC012, irrelevant_finding (invariant): LR-5 to LR-3. Edit: "... Portal Phase: No; Threshold Growth *: Yes [added: No pleural effusion.]"
+  - EPMC021, irrelevant_finding (invariant): LR-5 to LR-3. Edit: "... Portal Phase: No; Threshold Growth *: Yes [added: No ascites is present.]"
+- LLM extractor + rules: 1 robustness violation.
+  - EPMC022, irrelevant_finding (invariant): LR-5 to LR-3. Edit: "... Yes; Threshold Growth *: No prior examination [added: The spleen is normal in size.]"
+- Consensus extractor + rules (primary): 3 robustness violations.
+  - EPMC012, irrelevant_finding (invariant): LR-5 to LR-3. Edit: "... Portal Phase: No; Threshold Growth *: Yes [added: No pleural effusion.]"
+  - EPMC021, irrelevant_finding (invariant): LR-5 to LR-3. Edit: "... Portal Phase: No; Threshold Growth *: Yes [added: No ascites is present.]"
+  - EPMC022, irrelevant_finding (invariant): LR-5 to LR-3. Edit: "... Yes; Threshold Growth *: No prior examination [added: The spleen is normal in size.]"
+- B1 LLM-direct, no rules: 14 robustness violations. Capability: 47 defer, 13 flag.
+  - RP001, sentence_order (invariant): LR-4 to not_assignable. Edit: "(the same sentences, in a different order)"
+  - RP002, sentence_order (invariant): LR-4 to not_assignable. Edit: "(the same sentences, in a different order)"
+  - RP002, whitespace (invariant): LR-4 to LR-5. Edit: "(spacing changed only)"
+  - PMC002, unit_conversion (invariant): LR-5 to LR-4. Edit: "... of the nodule to a diameter of [removed: 29 mm.] [added: 2.9 cm.] On MRI the nodule was hypovascular, non-specific."
+  - PMC002, irrelevant_finding (invariant): LR-5 to LR-4. Edit: "... On MRI the nodule was hypovascular, non-specific. [added: The pancreas and adrenal glands are unremarkable.]"
+  - PMC002, whitespace (invariant): LR-5 to LR-4. Edit: "(spacing changed only)"
+  - EPMC001, irrelevant_finding (invariant): LR-4 to not_assignable. Edit: "... venous phase relative to the liver parenchyma. [added: No pleural effusion.]"
+  - EPMC002, synonym (invariant): LR-3 to LR-4. Edit: "... for the first time, which revealed a [removed: non-rim] [added: nonrim] arterial phase hyperenhancing nodule in segment VI ..."
+  - and 6 more in `data/metamorphic/b1_llm_direct.json`.

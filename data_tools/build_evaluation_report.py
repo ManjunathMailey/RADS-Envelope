@@ -386,6 +386,130 @@ def robustness_section() -> list[str]:
     return lines
 
 
+METAMORPHIC = ROOT / "data" / "metamorphic"
+METAMORPHIC_ARMS = (("lexicon", "Lexicon extractor + rules"), ("llm", "LLM extractor + rules"),
+                    ("consensus", "Consensus extractor + rules (primary)"), ("b1_llm_direct", "B1 LLM-direct, no rules"))
+METAMORPHIC_ROBUSTNESS = (("invariant", "invariant (meaning-preserving edit: category unchanged)"),
+                          ("no_increase", "no increase (evidence weakened or removed)"),
+                          ("no_decrease", "no decrease (observation enlarged)"))
+METAMORPHIC_CAPABILITY = (("defer", "defer (LR-TIV / LR-TR / LR-M wording injected)"),
+                          ("flag", "flag (contradicting impression appended)"))
+METAMORPHIC_EXAMPLES_PER_ARM = 8
+
+
+def _changed_span(src: str, new: str, context: int = 7) -> str:
+    """The edited words of a transformed report, with a few surrounding words."""
+    import difflib
+    a, b = src.split(), new.split()
+    if a == b:
+        return "(spacing changed only)" if src != new else "(no textual change)"
+    if sorted(a) == sorted(b):
+        return "(the same sentences, in a different order)"
+    ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
+    i1, j1, i2, j2 = ops[0][1], ops[0][3], ops[-1][2], ops[-1][4]
+    clip = lambda words: " ".join(words) if len(words) <= 20 else " ".join(words[:20]) + " ..."
+    removed, added = clip(a[i1:i2]), clip(b[j1:j2])
+    before = ("... " if i1 > context else "") + " ".join(a[max(0, i1 - context):i1])
+    after = " ".join(a[i2:i2 + context]) + (" ..." if i2 + context < len(a) else "")
+    edit = (f"[removed: {removed}] " if removed else "") + (f"[added: {added}]" if added else "")
+    return " ".join(f"{before} {edit.strip()} {after}".replace("|", "/").split())
+
+
+def _metamorphic_texts(seed: int) -> dict:
+    """(case id, transform) -> (source, transformed text), regenerated with the run's seed. The text of
+    every transformation except the appended impression depends only on the seed, not on the arm."""
+    from radsenvelope.evaluation import metamorphic, metamorphic_run
+    cases = metamorphic_run.load_cases()
+    return {(c.case_id, c.transform): (c.source_text, c.text) for c in metamorphic.build(cases, {}, seed=seed)}
+
+
+def metamorphic_section() -> list[str]:
+    runs = {arm: load(METAMORPHIC / f"{arm}.json") for arm, _ in METAMORPHIC_ARMS}
+    lines = ["## 12. Metamorphic robustness (real reports)", "",
+             "Each of the real reports is edited by a fixed set of transformations, and the system's output on the "
+             "edited report is compared with its own output on the original. Every transformation carries a relation "
+             "that the output must satisfy: a meaning-preserving edit (synonym, unit conversion, sentence order, an "
+             "unrelated normal finding, whitespace) must leave the category unchanged; weakening or removing evidence "
+             "must not raise it; enlarging the observation must not lower it; injecting tumour-in-vein, treatment or "
+             "rim/targetoid wording must produce a deferral; an appended impression that the findings cannot support "
+             "must be flagged.", "",
+             "**Not circular.** The expected behaviour comes from the transformation, not from the rule table: no gold "
+             "category is needed, and the check is the same for an arm with rules and for the LLM-direct arm without "
+             "them. This is unlike the robustness test in section 9, whose gold category is produced by the same rule "
+             "table the systems use.", ""]
+    done = {arm: r for arm, r in runs.items() if r}
+    if not done:
+        return lines + ["Pending: run `python -m radsenvelope.evaluation.metamorphic_run` for each arm.", ""]
+    first = next(iter(done.values()))
+    lines.append(f"Source reports: {first['source_cases']} real cases · seed {first['seed']} · size tolerance "
+                 f"{first['tolerance_mm']:g} mm. The two blocks below answer different questions and are never "
+                 "pooled into one rate.")
+
+    def pooled(r, keys):
+        rows = [r["summary"]["by_relation"][k] for k in keys if k in r["summary"]["by_relation"]]
+        n, bad = sum(t["n"] for t in rows), sum(t["violations"] for t in rows)
+        return {"n": n, "violations": bad, "rate": bad / n if n else 0.0}
+
+    def fmt(t):
+        return f"{t['violations']}/{t['n']} ({100 * t['rate']:.1f}%)" if t and t["n"] else "–"
+
+    def table(relations, total_label):
+        out = ["| Relation | " + " | ".join(name for _, name in METAMORPHIC_ARMS) + " |",
+               "| --- |" + " --- |" * len(METAMORPHIC_ARMS)]
+        for key, label in relations:
+            out.append(f"| {label} | " + " | ".join(fmt(runs[a]["summary"]["by_relation"].get(key)) if runs[a]
+                                                   else "pending" for a, _ in METAMORPHIC_ARMS) + " |")
+        keys = [k for k, _ in relations]
+        out.append(f"| **{total_label}** | " + " | ".join(f"**{fmt(pooled(runs[a], keys))}**" if runs[a] else "pending"
+                                                          for a, _ in METAMORPHIC_ARMS) + " |")
+        return out
+
+    robust_n = sorted({pooled(r, [k for k, _ in METAMORPHIC_ROBUSTNESS])["n"] for r in done.values()})
+    lines += ["", f"**Robustness, comparable across every arm** ({' / '.join(map(str, robust_n))} cases per arm: the "
+                  "same edited reports, the same seed). This is the headline comparison. A pair where one side has no "
+                  "numeric category (deferred or not assignable) is not comparable under the no-increase and "
+                  "no-decrease relations and is counted as satisfied.", ""]
+    lines += table(METAMORPHIC_ROBUSTNESS, "robustness, all three relations")
+    lines += ["", "**Capability coverage, reported separately.** These relations test whether an arm has a deferral "
+                  "path and an impression cross-check, so they measure capability as much as robustness. The "
+                  "contradicting-impression edit is generated only when the arm's own category leaves a category the "
+                  "findings cannot support, so its count differs between arms.", ""]
+    lines += table(METAMORPHIC_CAPABILITY, "capability, both relations")
+    if runs.get("b1_llm_direct"):
+        lines += ["", "**How B1 is scored here.** LLM-direct has no envelope, no rule-based scope gate and no impression "
+                      "cross-check of its own. It can still decline: its answer schema allows LR-M, LR-TIV and "
+                      "not_assignable, and those answers count as a deferral (LR-M, LR-TIV) or as not assignable. It has "
+                      "no LR-TR option, so for an injected treatment it can only decline as not_assignable. For the flag "
+                      "relation, the same impression check the pipeline arms use is applied to B1's own category: the "
+                      "wrong impression counts as flagged only when it contradicts B1's answer, so a B1 answer that "
+                      "matches the appended impression is a violation. An unparseable answer is never counted as a "
+                      "deferral."]
+    lines += ["", "**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited "
+                  "text below is regenerated from the same seed.", ""]
+    texts = _metamorphic_texts(first["seed"])
+    for arm, name in METAMORPHIC_ARMS:
+        r = runs[arm]
+        if not r:
+            continue
+        robust = {k for k, _ in METAMORPHIC_ROBUSTNESS}
+        bad = [v for v in r["verdicts"] if not v["ok"] and v["relation"] in robust]
+        cap = [v for v in r["verdicts"] if not v["ok"] and v["relation"] not in robust]
+        cap_note = (" Capability: " + ", ".join(f"{sum(v['relation'] == k for v in cap)} {k}" for k, _ in
+                                                 METAMORPHIC_CAPABILITY) + ".") if cap else ""
+        if not bad:
+            lines.append(f"- {name}: no robustness violations.{cap_note}")
+            continue
+        lines.append(f"- {name}: {len(bad)} robustness violation{'s' if len(bad) != 1 else ''}.{cap_note}")
+        for v in bad[:METAMORPHIC_EXAMPLES_PER_ARM]:
+            src_new = texts.get((v["case_id"], v["transform"]))
+            edit = _changed_span(*src_new) if src_new else "(edited text not regenerated)"
+            lines.append(f"  - {v['case_id']}, {v['transform']} ({v['relation']}): {v['before'] or 'none'} to "
+                         f"{v['after'] or 'none'}. Edit: \"{edit}\"")
+        if len(bad) > METAMORPHIC_EXAMPLES_PER_ARM:
+            lines.append(f"  - and {len(bad) - METAMORPHIC_EXAMPLES_PER_ARM} more in `data/metamorphic/{arm}.json`.")
+    return lines + [""]
+
+
 LIMITATIONS = [
     "Small real-case sample: confidence intervals are wide; the test set is used once.",
     "Selection bias: published and teaching cases over-represent clear-cut LR-5 and LR-M; they are not a consecutive clinical series.",
@@ -451,6 +575,7 @@ def build() -> str:
     lines += wawtace_section() + robustness_section()
     lines += ["## 10. Limitations", ""] + [f"- {x}" for x in LIMITATIONS] + [""]
     lines += plan_coverage_section()
+    lines += metamorphic_section()
     from plain_text import plain                            # typographic symbols become plain words
     return plain("\n".join(lines))
 

@@ -8,6 +8,7 @@ Writes 300 dpi PNGs with a white background and no titles into docs\figures\:
   fig_contradiction.png       share of cases whose category contradicts the system's own features
   fig_alerts.png              decision-critical alerts vs flagging any uncertainty (robustness test)
   fig_confusion_real.png      Ours-consensus confusion matrix on development + test real cases
+  fig_metamorphic.png         metamorphic violation rate per relation, one group per arm (real reports)
 """
 from __future__ import annotations
 
@@ -143,6 +144,61 @@ def confusion(dev, test):
     save(fig, "fig_confusion_real.png")
 
 
+METAMORPHIC_ARMS = (("lexicon", "Lexicon\n+ rules"), ("llm", "LLM\n+ rules"),
+                    ("consensus", "Consensus\n+ rules"), ("b1_llm_direct", "B1\nLLM-direct"))
+METAMORPHIC_ROBUSTNESS = (("invariant", "Invariant"), ("no_increase", "No increase"), ("no_decrease", "No decrease"))
+METAMORPHIC_CAPABILITY = (("defer", "Defer"), ("flag", "Flag"))
+GREYS = (INK, MUTED, LIGHT)
+
+
+def metamorphic():
+    """Left: robustness, the comparison every arm shares (same edited reports, same seed).
+    Right: capability coverage (defer, flag) as a separate table, never as bars beside the others."""
+    runs = [(name, json.loads(p.read_text(encoding="utf-8")))
+            for arm, name in METAMORPHIC_ARMS if (p := ROOT / "data" / "metamorphic" / f"{arm}.json").exists()]
+    if not runs:
+        print("metamorphic: no results yet, skipped")
+        return
+    fig, (ax, tab) = plt.subplots(1, 2, figsize=(11, 3.9), gridspec_kw={"width_ratios": [2.3, 1]})
+    width = 0.8 / len(METAMORPHIC_ROBUSTNESS)
+    top = 0.0
+    for j, ((key, label), colour) in enumerate(zip(METAMORPHIC_ROBUSTNESS, GREYS)):
+        for i, (_, run) in enumerate(runs):
+            t = run["summary"]["by_relation"].get(key, {"n": 0, "violations": 0, "rate": 0.0})
+            x = i + (j - (len(METAMORPHIC_ROBUSTNESS) - 1) / 2) * width
+            ax.bar(x, t["rate"], width * 0.92, color=colour, label=label if i == 0 else None, zorder=2)
+            ax.text(x, t["rate"] + 0.004, f"{t['violations']}/{t['n']}", ha="center", va="bottom", fontsize=6.5,
+                    color=MUTED)
+            top = max(top, t["rate"])
+    labels = []
+    for name, run in runs:
+        rows = [run["summary"]["by_relation"][k] for k, _ in METAMORPHIC_ROBUSTNESS]
+        n, bad = sum(r["n"] for r in rows), sum(r["violations"] for r in rows)
+        labels.append(f"{name}\n{bad}/{n} ({bad / n:.1%})")
+    ax.set_xticks(range(len(runs)), labels)
+    ax.set_ylim(0, max(0.1, top * 1.3))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.set_ylabel("Violation rate, robustness relations")
+    ax.legend(frameon=False, fontsize=8, labelcolor=MUTED, ncol=len(METAMORPHIC_ROBUSTNESS), loc="upper left")
+    style(ax)
+
+    tab.axis("off")
+    cells = [[name.replace("\n", " ")] + [f"{run['summary']['by_relation'][k]['violations']}/"
+                                          f"{run['summary']['by_relation'][k]['n']}" for k, _ in METAMORPHIC_CAPABILITY]
+             for name, run in runs]
+    t = tab.table(cellText=cells, colLabels=["Arm"] + [lab for _, lab in METAMORPHIC_CAPABILITY],
+                  loc="center", cellLoc="center", colLoc="center", colWidths=[0.56, 0.22, 0.22])
+    t.auto_set_font_size(False)
+    t.set_fontsize(8)
+    t.scale(1, 1.6)
+    for (r, c), cell in t.get_celld().items():
+        cell.set_edgecolor(LINE)
+        cell.get_text().set_color(MUTED if r == 0 else INK)
+    tab.set_title("Capability coverage (violations / cases)\nseparate from robustness, not pooled",
+                  fontsize=8.5, color=MUTED, pad=4)
+    save(fig, "fig_metamorphic.png")
+
+
 def main():
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = FONT
@@ -152,6 +208,7 @@ def main():
     contradiction(rob, dev)
     alerts(rob)
     confusion(dev, test)
+    metamorphic()
 
 
 if __name__ == "__main__":

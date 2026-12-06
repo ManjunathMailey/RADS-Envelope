@@ -49,6 +49,7 @@ LR-1-LR-5 (14 of 19 development cases, 5 of 8 test cases); the rule-computed cat
 - **Certainty Envelope.** Hedged findings, undocumented features, size tolerance and disagreement between extractors become an exact set of reachable categories, each with a witness ("LR-5 if washout present").
 - **Management-aware alert, decisive question, addendum.** It alerts only when the reachable categories map to different management. It asks the single question that settles it, and one click narrows the envelope and drafts the addendum sentence.
 - **Report check and batch audit.** It flags finished reports whose stated category contradicts their own findings, scores documentation completeness and exports CSV.
+- **Metamorphic robustness check.** Each real report is edited in ways whose effect is known in advance (a synonym, a unit change, an unrelated normal finding, a hedge, a larger size, tumour-in-vein wording, a contradicting impression), and every system is checked against the expected change. No gold category is needed, so the check does not rely on the rule table it is testing.
 - **Interoperable and offline.** HL7 FHIR R4 export, comparison with a prior examination (threshold growth), and everything on one laptop. No report leaves the machine.
 
 ## How it works
@@ -170,6 +171,27 @@ Decision-critical alerts fire on 101/200 reports, against 136/200 if every uncer
 <td><img src="docs/figures/fig_confusion_real.png" alt="Ours-consensus confusion matrix on real cases"></td>
 </tr>
 </table>
+
+**Metamorphic robustness** (the 27 real reports edited by 14 fixed transformations, seed 2026; [section 12](docs/EVALUATION.md#12-metamorphic-robustness-real-reports))
+
+Each edit has a known effect: a synonym, a unit change or an unrelated normal finding must leave the
+category unchanged, weakening evidence must not raise it, and a larger size must not lower it. The
+expected behaviour comes from the edit, not from the rule table, so unlike the robustness test above
+this check is not circular. Robustness and capability are reported separately and never pooled.
+
+| System | Robustness violations (138 edited reports, same for every arm) | Defer (81) | Flag |
+| --- | --- | --- | --- |
+| Lexicon extractor + rules | 2/138 (1.4%) | 0/81 | 0/23 |
+| LLM extractor + rules | 1/138 (0.7%) | 0/81 | 0/23 |
+| **Consensus extractor + rules (primary)** | 3/138 (2.2%) | 0/81 | 0/23 |
+| B1 LLM-direct, no rules | 14/138 (10.1%) | 47/81 | 13/21 |
+
+Every violation of the rule-based arms is the same pattern: a sentence appended after the last cell of
+a per-lesion table row (EPMC012, EPMC021, EPMC022). Defer and flag measure capability as much as
+robustness: B1 can decline with LR-M, LR-TIV or not assignable, but it has no LR-TR option and no
+impression cross-check of its own (section 12).
+
+<img src="docs/figures/fig_metamorphic.png" alt="Metamorphic robustness: violation rate per relation for each arm, with defer and flag in a separate table">
 
 **Read these results honestly**
 
