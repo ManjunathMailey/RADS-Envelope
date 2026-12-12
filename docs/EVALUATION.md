@@ -399,3 +399,37 @@ B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoi
 **Two readings of one row: a new part-solid nodule, 5 mm total, 2 mm solid component.** Two defensible readings of the published table exist for this case. If "new or growing solid component" in the 4A row is read as describing the nodule, the case matches category 4A as well as the category-3 row for a new nodule under 6 mm, and highest-category precedence gives 4A with a 3-month follow-up. Our choice is category 3 (6-month follow-up): the specific published row (new, total under 6 mm) takes precedence over the general one, and in the published table "new or growing" in the 4A and 4B rows describes the solid component, so a second variable, `solid_component_context`, carries it, and a guard keeps the solid-component rows from overriding category 3 for a new nodule under 6 mm total. The choice is recorded in the rule file. For a new part-solid nodule of 6 mm or more the readings agree: it is classified by its solid component (under 4 mm 4A, 4 mm or more 4B).
 
 **Limitation, noted beside the disagreement.** Two published readings of one row exist, and a rule table states only one of them. Likewise in LI-RADS, the size-independence of the APHE-absent zero-feature and two-or-more-feature cells is a property of the published table that is invisible in its printed form; this is part of why each rule table is held as a versioned file with a test per cell rather than restated in prose.
+
+## 14. Risk-coverage (development set)
+
+How often each system is wrong on the cases it commits to, as it declines more of them. Coverage is the share of graded development cases (numeric reference) the system commits to; risk is the share of those with a category different from the reference, with its 95 % Wilson interval. The abstention signal is the Certainty Envelope: first every answer, then declining cases that raise the decision-critical alert, then keeping only single-category envelopes. B1 and B3 have no such signal and are one point. Computed from the stored results (`radsenvelope/evaluation/risk_coverage.py`); the held-out test results are not read, because a new metric on them would be a second scoring of the test split.
+
+| System | every answer | without decision-critical alerts | single-category envelope only |
+| --- | --- | --- | --- |
+| Ours-consensus (primary) | 15/16 covered, 5 wrong (33%; 15 to 58) | 7/16 covered, 0 wrong (0%; 0 to 35) | 7/16 covered, 0 wrong (0%; 0 to 35) |
+| Ours, LLM only (ablation) | 15/16 covered, 5 wrong (33%; 15 to 58) | 9/16 covered, 2 wrong (22%; 6 to 55) | 9/16 covered, 2 wrong (22%; 6 to 55) |
+| B2 lexicon + rules | 15/16 covered, 2 wrong (13%; 4 to 38) | 7/16 covered, 0 wrong (0%; 0 to 35) | 7/16 covered, 0 wrong (0%; 0 to 35) |
+| B3 LLM + rules | 15/16 covered, 5 wrong (33%; 15 to 58) | not applicable | not applicable |
+| B1 LLM-direct | 15/16 covered, 14 wrong (93%; 70 to 99) | not applicable | not applicable |
+
+**Reading.** Every one of Ours-consensus's 5 development errors fell in a case that raised the decision-critical alert (5 of 5); the alert also fired on 3 correct cases (8 alerts in all). Declining alerted cases keeps 7 of 16 with no error, an interval that is wide at this sample size. B2 (lexicon + rules) has the lowest risk when it commits to every answer (2 of 15), lower than the primary arm, as the accuracy table in section 2 already shows; both reach no error once alerted cases are declined. On development the second and third signals coincide: every multi-category envelope spanned management classes.
+
+On the robustness set (rule-generated reports, a robustness measure, not accuracy) the envelope systems make no error by construction, because the reference is the rule table's own category; B2 makes 18 errors and all of them raise the alert (18 of 18).
+
+![Risk-coverage, development set](figures/fig_risk_coverage.png)
+
+## 15. Cost: tokens, latency and the engine's share
+
+Measured on the 19 development reports with `qwen2.5:7b-instruct` on the project laptop (`data_tools/cost_accounting.py`, results in `data/real/cost.dev.json`). Inference is local, so cost is tokens and seconds, not money. Token counts and model timings are the ones the model server reports with each response. Retries: none by design: an unparseable model answer is recorded as a failure and never re-asked.
+
+| Arm | Model calls per report | Prompt tokens per call | Output tokens per call | Seconds per report (mean) |
+| --- | --- | --- | --- | --- |
+| B1 | 1 | 951 | 182.5 | 3.77 |
+| B3/Ours | 1 | 654 | 189.6 | 4.25 |
+| OursC | 1 | 654 | 189.6 | 4.17 |
+| Thorough (3 readings) | 3 | 654 | 180.0 | 11.20 |
+| B2 | 0 | none | none | 0.00 |
+
+**The rule engine is a negligible share of the time.** On the development inputs one engine call (point category, envelope, witnesses, decisive questions) takes 0.6 ms, 0.014 % of an Ours-consensus report end to end; the model call dominates, and within it generating the output tokens dominates reading the prompt.
+
+**The cost of the general rule engine (Phase 3).** Timed the same way in the same session on the pre-migration and current trees, over all 4,096 feature-state combinations at 19 mm: 0.43 ms before and 5.30 ms after per call (12.3 times slower; 10.1 times on a 500-call probe). The general interpreter enumerates every input, not only features. It changed no result and remains far below one model call. An earlier figure of about 8.5 times came from the equivalence script's wall time, where the hashing of results, the same in both trees, diluted the ratio; the engine-only measurement above replaces it.

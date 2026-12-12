@@ -204,6 +204,43 @@ def metamorphic():
              transform=tab.transAxes, ha="center", va="bottom", fontsize=6.5, color=MUTED)
     save(fig, "fig_metamorphic.png")
 
+RC_SYSTEMS = (("OursC", "Ours-consensus (primary)", "o", INK), ("Ours", "Ours, LLM only", "s", MUTED),
+              ("B2", "B2 lexicon + rules", "^", LIGHT), ("B3", "B3 LLM + rules", "D", MUTED),
+              ("B1", "B1 LLM-direct", "x", ACCENT))
+
+
+def risk_coverage():
+    """Development set: risk (error rate among committed cases) against coverage, as each system declines more."""
+    rc = load("data/real/risk_coverage.json")
+    if not rc:
+        print("risk_coverage: run python -m radsenvelope.evaluation.risk_coverage first")
+        return
+    dev = rc["development"]
+    fig, ax = plt.subplots(figsize=(6.8, 4.2))
+    for key, name, marker, colour in RC_SYSTEMS:
+        if key not in dev:
+            continue
+        pts = dev[key]["points"]
+        order = [p for p in ("assigned", "no_alert", "single_category") if p in pts]
+        xs = [pts[p]["coverage"] for p in order]
+        ys = [pts[p]["risk"] for p in order]
+        ax.plot(xs, ys, marker=marker, color=colour, label=name, linewidth=1.2, markersize=6, zorder=3)
+        for p in order:
+            ax.annotate(f"{pts[p]['errors']}/{pts[p]['covered']}", (pts[p]["coverage"], pts[p]["risk"]),
+                        textcoords="offset points", xytext=(6, 4), fontsize=6.5, color=MUTED)
+    ax.set_xlim(0, 1.05)
+    ax.set_ylim(-0.03, 1.0)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.set_xlabel("Coverage: graded development cases the system commits to")
+    ax.set_ylabel("Risk: committed cases with a wrong category")
+    ax.legend(frameon=False, fontsize=7.5, labelcolor=MUTED, loc="upper left")
+    ax.set_title("Each envelope system: all answers, then without decision-critical alerts\n"
+                 f"(development, n = {dev['OursC']['points']['assigned']['graded']} graded; labels are errors / committed)",
+                 fontsize=8.5, color=MUTED)
+    style(ax)
+    save(fig, "fig_risk_coverage.png")
+
 
 def main():
     plt.rcParams["font.family"] = "sans-serif"
@@ -215,6 +252,7 @@ def main():
     alerts(rob)
     confusion(dev, test)
     metamorphic()
+    risk_coverage()
 
 
 if __name__ == "__main__":

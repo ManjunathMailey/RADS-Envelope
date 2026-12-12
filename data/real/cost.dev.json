@@ -1,0 +1,91 @@
+{
+ "cases": 19,
+ "split": "dev",
+ "model": "qwen2.5:7b-instruct",
+ "retries": "none by design: an unparseable model answer is recorded as a failure and never re-asked",
+ "arms": {
+  "B1": {
+   "cases": 19,
+   "end_to_end_seconds_mean": 3.765,
+   "end_to_end_seconds_median": 3.89,
+   "model_calls_per_case": 1.0,
+   "model": {
+    "calls": 19,
+    "prompt_tokens_mean": 951,
+    "completion_tokens_mean": 182.5,
+    "tokens_total": 21537,
+    "model_seconds_mean": 3.761,
+    "generation_seconds_mean": 3.613,
+    "prompt_seconds_mean": 0.078
+   }
+  },
+  "B3/Ours": {
+   "cases": 19,
+   "end_to_end_seconds_mean": 4.247,
+   "end_to_end_seconds_median": 4.301,
+   "model_calls_per_case": 1.0,
+   "model": {
+    "calls": 19,
+    "prompt_tokens_mean": 654,
+    "completion_tokens_mean": 189.6,
+    "tokens_total": 16029,
+    "model_seconds_mean": 3.851,
+    "generation_seconds_mean": 3.718,
+    "prompt_seconds_mean": 0.069
+   }
+  },
+  "OursC": {
+   "cases": 19,
+   "end_to_end_seconds_mean": 4.174,
+   "end_to_end_seconds_median": 4.238,
+   "model_calls_per_case": 1.0,
+   "model": {
+    "calls": 19,
+    "prompt_tokens_mean": 654,
+    "completion_tokens_mean": 189.6,
+    "tokens_total": 16029,
+    "model_seconds_mean": 3.784,
+    "generation_seconds_mean": 3.713,
+    "prompt_seconds_mean": 0.035
+   }
+  },
+  "Thorough (3 readings)": {
+   "cases": 19,
+   "end_to_end_seconds_mean": 11.199,
+   "end_to_end_seconds_median": 10.948,
+   "model_calls_per_case": 3.0,
+   "model": {
+    "calls": 57,
+    "prompt_tokens_mean": 654,
+    "completion_tokens_mean": 180.0,
+    "tokens_total": 47536,
+    "model_seconds_mean": 3.601,
+    "generation_seconds_mean": 3.53,
+    "prompt_seconds_mean": 0.035
+   }
+  },
+  "B2": {
+   "cases": 19,
+   "end_to_end_seconds_mean": 0.002,
+   "end_to_end_seconds_median": 0.001,
+   "model_calls_per_case": 0.0,
+   "model": {
+    "calls": 0
+   }
+  }
+ },
+ "engine": {
+  "analyse_ms_mean_on_dev_inputs": 0.578,
+  "share_of_oursc_end_to_end": 0.000139,
+  "current_tree": {
+   "grid_4096_at_19mm_ms": 5.301,
+   "probe_500_at_19mm_ms": 1.794
+  },
+  "pre_migration_tree": {
+   "grid_4096_at_19mm_ms": 0.432,
+   "probe_500_at_19mm_ms": 0.178
+  },
+  "slowdown_grid": 12.27,
+  "slowdown_probe": 10.08
+ }
+}

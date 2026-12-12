@@ -87,6 +87,18 @@ def available(model: str = MODEL) -> tuple[bool, str]:
         return False, f"Ollama not reachable ({_error_text(e)})"
 
 
+USAGE: list[dict] = []          # per-call token and timing counts reported by Ollama (cost accounting only)
+_USAGE_KEYS = ("prompt_eval_count", "eval_count", "total_duration", "load_duration", "prompt_eval_duration",
+               "eval_duration")
+
+
+def record_usage(resp, kind: str) -> None:
+    """Keep the usage counts Ollama returns with every response; never changes the answer."""
+    get = (lambda k: resp.get(k)) if isinstance(resp, dict) else (lambda k: getattr(resp, k, None))
+    USAGE.append({"kind": kind, **{k: get(k) for k in _USAGE_KEYS}})
+    del USAGE[:-10000]
+
+
 def _chat(text: str, temperature: float, seed: int | None, model: str) -> Extraction:
     import ollama
     options = {"temperature": temperature, "num_ctx": NUM_CTX,
@@ -100,6 +112,7 @@ def _chat(text: str, temperature: float, seed: int | None, model: str) -> Extrac
         resp = ollama.chat(**kwargs)
     except Exception as e:
         raise RuntimeError(_error_text(e)) from e
+    record_usage(resp, "extraction")
     content = resp["message"]["content"] if isinstance(resp, dict) else resp.message.content
     return Extraction.model_validate_json(content)
 

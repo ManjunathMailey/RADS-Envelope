@@ -53,6 +53,7 @@ def _chat(text: str, model: str) -> str:
     if model.lower().startswith(llm.THINKING_PREFIXES):
         kwargs["think"] = False
     resp = ollama.chat(**kwargs)
+    llm.record_usage(resp, "llm_direct")
     return resp["message"]["content"] if isinstance(resp, dict) else resp.message.content
 
 

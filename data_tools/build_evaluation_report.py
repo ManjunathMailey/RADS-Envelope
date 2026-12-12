@@ -850,6 +850,8 @@ def build() -> str:
     lines += plan_coverage_section()
     lines += metamorphic_section()
     lines += lungrads_section()
+    lines += risk_coverage_section()
+    lines += cost_section()
     from plain_text import plain                            # typographic symbols become plain words
     return plain("\n".join(lines))
 
@@ -937,6 +939,97 @@ def lungrads_section() -> list[str]:
             "states only one of them. Likewise in LI-RADS, the size-independence of the APHE-absent zero-feature and "
             "two-or-more-feature cells is a property of the published table that is invisible in its printed form; this "
             "is part of why each rule table is held as a versioned file with a test per cell rather than restated in prose.", ""]
+
+
+RC_NAMES = {"OursC": "Ours-consensus (primary)", "Ours": "Ours, LLM only (ablation)", "B2": "B2 lexicon + rules",
+            "B3": "B3 LLM + rules", "B1": "B1 LLM-direct"}
+RC_LEVELS = (("assigned", "every answer"), ("no_alert", "without decision-critical alerts"),
+             ("single_category", "single-category envelope only"))
+
+
+def risk_coverage_section() -> list[str]:
+    rc = load(REAL / "risk_coverage.json")
+    lines = ["## 14. Risk-coverage (development set)", ""]
+    if not rc:
+        return lines + ["Pending: `python -m radsenvelope.evaluation.risk_coverage`.", ""]
+    from radsenvelope.evaluation.metrics import wilson
+
+    def cell(pt):
+        if not pt or not pt["covered"]:
+            return "not applicable"
+        lo, hi = wilson(pt["errors"], pt["covered"])
+        return (f"{pt['covered']}/{pt['graded']} covered, {pt['errors']} wrong "
+                f"({100 * pt['risk']:.0f}%; {100 * lo:.0f}–{100 * hi:.0f})")
+    dev = rc["development"]
+    lines += ["How often each system is wrong on the cases it commits to, as it declines more of them. Coverage is the "
+              "share of graded development cases (numeric reference) the system commits to; risk is the share of those "
+              "with a category different from the reference, with its 95 % Wilson interval. The abstention signal is the "
+              "Certainty Envelope: first every answer, then declining cases that raise the decision-critical alert, then "
+              "keeping only single-category envelopes. B1 and B3 have no such signal and are one point. Computed from the "
+              "stored results (`radsenvelope/evaluation/risk_coverage.py`); the held-out test results are not read, "
+              "because a new metric on them would be a second scoring of the test split.", "",
+              "| System | " + " | ".join(label for _, label in RC_LEVELS) + " |", "| --- |" + " --- |" * len(RC_LEVELS)]
+    for key, name in RC_NAMES.items():
+        if key in dev:
+            lines.append(f"| {name} | " + " | ".join(cell(dev[key]["points"].get(level)) for level, _ in RC_LEVELS) + " |")
+    oc = dev.get("OursC", {})
+    b2 = dev.get("B2", {})
+    if oc.get("alert"):
+        a = oc["alert"]
+        same = all(dev[k]["points"].get("no_alert") == dev[k]["points"].get("single_category") for k in ("OursC", "Ours", "B2")
+                   if k in dev)
+        lines += ["", f"**Reading.** Every one of Ours-consensus's {a['errors']} development errors fell in a case that raised "
+                      f"the decision-critical alert ({a['errors_inside_alert']} of {a['errors']}); the alert also fired on "
+                      f"{a['correct_but_alerted']} correct cases ({a['alerts']} alerts in all). Declining alerted cases keeps "
+                      f"{oc['points']['no_alert']['covered']} of {oc['points']['no_alert']['graded']} with no error, an "
+                      "interval that is wide at this sample size."
+                      + (f" B2 (lexicon + rules) has the lowest risk when it commits to every answer "
+                         f"({b2['points']['assigned']['errors']} of {b2['points']['assigned']['covered']}), lower than the "
+                         "primary arm, as the accuracy table in section 2 already shows; both reach no error once alerted cases are "
+                         "declined." if b2 else "")
+                      + (" On development the second and third signals coincide: every multi-category envelope spanned "
+                         "management classes." if same else "")]
+    rob = rc.get("robustness", {})
+    if rob.get("B2"):
+        lines += ["", f"On the robustness set (rule-generated reports, a robustness measure, not accuracy) the envelope systems "
+                      "make no error by construction, because the reference is the rule table's own category; B2 makes "
+                      f"{rob['B2']['points']['assigned']['errors']} errors and all of them raise the alert "
+                      f"({rob['B2']['alert']['errors_inside_alert']} of {rob['B2']['alert']['errors']}).", ""]
+    lines += ["![Risk-coverage, development set](figures/fig_risk_coverage.png)", ""]
+    return lines
+
+
+def cost_section() -> list[str]:
+    c = load(REAL / "cost.dev.json")
+    lines = ["## 15. Cost: tokens, latency and the engine's share", ""]
+    if not c:
+        return lines + ["Pending: `python data_tools/cost_accounting.py`.", ""]
+    lines += [f"Measured on the {c['cases']} development reports with `{c['model']}` on the project laptop "
+              "(`data_tools/cost_accounting.py`, results in `data/real/cost.dev.json`). Inference is local, so cost is "
+              "tokens and seconds, not money. Token counts and model timings are the ones the model server reports with "
+              f"each response. Retries: {c['retries']}.", "",
+              "| Arm | Model calls per report | Prompt tokens per call | Output tokens per call | Seconds per report (mean) |",
+              "| --- | --- | --- | --- | --- |"]
+    for name, a in c["arms"].items():
+        m = a["model"]
+        lines.append(f"| {name} | {a['model_calls_per_case']:g} | {m.get('prompt_tokens_mean') or 'none'} | "
+                     f"{m.get('completion_tokens_mean') or 'none'} | {a['end_to_end_seconds_mean']:.2f} |")
+    e = c["engine"]
+    lines += ["", f"**The rule engine is a negligible share of the time.** On the development inputs one engine call "
+                  f"(point category, envelope, witnesses, decisive questions) takes {e['analyse_ms_mean_on_dev_inputs']:.1f} ms, "
+                  f"{100 * e['share_of_oursc_end_to_end']:.3f} % of an Ours-consensus report end to end; the model call "
+                  "dominates, and within it generating the output tokens dominates reading the prompt."]
+    if "pre_migration_tree" in e:
+        b, a = e["pre_migration_tree"], e["current_tree"]
+        lines += ["", f"**The cost of the general rule engine (Phase 3).** Timed the same way in the same session on the "
+                      "pre-migration and current trees, over all 4,096 feature-state combinations at 19 mm: "
+                      f"{b['grid_4096_at_19mm_ms']:.2f} ms before and {a['grid_4096_at_19mm_ms']:.2f} ms after per call "
+                      f"({e['slowdown_grid']:.1f} times slower; {e['slowdown_probe']:.1f} times on a 500-call probe). The "
+                      "general interpreter enumerates every input, not only features. It changed no result and remains far "
+                      "below one model call. An earlier figure of about 8.5 times came from the equivalence script's wall "
+                      "time, where the hashing of results, the same in both trees, diluted the ratio; the engine-only "
+                      "measurement above replaces it."]
+    return lines + [""]
 
 
 def main() -> None:

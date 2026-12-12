@@ -1,0 +1,394 @@
+{
+ "note": "Development and robustness sets only; the held-out test results are not read.",
+ "development": {
+  "OursC": {
+   "points": {
+    "assigned": {
+     "graded": 16,
+     "covered": 15,
+     "errors": 5,
+     "coverage": 0.9375,
+     "risk": 0.3333,
+     "error_ids": [
+      "RP001",
+      "PMC002",
+      "EPMC014",
+      "EPMC018",
+      "EPMC019"
+     ]
+    },
+    "no_alert": {
+     "graded": 16,
+     "covered": 7,
+     "errors": 0,
+     "coverage": 0.4375,
+     "risk": 0.0,
+     "error_ids": []
+    },
+    "single_category": {
+     "graded": 16,
+     "covered": 7,
+     "errors": 0,
+     "coverage": 0.4375,
+     "risk": 0.0,
+     "error_ids": []
+    }
+   },
+   "alert": {
+    "errors_inside_alert": 5,
+    "errors": 5,
+    "alerts": 8,
+    "correct_but_alerted": 3
+   }
+  },
+  "Ours": {
+   "points": {
+    "assigned": {
+     "graded": 16,
+     "covered": 15,
+     "errors": 5,
+     "coverage": 0.9375,
+     "risk": 0.3333,
+     "error_ids": [
+      "RP001",
+      "PMC002",
+      "EPMC014",
+      "EPMC018",
+      "EPMC019"
+     ]
+    },
+    "no_alert": {
+     "graded": 16,
+     "covered": 9,
+     "errors": 2,
+     "coverage": 0.5625,
+     "risk": 0.2222,
+     "error_ids": [
+      "EPMC014",
+      "EPMC018"
+     ]
+    },
+    "single_category": {
+     "graded": 16,
+     "covered": 9,
+     "errors": 2,
+     "coverage": 0.5625,
+     "risk": 0.2222,
+     "error_ids": [
+      "EPMC014",
+      "EPMC018"
+     ]
+    }
+   },
+   "alert": {
+    "errors_inside_alert": 3,
+    "errors": 5,
+    "alerts": 6,
+    "correct_but_alerted": 3
+   }
+  },
+  "B2": {
+   "points": {
+    "assigned": {
+     "graded": 16,
+     "covered": 15,
+     "errors": 2,
+     "coverage": 0.9375,
+     "risk": 0.1333,
+     "error_ids": [
+      "RP002",
+      "EPMC019"
+     ]
+    },
+    "no_alert": {
+     "graded": 16,
+     "covered": 7,
+     "errors": 0,
+     "coverage": 0.4375,
+     "risk": 0.0,
+     "error_ids": []
+    },
+    "single_category": {
+     "graded": 16,
+     "covered": 7,
+     "errors": 0,
+     "coverage": 0.4375,
+     "risk": 0.0,
+     "error_ids": []
+    }
+   },
+   "alert": {
+    "errors_inside_alert": 2,
+    "errors": 2,
+    "alerts": 8,
+    "correct_but_alerted": 6
+   }
+  },
+  "B3": {
+   "points": {
+    "assigned": {
+     "graded": 16,
+     "covered": 15,
+     "errors": 5,
+     "coverage": 0.9375,
+     "risk": 0.3333,
+     "error_ids": [
+      "RP001",
+      "PMC002",
+      "EPMC014",
+      "EPMC018",
+      "EPMC019"
+     ]
+    }
+   }
+  },
+  "B1": {
+   "points": {
+    "assigned": {
+     "graded": 16,
+     "covered": 15,
+     "errors": 14,
+     "coverage": 0.9375,
+     "risk": 0.9333,
+     "error_ids": [
+      "RP001",
+      "RP002",
+      "PMC002",
+      "EPMC001",
+      "EPMC012",
+      "EPMC013",
+      "EPMC014",
+      "EPMC015",
+      "EPMC016",
+      "EPMC017",
+      "EPMC018",
+      "EPMC019",
+      "EPMC020",
+      "EPMC021"
+     ]
+    }
+   }
+  }
+ },
+ "robustness": {
+  "OursC": {
+   "points": {
+    "assigned": {
+     "graded": 200,
+     "covered": 200,
+     "errors": 0,
+     "coverage": 1.0,
+     "risk": 0.0,
+     "error_ids": []
+    },
+    "no_alert": {
+     "graded": 200,
+     "covered": 99,
+     "errors": 0,
+     "coverage": 0.495,
+     "risk": 0.0,
+     "error_ids": []
+    },
+    "single_category": {
+     "graded": 200,
+     "covered": 99,
+     "errors": 0,
+     "coverage": 0.495,
+     "risk": 0.0,
+     "error_ids": []
+    }
+   },
+   "alert": {
+    "errors_inside_alert": 0,
+    "errors": 0,
+    "alerts": 101,
+    "correct_but_alerted": 101
+   }
+  },
+  "Ours": {
+   "points": {
+    "assigned": {
+     "graded": 200,
+     "covered": 200,
+     "errors": 0,
+     "coverage": 1.0,
+     "risk": 0.0,
+     "error_ids": []
+    },
+    "no_alert": {
+     "graded": 200,
+     "covered": 99,
+     "errors": 0,
+     "coverage": 0.495,
+     "risk": 0.0,
+     "error_ids": []
+    },
+    "single_category": {
+     "graded": 200,
+     "covered": 99,
+     "errors": 0,
+     "coverage": 0.495,
+     "risk": 0.0,
+     "error_ids": []
+    }
+   },
+   "alert": {
+    "errors_inside_alert": 0,
+    "errors": 0,
+    "alerts": 101,
+    "correct_but_alerted": 101
+   }
+  },
+  "B2": {
+   "points": {
+    "assigned": {
+     "graded": 200,
+     "covered": 200,
+     "errors": 18,
+     "coverage": 1.0,
+     "risk": 0.09,
+     "error_ids": [
+      "B0011",
+      "B0033",
+      "B0042",
+      "B0049",
+      "B0087",
+      "B0094",
+      "B0104",
+      "B0116",
+      "B0119",
+      "B0121",
+      "B0127",
+      "B0143",
+      "B0154",
+      "B0159",
+      "B0161",
+      "B0178",
+      "B0180",
+      "B0181"
+     ]
+    },
+    "no_alert": {
+     "graded": 200,
+     "covered": 81,
+     "errors": 0,
+     "coverage": 0.405,
+     "risk": 0.0,
+     "error_ids": []
+    },
+    "single_category": {
+     "graded": 200,
+     "covered": 81,
+     "errors": 0,
+     "coverage": 0.405,
+     "risk": 0.0,
+     "error_ids": []
+    }
+   },
+   "alert": {
+    "errors_inside_alert": 18,
+    "errors": 18,
+    "alerts": 119,
+    "correct_but_alerted": 101
+   }
+  },
+  "B3": {
+   "points": {
+    "assigned": {
+     "graded": 200,
+     "covered": 200,
+     "errors": 0,
+     "coverage": 1.0,
+     "risk": 0.0,
+     "error_ids": []
+    }
+   }
+  },
+  "B1": {
+   "points": {
+    "assigned": {
+     "graded": 200,
+     "covered": 200,
+     "errors": 73,
+     "coverage": 1.0,
+     "risk": 0.365,
+     "error_ids": [
+      "B0005",
+      "B0009",
+      "B0012",
+      "B0013",
+      "B0019",
+      "B0023",
+      "B0025",
+      "B0026",
+      "B0033",
+      "B0036",
+      "B0037",
+      "B0042",
+      "B0044",
+      "B0045",
+      "B0046",
+      "B0047",
+      "B0048",
+      "B0050",
+      "B0053",
+      "B0055",
+      "B0057",
+      "B0060",
+      "B0061",
+      "B0063",
+      "B0064",
+      "B0066",
+      "B0069",
+      "B0075",
+      "B0076",
+      "B0081",
+      "B0082",
+      "B0083",
+      "B0084",
+      "B0086",
+      "B0087",
+      "B0088",
+      "B0089",
+      "B0093",
+      "B0096",
+      "B0103",
+      "B0105",
+      "B0107",
+      "B0108",
+      "B0110",
+      "B0112",
+      "B0119",
+      "B0121",
+      "B0125",
+      "B0126",
+      "B0127",
+      "B0140",
+      "B0141",
+      "B0144",
+      "B0148",
+      "B0150",
+      "B0154",
+      "B0155",
+      "B0157",
+      "B0160",
+      "B0162",
+      "B0164",
+      "B0165",
+      "B0169",
+      "B0178",
+      "B0179",
+      "B0181",
+      "B0186",
+      "B0190",
+      "B0192",
+      "B0193",
+      "B0194",
+      "B0197",
+      "B0199"
+     ]
+    }
+   }
+  }
+ }
+}
