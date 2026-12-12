@@ -197,8 +197,11 @@ lexicon, EPMC022 in the LLM, by a different mechanism). Defer and flag measure c
 robustness: B1 can decline with LR-M, LR-TIV or not assignable, but it has no LR-TR option (it missed
 22/27 injected treatments, against 15/27 tumour-in-vein and 10/27 rim/targetoid) and no impression
 cross-check of its own. Its flag test is the easier one, since any mismatch with its single category
-counts as flagged, yet in 12 of its 13 flag failures it simply adopted the appended impression's
-category (section 12).
+counts as flagged, yet in 12 of its 13 flag failures its answer became the appended impression's
+category. Because B1 is usually wrong on these cases, that impression was often the reference: in
+development 9 of 10 such moves went toward the reference and one (EPMC014) away from a correct
+answer. Its answer follows a stated impression rather than the findings, in either direction
+(section 12).
 
 <img src="docs/figures/fig_metamorphic.png" alt="Metamorphic robustness: violation rate per relation for each arm, with defer and flag in a separate table">
 

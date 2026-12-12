@@ -119,11 +119,10 @@ solid_component_is_new_or_growing =
 
 **A new part-solid nodule is categorised, not deferred.** Under 6 mm total it is category 3, and
 the `NOT (context == new AND total < 6)` guard keeps the solid-component rows from overriding that.
-At 6 mm or more it is categorised by its solid component: under 4 mm 4A, 4 mm or more 4B. Two
-independent published Lung-RADS implementations categorise this case the same way (radcalculator:
-new part-solid, total 8 mm, solid 3 mm, category 4A; radiogyan: new part-solid of 6 mm or more,
-classified by the solid component, under 4 mm 4A, 4 mm or more 4B). An earlier draft of this item
-deferred the case; that was overruled in review (2026-12-06) on this evidence.
+At 6 mm or more it is categorised by its solid component: under 4 mm 4A, 4 mm or more 4B (for
+example, new part-solid, total 8 mm, solid 3 mm: category 4A). Published Lung-RADS implementations
+consulted in review categorise this case the same way. An earlier draft of this item deferred the
+case; that was overruled in review (2026-12-06) on this evidence.
 
 **Scope of `solid_component_context`:** it is required only for a nodule that was already present
 (`context` growing or stable). At baseline it does not apply and the baseline rows decide. For a

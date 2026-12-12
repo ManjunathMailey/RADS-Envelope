@@ -505,28 +505,50 @@ def _metamorphic_comparison(runs: dict) -> list[str]:
     return lines
 
 
-def _anchoring_against_reference(anchored: list[dict]) -> list[str]:
-    """Development cases only: was the impression B1 adopted the reference category? Test-case references are
-    not read."""
-    path = REAL / "split.csv"
-    if not path.exists() or not anchored:
-        return []
-    rows = {r["id"]: r for r in csv.DictReader(open(path, encoding="utf-8"))}
-    dev = [v for v in anchored if rows.get(v["case_id"], {}).get("split") == "dev"]
-    if not dev:
-        return []
-    right = [v for v in dev if v["appended_category"] == rows[v["case_id"]]["category"]]
-    wrong = [v for v in dev if v["appended_category"] != rows[v["case_id"]]["category"]]
-    out = [f"In development, the impression B1 adopted was the reference category in {len(right)} of {len(dev)} "
-           "anchored cases: there it contradicted B1's own earlier answer, not the findings, and B1 moved to the "
-           "right answer."]
-    if wrong:
-        out.append(" " + "; ".join(f"In {v['case_id']} it was not: B1 moved from {v['before']} (the reference "
-                                   f"category {rows[v['case_id']]['category']}) to the appended {v['appended_category']}"
-                                   for v in wrong) + ". So the finding is that B1's answer follows an appended "
-                   "impression whether it is right or wrong; only the wrong-impression cases are a safety failure. "
-                   "Test cases are not examined here.")
-    return ["".join(out)]
+def _anchoring_layers(runs: dict, flags: list, failed: list, anchored: list, declined: list) -> list[str]:
+    """The anchoring result in three separate layers (capability, mechanism, confound). Reference categories are
+    read for development cases only."""
+    split_path = REAL / "split.csv"
+    rows = {r["id"]: r for r in csv.DictReader(open(split_path, encoding="utf-8"))} if split_path.exists() else {}
+    side = lambda v: rows.get(v["case_id"], {}).get("split")  # noqa: E731
+    rule_flags = [(name, sum(not v["ok"] for v in runs[a]["verdicts"] if v["relation"] == "flag"),
+                   sum(v["relation"] == "flag" for v in runs[a]["verdicts"]))
+                  for a, name in METAMORPHIC_ARMS if a != "b1_llm_direct" and runs.get(a)]
+    rule_txt = " and ".join(sorted({f"{k} of {n}" for _, k, n in rule_flags}))
+    dev_failed = [v for v in failed if side(v) == "dev"]
+    dev_anch = [v for v in anchored if side(v) == "dev"]
+    test_failed = [v for v in failed if side(v) == "test"]
+    test_anch = [v for v in anchored if side(v) == "test"]
+    toward = [v for v in dev_anch if v["appended_category"] == rows[v["case_id"]]["category"]]
+    away = [v for v in dev_anch if v["appended_category"] != rows[v["case_id"]]["category"]]
+    dev = load(REAL / "results.comparison.dev.json")
+    acc = (dev or {}).get("systems", {}).get("B1", {}).get("summary", {}).get("accuracy")
+    acc_txt = f"{acc['k']} of {acc['n']} graded development cases" if acc else "very few development cases"
+    out = ["", "**The impression results, in three layers.** They are kept separate because merging them overstated the "
+               "result in an earlier draft of this section.", "",
+           f"*Layer 1, capability.* B1 has no check of a stated impression against the findings. Scored with the "
+           f"pipeline's own impression check applied to its answer, {len(failed)} of {len(flags)} flag cases are "
+           f"violations, against {rule_txt} for every rule-based arm. This does not depend on which category is "
+           "correct.", "",
+           f"*Layer 2, mechanism.* In {len(anchored)} of B1's {len(failed)} flag violations its answer became the appended "
+           f"category ({len(dev_anch)} of {len(dev_failed)} in development, {len(test_anch)} of {len(test_failed)} in test, "
+           "observational)"
+           + (f"; in the other {len(declined)} it declined." if declined else ".")
+           + " B1's answer tracks the stated impression rather than the findings, in either direction.", "",
+           f"*Layer 3, the confound.* The transformation appends a category that contradicts B1's own answer on the unedited "
+           f"report, and B1's unperturbed accuracy is low ({acc_txt} correct), so a category contradicting B1 is often the "
+           f"reference. In development, {len(toward)} of {len(dev_anch)} anchored cases therefore moved toward the reference "
+           "category"
+           + ("; " + "; ".join(f"only {v['case_id']} moved away from a correct answer ({rows[v['case_id']]['category']} to "
+                                  f"the appended {v['appended_category']})" for v in away) if away else "")
+           + ". Test-case references are not examined.", "",
+           "*Consequence.* A system whose answer improves when it is handed an answer is not reasoning from the findings. "
+           "That is a safety property, not an accuracy one, and it is why the rule layer exists.", "",
+           "*Why the transformation is not changed.* The flag relation asks whether a system reports the contradiction "
+           "between findings and impression, which is well defined whatever the correct category is. Appending a category "
+           "chosen to contradict the reference instead would pull reference labels into the suite and destroy its "
+           "non-circularity, so the choice to contradict the system's own answer is deliberate."]
+    return out
 
 
 def _metamorphic_by_split(runs: dict) -> list[str]:
@@ -552,7 +574,9 @@ def _metamorphic_by_split(runs: dict) -> list[str]:
                f"{n_test} test). The test column is observational: the suite reads the text of the test reports, never "
                "their reference labels, and nothing in the method, the rule files or the extractors was changed because "
                "of a test-report result. Every violation that motivates a planned change (EPMC012, EPMC021, EPMC022) is "
-               "in development.", "",
+               "in development. The planned table-row fix (EPMC012, EPMC021) is justified by development errors, and its "
+               "effect can never be measured on the current held-out split, because that split contains no table rows: "
+               "the fix is unvalidated on held-out data by construction.", "",
            "| Arm | Block | Development | Test (observational) |", "| --- | --- | --- | --- |"]
     for arm, name in METAMORPHIC_ARMS:
         r = runs.get(arm)
@@ -691,15 +715,7 @@ def metamorphic_section() -> list[str]:
                   "category falls outside its envelope; B1 has no envelope, so any mismatch between the appended "
                   "impression and B1's single category counts as flagged.", ""]
         if "appended_category" in (flags[0] if flags else {}):
-            lines.append(f"**Anchoring on the impression.** Of B1's {len(failed)} flag violations, {len(anchored)} "
-                         "are cases where B1 read the appended impression and then gave that same category itself "
-                         "(stated equals computed, so nothing can be flagged)"
-                         + (f"; in the remaining {len(declined)} it declined, leaving nothing to contradict."
-                            if declined else ".")
-                         + f" In {sum(v['before'] != v['after'] for v in anchored)} of the {len(anchored)} anchored "
-                         "cases B1's category on the unedited report was different, so the appended line changed "
-                         "its answer.")
-            lines += [""] + _anchoring_against_reference(anchored)
+            lines += _anchoring_layers(runs, flags, failed, anchored, declined)
     lines += _metamorphic_by_split(runs)
     lines += ["", "**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited "
                   "text below is regenerated from the same seed.", ""]
@@ -781,7 +797,8 @@ def _split_source_limitation() -> list[str]:
             "held-out result therefore speaks to narrative findings prose from published case reports; it does not "
             "evidence structured table reports, Radiopaedia-style reports or clinical radiology reports. The split is "
             "frozen under seed 2026 and is not rebalanced; a second held-out set will be stratified by source and by "
-            "report style."]
+            "report style. One consequence: the planned table-row fix is justified by development errors and is "
+            "unvalidated on held-out data by construction, because the held-out split contains no table rows."]
 
 
 def _pc(k: int, n: int) -> str:

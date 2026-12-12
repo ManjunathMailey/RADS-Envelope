@@ -39,7 +39,7 @@ function renderRobustness() {
         <div class="composer-bar"><button class="opt-btn" id="robEx" type="button">Use the hedged example</button><button class="go" id="robGo" type="button">Run the 14 edits</button></div></div>
       <div id="robOut"></div></div>
     <div class="card ev-card"><div class="kicker">Worked example · a contradicting impression</div>
-      <p class="ev-p">A real development case with a wrong impression appended. The rule-based pipeline reports the contradiction; the language model on its own (stored result) adopted the wrong category.</p>
+      <p class="ev-p">A real development case with a wrong impression appended. The rule-based pipeline reports the contradiction; the language model on its own (stored result) adopted the wrong category. This is the one development case where that happened; the screen shows how it fits with the rest.</p>
       <button class="go" id="anchorGo" type="button">Show the example</button><div id="anchorOut"></div></div>`;
 }
 $("evBody").addEventListener("click", async (e) => {
@@ -76,7 +76,8 @@ async function showAnchoring() {
           <p>It answered ${esc(x.b1.after)}, the category in the appended line. Without that line it answered ${esc(x.b1.before)}.</p>
           ${stateBlock("review", "info", "Nothing reported", "Its answer agrees with the wrong impression, so there is no contradiction to see.")}</div>
       </div>
-      <div class="note">Of the language model's anchored development cases, this is the one where the appended impression was wrong; in the others it happened to match the reference category. Details in EVALUATION.md section 12.</div>`;
+      ${stateBlock("review", "info", `One of ${x.context.development_anchored}, and the other ${x.context.toward_reference} went the other way`,
+        `In ${x.context.development_anchored} development cases the language model's answer became whatever impression was appended. In ${x.context.toward_reference} of them that impression happened to be the correct category, so its answer improved; this case is the only one where it was wrong. Either way its answer followed the stated impression, not the findings, which is the point: a system whose answer improves when it is handed an answer is not reasoning from the findings. EVALUATION.md section 12.`)}`;
   } catch (err) { toast(err.message); }
 }
 
@@ -174,3 +175,6 @@ async function renderProvenance() {
       </tbody></table></div></div>`;
   } catch (err) { $("evBody").textContent = err.message; }
 }
+
+/* opened directly at /app#evidence: app.js routed before this file loaded */
+if (location.hash === "#evidence") openEvidence();

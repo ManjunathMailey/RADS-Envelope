@@ -267,11 +267,16 @@ On the same screen, under **Worked example**, click **Show the example**.
 **What you will see:** a real published case (EPMC014) with a wrong line appended at the end, "Impression:
 LI-RADS 3". On the left, the rule-based pipeline computes LR-5 and reports the contradiction in red. On the
 right, the stored result of the language model on its own: it answered LR-3, the wrong impression, although
-without that line it had answered LR-5.
+without that line it had answered LR-5. Underneath, a grey box says this is one of ten cases, and that in the
+other nine the appended impression happened to be correct, so the model's answer improved.
 
-**Say:** "This is the safety argument in one picture. A language model on its own read the wrong impression
-and agreed with it. Our system computes the category from the findings, so the wrong line is caught, not
-copied."
+**Say:** "In ten cases the language model's answer simply became whatever impression was added to the report.
+Nine times that impression happened to be right, so it looked better. This is the one time it was wrong. A
+system whose answer improves when you hand it the answer is not reading the findings. Ours computes the
+category from the findings, so the wrong line is caught, not copied."
+
+**Do not say** the model is fooled by wrong impressions in general. It happened once in ten; the point is that
+it follows whatever it is told, right or wrong.
 
 ### Evidence: the rule table is a file, not code
 

@@ -26,6 +26,8 @@ def test_anchoring_example_is_a_development_case_and_the_rules_report_the_contra
     assert x["b1"]["after"] == x["appended"] == "LR-3" and x["b1"]["before"] == "LR-5"
     assert x["rules"]["category"] == "LR-5" and x["rules"]["check"]["status"] == "contradicts"
     assert x["text"].rstrip().endswith("Impression: LI-RADS 3.")
+    c = x["context"]                       # the screen must say this is one of ten, the rest moved the other way
+    assert c["away_from_reference"] == ["EPMC014"] and c["toward_reference"] == 9 and c["development_anchored"] == 10
 
 
 def test_anchoring_case_is_never_a_test_case():

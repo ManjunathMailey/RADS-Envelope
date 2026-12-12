@@ -61,7 +61,15 @@ def anchoring_example() -> dict:
     res = result["observations"][0]["result"]
     stated = stated_categories(item.text)
     check = product.report_check(stated[0] if stated else None, res)
-    return {"case": ANCHORING_CASE, "split": "development", "source": cases[0].get("url", ""),
+    with (ROOT / "data" / "real" / "split.csv").open(encoding="utf-8") as fh:
+        split = {r["id"]: r for r in csv.DictReader(fh)}
+    dev_anchored = [v for v in b1["verdicts"] if v["relation"] == "flag" and not v["ok"]
+                    and v["after"] == v.get("appended_category") and split.get(v["case_id"], {}).get("split") == "dev"]
+    toward = [v["case_id"] for v in dev_anchored if v["appended_category"] == split[v["case_id"]]["category"]]
+    away = [v["case_id"] for v in dev_anchored if v["appended_category"] != split[v["case_id"]]["category"]]
+    context = {"development_anchored": len(dev_anchored), "toward_reference": len(toward), "away_from_reference": away,
+               "note": "Development cases only; test-case references are not read."}
+    return {"case": ANCHORING_CASE, "split": "development", "source": cases[0].get("url", ""), "context": context,
             "text": item.text, "appended": stored.get("appended_category"),
             "b1": {"before": stored["before"], "after": stored["after"], "model": "qwen2.5:7b-instruct (stored run)"},
             "rules": {"category": res.get("acr_category"), "envelope": res.get("envelope"), "check": check,
