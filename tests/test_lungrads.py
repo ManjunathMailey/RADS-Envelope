@@ -435,16 +435,40 @@ def test_end_to_end_reports():
         assert r["exam"]["highest_category"] == cat
 
 
-# ---------- HTTP API ----------
-def test_lungrads_api_endpoints():
+# ---------- HTTP API: one engine, one path, the system is a parameter ----------
+def test_api_one_path_for_both_systems():
     from fastapi.testclient import TestClient
 
     from radsenvelope.api.app import app
     client = TestClient(app)
-    out = client.post("/api/lungrads/analyse",
-                      json={"report": "Low-dose screening CT. New part-solid nodule, 6 x 4 mm, with a 2 mm solid component."})
-    assert out.status_code == 200
-    assert out.json()["observations"][0]["result"]["acr_category"] == "3"
-    rules = client.get("/api/lungrads/rules").json()
-    assert rules["precedence"] == "highest_category" and len(rules["rules"]) == len(RS.raw["rules"])
-    assert client.get("/api/rules").json()["label"].startswith("LI-RADS")           # LI-RADS stays the default
+    lung = client.post("/api/analyse", json={"system": "lungrads", "report": "Low-dose screening CT. New part-solid "
+                                             "nodule, 6 x 4 mm, with a 2 mm solid component."}).json()
+    assert lung["system"] == "Lung-RADS" and lung["observations"][0]["result"]["acr_category"] == "3"
+    assert lung["observations"][0]["result"]["size_tolerance_mm"] == 1.5           # the rule file's own tolerance
+    li = client.post("/api/analyse", json={"report": "Segment VI: 18 mm observation with nonrim arterial phase "
+                                           "hyperenhancement and washout.", "extractor": "lexicon"}).json()
+    assert li["observations"][0]["result"]["acr_category"] == "LR-5"              # default system is LI-RADS
+    assert li["observations"][0]["result"]["size_tolerance_mm"] == 2.0
+    bad = client.post("/api/analyse", json={"system": "lungrads", "extractor": "llm", "report": "Low-dose screening CT."})
+    assert bad.status_code == 422                                                  # Lung-RADS is lexicon-only
+
+
+def test_api_rules_for_both_systems_through_one_route():
+    from fastapi.testclient import TestClient
+
+    from radsenvelope.api.app import app
+    client = TestClient(app)
+    li = client.get("/api/rules").json()
+    assert li["label"].startswith("LI-RADS") and li["table"]["nonrim_aphe"][">=20"] == ["LR-4", "LR-5", "LR-5"]
+    assert li["rule_file"]["precedence"] == "single_match"
+    assert li["rule_file"]["missing_variable_policy"] == "required_always"
+    lung = client.get("/api/rules", params={"system": "lungrads"}).json()
+    rf = lung["rule_file"]
+    assert lung["label"].startswith("Lung-RADS") and rf["precedence"] == "highest_category"
+    assert rf["missing_variable_policy"] == "required_when_outcome_depends"
+    assert len(rf["rules"]) == len(RS.raw["rules"]) and len(rf["deferrals"]) == len(RS.raw["deferrals"])
+    assert rf["variables"]["size_mm"]["tolerance_mm"] == 1.5 and "growth threshold" in rf["variables"]["size_mm"]["tolerance_source"]
+    assert "no real-case evaluation" in rf["evaluation"]
+    assert client.get("/api/rules", params={"system": "birads"}).status_code == 422
+    assert client.get("/api/lungrads/rules").status_code == 404                   # no per-system routes
+    assert client.post("/api/lungrads/analyse", json={"report": "x" * 20}).status_code in (404, 405)

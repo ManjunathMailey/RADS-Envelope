@@ -15,6 +15,8 @@ format: "rule_list/1"
 # assigned. Stated here, not left to rule order, so each system declares its own policy.
 precedence: highest_category
 
+evaluation_status: "Lung-RADS has no real-case evaluation, because we have no Lung-RADS reports; it is a generality demonstration with full table coverage."
+
 category_order: ["1", "2", "3", "4A", "4B"]
 
 # Engine options for this system.
@@ -72,6 +74,7 @@ variables:
     label: "Mean diameter"
     round_decimals: 1
     tolerance_mm: 1.5
+    tolerance_source: "Lung-RADS' own growth threshold (an increase of more than 1.5 mm); not a measurement study of ours"
     remeasure_question: "Re-measure the nodule (mean of long and short axes): its size is close to a cut-off."
   solid_component_mm:
     kind: measurement

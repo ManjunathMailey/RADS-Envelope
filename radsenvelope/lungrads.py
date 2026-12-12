@@ -17,7 +17,7 @@ from radsenvelope.engine.ruleset import LUNGRADS_RULESET, get_ruleset
 from radsenvelope.extraction import lungrads_lexicon as lex
 from radsenvelope.extraction.scope import defer_reasons
 
-TOLERANCE_MM = 1.5          # from the rule file: Lung-RADS' own growth threshold
+TOLERANCE_MM = get_ruleset(LUNGRADS_RULESET).tolerance_for("size_mm")   # from the rule file
 
 
 def ruleset():

@@ -17,6 +17,8 @@ format: "rule_list/1"
 # Exactly one rule fires for every combination of resolved inputs; checked exhaustively at load time.
 precedence: single_match
 
+evaluation_status: "Evaluated on real radiologist-reported cases (development and held-out test; docs/EVALUATION.md)."
+
 category_order: ["LR-1", "LR-2", "LR-3", "LR-4", "LR-5"]
 
 # ---------- variables ----------
@@ -68,6 +70,7 @@ variables:
     cutoffs_mm: [10, 20]
     bucket_names: ["<10", "10-19", ">=20"]
     tolerance_mm: 2.0                 # default; from the WAW-TACE measurement-variability analysis
+    tolerance_source: "WAW-TACE measurement-variability analysis (data/real/wawtace_analysis.json)"
     remeasure_question: "Re-measure the observation: its size is close to a cut-off."
 
 primary_measurement: size_mm

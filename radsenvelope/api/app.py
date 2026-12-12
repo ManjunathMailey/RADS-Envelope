@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field, field_validator
 from radsenvelope import __version__
 from radsenvelope.api.product import addendum, audit_csv, completeness, impression_diff, management_text, report_check
 from radsenvelope.engine.longitudinal import normalise_modality
-from radsenvelope.engine.ruleset import FEATURE_LABELS, FEATURES, get_ruleset
+from radsenvelope.engine.ruleset import FEATURE_LABELS, FEATURES, SYSTEM_FILES, get_ruleset
 from radsenvelope.export.fhir import to_fhir_bundle
 from radsenvelope.extraction import llm
 from radsenvelope.extraction.segment import stated_categories
@@ -89,11 +89,15 @@ class PriorIn(BaseModel):
         return m
 
 
+SYSTEM = Literal["lirads", "lungrads"]
+
+
 class AnalyseRequest(BaseModel):
     report: str = Field(min_length=10)
+    system: SYSTEM = "lirads"           # which rule file the one engine reads; LI-RADS by default
     extractor: Literal["auto", "llm", "lexicon", "consensus"] = "auto"
     samples: int = Field(1, ge=1, le=7)
-    size_tolerance_mm: float = Field(2.0, ge=0, le=10)
+    size_tolerance_mm: Optional[float] = Field(None, ge=0, le=10)   # None: the rule file's own tolerance
     high_risk: bool = True
     prior: Optional[PriorIn] = None
 
@@ -140,9 +144,12 @@ def health():
             "warming": STATE["warming"], "llm": msg, "model": llm.MODEL, "rules": get_ruleset().label}
 
 
+SAMPLE_FILES = {"lirads": "reports.json", "lungrads": "lungrads.json"}
+
+
 @app.get("/api/samples")
-def samples():
-    return json.loads((ROOT / "data" / "samples" / "reports.json").read_text(encoding="utf-8"))
+def samples(system: SYSTEM = "lirads"):
+    return json.loads((ROOT / "data" / "samples" / SAMPLE_FILES[system]).read_text(encoding="utf-8"))
 
 
 @app.get("/api/samples/longitudinal")
@@ -150,42 +157,49 @@ def samples_longitudinal():
     return json.loads((ROOT / "data" / "samples" / "longitudinal.json").read_text(encoding="utf-8"))
 
 
+def _rule_file_view(rs) -> dict:
+    """Any rule file as data: policies, variables, rules, deferrals and text scope gates."""
+    r = rs.raw
+    variables = {k: {kk: vv for kk, vv in v.items() if kk not in ("question", "remeasure_question")}
+                 for k, v in r["variables"].items()}
+    return {"system": rs.system, "version": r["version"], "revision": rs.revision, "format": r["format"],
+            "precedence": r["precedence"], "missing_variable_policy": r["missing_variable_policy"],
+            "unresolved_policy": r["unresolved_policy"], "categories": rs.categories, "variables": variables,
+            "derived": r.get("derived", {}),
+            "rules": [{"id": x["id"], "when": x["when"], "category": x["category"],
+                       **({"text": x["text"]} if "text" in x else {}),
+                       **({"special": x["special"]} if "special" in x else {})} for x in r["rules"]],
+            "deferrals": [{"id": d["id"], "when": d["when"], "reason": d["reason"]} for d in r.get("deferrals", [])],
+            "post_checks": [{"id": c["id"], "defer_if_any_in": c["defer_if_any_in"], "reason": c["reason"]}
+                            for c in r.get("post_checks", [])],
+            "scope_gates": sorted({*rs.defer_keywords().values(), *(x["reason"] for x in rs.defer_patterns()),
+                                   *(x["reason"] for x in rs.defer_conditions())}),
+            "evaluation": r.get("evaluation_status", "")}
+
+
 @app.get("/api/rules")
-def rules():
-    rs = get_ruleset()
-    return {"label": rs.label, "cutoffs": rs.cutoffs, "buckets": rs.bucket_names,
-            "table": rs.core_table, "ancillary": rs.ancillary,
-            "management": rs.raw["management"], "meaning": rs.raw["category_meaning"],
-            "features": [{"key": k, "label": FEATURE_LABELS[k]} for k in FEATURES]}
-
-
-class LungRadsRequest(BaseModel):
-    report: str = Field(min_length=10)
-    size_tolerance_mm: float = Field(1.5, ge=0, le=10)
-
-
-@app.post("/api/lungrads/analyse")
-def lungrads_analyse(req: LungRadsRequest):
-    """Lung-RADS v2022 (generality demonstration, no real-case evaluation): lexicon extractor, same engine."""
-    from radsenvelope import lungrads
-    return lungrads.analyse_report(req.report, req.size_tolerance_mm)
-
-
-@app.get("/api/lungrads/rules")
-def lungrads_rules():
-    from radsenvelope.engine.ruleset import LUNGRADS_RULESET
-    rs = get_ruleset(LUNGRADS_RULESET)
-    return {"label": rs.label, "precedence": rs.raw["precedence"], "categories": rs.categories,
-            "management": rs.raw["management"], "meaning": rs.raw["category_meaning"],
-            "rules": [{"id": r["id"], "category": r["category"], "text": r.get("text", "")} for r in rs.raw["rules"]],
-            "deferrals": [{"id": d["id"], "reason": d["reason"]} for d in rs.raw["deferrals"]],
-            "evaluation": "Generality demonstration with full table coverage; no real-case evaluation."}
+def rules(system: SYSTEM = "lirads"):
+    rs = get_ruleset(SYSTEM_FILES[system])
+    out = {"label": rs.label, "management": rs.raw["management"], "meaning": rs.raw["category_meaning"]}
+    if system == "lirads":                      # the published grid view, as before
+        out = {"label": rs.label, "cutoffs": rs.cutoffs, "buckets": rs.bucket_names,
+               "table": rs.core_table, "ancillary": rs.ancillary,
+               "management": rs.raw["management"], "meaning": rs.raw["category_meaning"],
+               "features": [{"key": k, "label": FEATURE_LABELS[k]} for k in FEATURES]}
+    return {**out, "rule_file": _rule_file_view(rs)}
 
 
 @app.post("/api/analyse")
 def analyse(req: AnalyseRequest):
+    if req.system == "lungrads":
+        if req.extractor not in ("auto", "lexicon") or req.samples != 1 or req.prior:
+            raise HTTPException(422, "Lung-RADS is lexicon-only: no model extractor, self-consistency or prior study.")
+        from radsenvelope import lungrads
+        tol = lungrads.TOLERANCE_MM if req.size_tolerance_mm is None else req.size_tolerance_mm
+        return lungrads.analyse_report(req.report, tol)
+    tol = 2.0 if req.size_tolerance_mm is None else req.size_tolerance_mm
     try:
-        return analyse_report(req.report, Settings(req.extractor, req.samples, req.size_tolerance_mm, req.high_risk),
+        return analyse_report(req.report, Settings(req.extractor, req.samples, tol, req.high_risk),
                               prior=req.prior.model_dump() if req.prior else None)
     except RuntimeError as e:
         raise HTTPException(503, str(e))
@@ -364,7 +378,85 @@ def evaluation():
         out[name] = None if res is None else {
             "label": res.get("label") or res.get("split"), "generated_at": res.get("generated_at"), "git": res.get("git"),
             "systems": {s: v["summary"] for s, v in res["systems"].items() if s != "per_source"}}
+    out["metamorphic"] = _metamorphic_summary()
     return out
+
+
+METAMORPHIC_ARMS = (("lexicon", "Lexicon extractor + rules"), ("llm", "LLM extractor + rules"),
+                    ("consensus", "Consensus extractor + rules (primary)"), ("b1_llm_direct", "B1 LLM-direct, no rules"))
+
+
+def _metamorphic_summary() -> dict | None:
+    """Stored metamorphic results: robustness and capability blocks (never pooled), and the split of each
+    block by the frozen development / test membership (test column observational)."""
+    import csv
+    split_path = ROOT / "data" / "real" / "split.csv"
+    split = {r["id"]: r["split"] for r in csv.DictReader(open(split_path, encoding="utf-8"))} if split_path.exists() else {}
+    blocks = {"robustness": ("invariant", "no_increase", "no_decrease"), "defer": ("defer",), "flag": ("flag",)}
+    arms = []
+    for arm, name in METAMORPHIC_ARMS:
+        res = _read(ROOT / "data" / "metamorphic" / f"{arm}.json")
+        if not res:
+            continue
+        row = {"arm": arm, "name": name, "generated_cases": res.get("generated_cases"), "seed": res.get("seed")}
+        for block, rels in blocks.items():
+            vs = [v for v in res["verdicts"] if v["relation"] in rels]
+            row[block] = {"violations": sum(not v["ok"] for v in vs), "n": len(vs),
+                          "by_split": {side: {"violations": sum(not v["ok"] for v in vs if split.get(v["case_id"]) == side),
+                                              "n": sum(1 for v in vs if split.get(v["case_id"]) == side)}
+                                       for side in ("dev", "test")}}
+        row["defer_by_transform"] = {t: res["summary"]["by_transform"].get(t) for t in
+                                     ("inject_tumour_in_vein", "inject_rim_targetoid", "inject_treated")}
+        arms.append(row)
+    return {"arms": arms, "note": "Robustness and capability are never pooled. The test column is observational: the "
+                                  "suite reads test-report text, never their reference labels."} if arms else None
+
+
+class RobustnessRequest(BaseModel):
+    report: str = Field(min_length=10)
+    size_tolerance_mm: float = Field(2.0, ge=0, le=10)
+
+
+@app.post("/api/robustness")
+def robustness(req: RobustnessRequest):
+    """Live metamorphic check of one LI-RADS report on the deterministic lexicon reader (no model call)."""
+    from radsenvelope.evaluation.live_robustness import check_report
+    return check_report(req.report, req.size_tolerance_mm)
+
+
+@app.get("/api/robustness/anchoring")
+def robustness_anchoring():
+    """The stored anchoring case (development split) with the rule-based pipeline run live on the same text."""
+    from radsenvelope.evaluation.live_robustness import anchoring_example
+    return anchoring_example()
+
+
+@app.get("/api/provenance")
+def provenance():
+    """Model and decoding settings, prompt hashes, rule files, git commit and freeze tag."""
+    import hashlib
+    import subprocess
+
+    from radsenvelope.evaluation.provenance import run_meta
+
+    def git(*args):
+        try:
+            return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    meta = run_meta()
+    files = []
+    for system, name in SYSTEM_FILES.items():
+        rs = get_ruleset(name)
+        path = ROOT / "radsenvelope" / "rules" / name
+        files.append({"system": system, "label": rs.label, "file": f"radsenvelope/rules/{name}", "revision": rs.revision,
+                      "format": rs.raw["format"], "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    return {"model": meta["model"], "decoding": {"temperature": 0, "seed": llm.SAMPLE_SEED, "num_ctx": llm.NUM_CTX,
+                                                 "keep_alive": llm.KEEP_ALIVE},
+            "prompt_hash": meta["prompt_hash"], "b1_prompt_hash": meta["b1_prompt_hash"], "git": meta["git"],
+            "freeze_tag": git("describe", "--tags", "--match", "eval-freeze*", "--abbrev=0"),
+            "tags_at_head": [t for t in git("tag", "--points-at", "HEAD").splitlines() if t],
+            "rule_files": files, "metamorphic_seed": 2026, "version": __version__}
 
 
 EXAMPLE_CASE = "RP002"          # a development case (never a held-out test case) for the landing page

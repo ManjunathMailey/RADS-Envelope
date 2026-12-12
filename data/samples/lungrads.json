@@ -1,0 +1,20 @@
+[
+  {"id": "L1", "title": "Solid nodule, baseline", "note": "Constructed example. 4A, and 3 is reachable within the measurement tolerance",
+   "report": "Low-dose screening CT, baseline examination. Right upper lobe solid nodule measuring 9 x 7 mm."},
+  {"id": "L2", "title": "New part-solid, under 6 mm", "note": "Constructed example. Category 3: the solid-component rows do not override a new nodule under 6 mm",
+   "report": "Low-dose screening CT. New part-solid nodule in the left lower lobe, 6 x 4 mm, with a 2 mm solid component."},
+  {"id": "L3", "title": "Growing part-solid", "note": "Constructed example. Existing nodule judged by its solid component",
+   "report": "Low-dose screening CT. Part-solid nodule in the right lower lobe, stable overall, with an enlarging solid component of 5 mm. Total 12 x 10 mm."},
+  {"id": "L4", "title": "Benign calcification", "note": "Constructed example. Category 1",
+   "report": "Low-dose screening CT, baseline examination. 7 mm solid nodule in the lingula with central calcification."},
+  {"id": "L5", "title": "Perifissural nodule", "note": "Constructed example. Juxtapleural carve-out, category 2",
+   "report": "Low-dose screening CT, baseline examination. Perifissural nodule along the right minor fissure, smooth margins, triangular, 6 x 4 mm."},
+  {"id": "L6", "title": "Spiculated nodule", "note": "Constructed example. Category 4X features: handed back to the radiologist",
+   "report": "Low-dose screening CT, baseline examination. Spiculated solid nodule in the left upper lobe measuring 13 x 11 mm."},
+  {"id": "L7", "title": "Stable solid nodule", "note": "Constructed example. Deferred: needs the prior category and interval",
+   "report": "Low-dose screening CT. Stable 5 mm solid nodule in the right middle lobe."},
+  {"id": "L8", "title": "Ground glass near 30 mm", "note": "Constructed example. Category 2, but a deferral is reachable within the tolerance",
+   "report": "Low-dose screening CT. Growing pure ground-glass nodule in the right upper lobe, 30 x 28 mm."},
+  {"id": "L9", "title": "Not a screening exam", "note": "Constructed example. Lung-RADS applies to low-dose screening CT only",
+   "report": "Contrast-enhanced diagnostic chest CT. Solid nodule in the right upper lobe, 9 mm, baseline."}
+]
