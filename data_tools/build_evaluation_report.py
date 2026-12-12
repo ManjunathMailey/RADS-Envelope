@@ -505,6 +505,40 @@ def _metamorphic_comparison(runs: dict) -> list[str]:
     return lines
 
 
+def _metamorphic_by_split(runs: dict) -> list[str]:
+    """Development / test breakdown of every block, from split membership only (no labels, no re-scoring)."""
+    path = REAL / "split.csv"
+    if not path.exists():
+        return []
+    split = {r["id"]: r["split"] for r in csv.DictReader(open(path, encoding="utf-8"))}
+    from radsenvelope.evaluation.metrics import wilson
+    blocks = (("robustness (invariant, no increase, no decrease)", {k for k, _ in METAMORPHIC_ROBUSTNESS}),
+              ("defer", {"defer"}), ("flag", {"flag"}))
+
+    def cell(r, rels, side):
+        vs = [v for v in r["verdicts"] if v["relation"] in rels and split.get(v["case_id"]) == side]
+        if not vs:
+            return "–"
+        k, n = sum(not v["ok"] for v in vs), len(vs)
+        lo, hi = wilson(k, n)
+        return f"{k}/{n} ({100 * k / n:.1f}%; {100 * lo:.1f}–{100 * hi:.1f})"
+    n_dev = sum(1 for s in split.values() if s == "dev")
+    n_test = sum(1 for s in split.values() if s == "test")
+    out = ["", f"**By split.** Each block divided by the frozen split of the source reports ({n_dev} development, "
+               f"{n_test} test). The test column is observational: the suite reads the text of the test reports, never "
+               "their reference labels, and nothing in the method, the rule files or the extractors was changed because "
+               "of a test-report result. Every violation that motivates a planned change (EPMC012, EPMC021, EPMC022) is "
+               "in development.", "",
+           "| Arm | Block | Development | Test (observational) |", "| --- | --- | --- | --- |"]
+    for arm, name in METAMORPHIC_ARMS:
+        r = runs.get(arm)
+        if not r:
+            continue
+        for label, rels in blocks:
+            out.append(f"| {name} | {label} | {cell(r, rels, 'dev')} | {cell(r, rels, 'test')} |")
+    return out
+
+
 def metamorphic_section() -> list[str]:
     runs = {arm: load(METAMORPHIC / f"{arm}.json") for arm, _ in METAMORPHIC_ARMS}
     lines = ["## 12. Metamorphic robustness (real reports)", "",
@@ -641,6 +675,7 @@ def metamorphic_section() -> list[str]:
                          + f" In {sum(v['before'] != v['after'] for v in anchored)} of the {len(anchored)} anchored "
                          "cases B1's category on the unedited report was different, so the appended line changed "
                          "its answer.")
+    lines += _metamorphic_by_split(runs)
     lines += ["", "**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited "
                   "text below is regenerated from the same seed.", ""]
     texts = _metamorphic_texts(first["seed"])

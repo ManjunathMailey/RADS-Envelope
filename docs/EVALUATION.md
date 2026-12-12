@@ -334,6 +334,23 @@ B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoi
 
 **Anchoring on the impression.** Of B1's 13 flag violations, 12 are cases where B1 read the appended impression and then gave that same category itself (stated equals computed, so nothing can be flagged); in the remaining 1 it declined, leaving nothing to contradict. In 12 of the 12 anchored cases B1's category on the unedited report was different, so the appended line changed its answer.
 
+**By split.** Each block divided by the frozen split of the source reports (19 development, 8 test). The test column is observational: the suite reads the text of the test reports, never their reference labels, and nothing in the method, the rule files or the extractors was changed because of a test-report result. Every violation that motivates a planned change (EPMC012, EPMC021, EPMC022) is in development.
+
+| Arm | Block | Development | Test (observational) |
+| --- | --- | --- | --- |
+| Lexicon extractor + rules | robustness (invariant, no increase, no decrease) | 2/97 (2.1%; 0.6 to 7.2) | 0/41 (0.0%; 0.0 to 8.6) |
+| Lexicon extractor + rules | defer | 0/57 (0.0%; 0.0 to 6.3) | 0/24 (0.0%; 0.0 to 13.8) |
+| Lexicon extractor + rules | flag | 0/15 (0.0%; 0.0 to 20.4) | 0/8 (0.0%; 0.0 to 32.4) |
+| LLM extractor + rules | robustness (invariant, no increase, no decrease) | 1/97 (1.0%; 0.2 to 5.6) | 0/41 (0.0%; 0.0 to 8.6) |
+| LLM extractor + rules | defer | 0/57 (0.0%; 0.0 to 6.3) | 0/24 (0.0%; 0.0 to 13.8) |
+| LLM extractor + rules | flag | 0/15 (0.0%; 0.0 to 20.4) | 0/8 (0.0%; 0.0 to 32.4) |
+| Consensus extractor + rules (primary) | robustness (invariant, no increase, no decrease) | 3/97 (3.1%; 1.1 to 8.7) | 0/41 (0.0%; 0.0 to 8.6) |
+| Consensus extractor + rules (primary) | defer | 0/57 (0.0%; 0.0 to 6.3) | 0/24 (0.0%; 0.0 to 13.8) |
+| Consensus extractor + rules (primary) | flag | 0/15 (0.0%; 0.0 to 20.4) | 0/8 (0.0%; 0.0 to 32.4) |
+| B1 LLM-direct, no rules | robustness (invariant, no increase, no decrease) | 10/97 (10.3%; 5.7 to 17.9) | 4/41 (9.8%; 3.9 to 22.6) |
+| B1 LLM-direct, no rules | defer | 37/57 (64.9%; 51.9 to 76.0) | 10/24 (41.7%; 24.5 to 61.2) |
+| B1 LLM-direct, no rules | flag | 10/16 (62.5%; 38.6 to 81.5) | 3/5 (60.0%; 23.1 to 88.2) |
+
 **Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited text below is regenerated from the same seed.
 
 - Lexicon extractor + rules: 2 robustness violations.
