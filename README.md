@@ -51,6 +51,7 @@ LR-1-LR-5 (14 of 19 development cases, 5 of 8 test cases); the rule-computed cat
 - **Report check and batch audit.** It flags finished reports whose stated category contradicts their own findings, scores documentation completeness and exports CSV.
 - **Metamorphic robustness check.** Each real report is edited in ways whose effect is known in advance (a synonym, a unit change, an unrelated normal finding, a hedge, a larger size, tumour-in-vein wording, a contradicting impression), and every system is checked against the expected change. No gold category is needed, so the check does not rely on the rule table it is testing.
 - **A second rule system on the same engine.** Lung-RADS v2022 runs from its own rule file (`radsenvelope/rules/lungrads_ct_v2022.yaml`) through the same interpreter and Certainty Envelope, with a lexicon-only extractor. Lung-RADS has no real-case evaluation, because we have no Lung-RADS reports; it is a generality demonstration with full table coverage.
+- **Evidence section, kept apart from the analyser.** A live robustness check that rewrites a pasted report fourteen ways and checks each expected behaviour (rule-based reader, no model), a worked example of a wrong appended impression, both rule files shown as data, the stored evaluation and the provenance of every result. The demo script is `docs/DEMO_GUIDE.md`.
 - **Interoperable and offline.** HL7 FHIR R4 export, comparison with a prior examination (threshold growth), and everything on one laptop. No report leaves the machine.
 
 ## How it works

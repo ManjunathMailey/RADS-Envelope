@@ -16,6 +16,7 @@
     <nav>
       <a href="#analyse" data-view="analyse">Analyse</a>
       <a href="#batch" data-view="batch">Batch</a>
+      <a href="#evidence" data-view="evidence">Evidence</a>
     </nav>
     <div class="status" id="status"><span class="dot"></span><span>Starting</span></div>
   </div>
@@ -26,8 +27,15 @@
   <section id="view-analyse" class="view">
     <!-- start state -->
     <div class="start" id="start">
-      <h1>Every LI-RADS category,<br>checked before you sign.</h1>
-      <p class="lede">Paste a liver CT or MRI report. You get the ACR category, every category it could still be, and the one question that settles it.</p>
+      <div class="sys">
+        <div class="seg" id="system" role="group" aria-label="Reporting system">
+          <button type="button" data-s="lirads" aria-pressed="true">LI-RADS</button>
+          <button type="button" data-s="lungrads" aria-pressed="false">Lung-RADS</button>
+        </div>
+      </div>
+      <h1 id="headline">Every LI-RADS category,<br>checked before you sign.</h1>
+      <p class="lede" id="lede">Paste a liver CT or MRI report. You get the ACR category, every category it could still be, and the one question that settles it.</p>
+      <p class="sys-note" id="sysNote" hidden>Same engine, second rule file: Lung-RADS v2022 is read from its own versioned rule file. A demonstration with every cell of the table tested; it has not been evaluated on real reports.</p>
 
       <div class="composer" id="composer">
         <textarea id="report" rows="7" spellcheck="false" placeholder="Paste the findings here, or drop a .txt or .docx file"></textarea>
@@ -41,7 +49,7 @@
           <button class="go" id="go" type="button">Analyse</button>
         </div>
         <div class="options" id="options" hidden>
-          <div class="opt">
+          <div class="opt" id="optDepth">
             <span>Analysis</span>
             <div class="seg" id="depth" role="group" aria-label="Analysis depth">
               <button type="button" data-n="1" aria-pressed="true">Standard</button>
@@ -52,9 +60,9 @@
           <div class="opt">
             <span>Size tolerance <b id="tolVal">±2 mm</b></span>
             <input id="tol" type="range" min="0" max="4" step="0.5" value="2" aria-label="Size tolerance in millimetres">
-            <small>Measurement variability considered around each reported size.</small>
+            <small id="tolNote">Measurement variability considered around each reported size.</small>
           </div>
-          <label class="opt check" for="risk">
+          <label class="opt check" for="risk" id="optRisk">
             <input id="risk" type="checkbox" checked>
             <span>Patient is at high risk for HCC<small>Required for LI-RADS to apply (e.g. cirrhosis).</small></span>
           </label>
@@ -111,6 +119,21 @@
     </div>
   </section>
 
+  <!-- EVIDENCE: reached deliberately, kept apart from the clinical workflow -->
+  <section id="view-evidence" class="view" hidden>
+    <div class="start narrow ev-head">
+      <h1>Evidence</h1>
+      <p class="lede">How the claims behind the analyser are checked: robustness to rewording, the rule files themselves, the stored evaluation and the provenance of every result.</p>
+      <div class="seg" id="evTabs" role="tablist" aria-label="Evidence section">
+        <button type="button" role="tab" data-t="robustness" aria-pressed="true">Robustness</button>
+        <button type="button" role="tab" data-t="rules" aria-pressed="false">Rule files</button>
+        <button type="button" role="tab" data-t="evaluation" aria-pressed="false">Evaluation</button>
+        <button type="button" role="tab" data-t="provenance" aria-pressed="false">Provenance</button>
+      </div>
+    </div>
+    <div class="ev" id="evBody"></div>
+  </section>
+
   <!-- BATCH -->
   <section id="view-batch" class="view" hidden>
     <div class="start narrow">
@@ -137,5 +160,6 @@
 <footer class="foot">Runs on this computer. No report leaves the device. For decision support only; a radiologist confirms every category.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/static/app.js"></script>
+<script src="/static/evidence.js"></script>
 </body>
 </html>

@@ -12,7 +12,9 @@ const STATE_LABEL = { present: "Present", absent: "Absent", uncertain: "Possible
 const CATS = ["LR-2", "LR-3", "LR-4", "LR-5"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const hue = (c) => (c && /LR-[2-5]/.test(c) ? `--c:var(--lr${c[3]});--tint:var(--lr${c[3]}s)` : "");
+const LUNG_HUE = { "1": 2, "2": 2, "3": 3, "4A": 4, "4B": 5 };
+const hue = (c) => (c && /LR-[2-5]/.test(c) ? `--c:var(--lr${c[3]});--tint:var(--lr${c[3]}s)`
+  : c && LUNG_HUE[c] ? `--c:var(--lr${LUNG_HUE[c]});--tint:var(--lr${LUNG_HUE[c]}s)` : "");
 const orList = (xs) => (xs.length > 1 ? xs.slice(0, -1).join(", ") + " or " + xs[xs.length - 1] : xs[0] || "");
 const pill = (c) => (c ? `<span class="pill" style="${hue(c)}">${esc(c)}</span>` : `<span class="pill">—</span>`);
 const ICON = {
@@ -21,7 +23,7 @@ const ICON = {
   info: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6m0-9v.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
 
-const S = { examples: [], a: null, obs: 0, samples: 1, mod: "MRI", review: null, undo: null, addendum: null, prevEnv: null };
+const S = { examples: [], a: null, obs: 0, samples: 1, mod: "MRI", review: null, undo: null, addendum: null, prevEnv: null, system: "lirads" };
 const CHECK_STATE = { consistent: ["safe", "ok"], contradicts: ["conflict", "warn"], inside_envelope: ["critical", "warn"], not_assessable: ["review", "info"] };
 const FROM_PRIOR = "From prior study";
 const GROWTH_OUTCOME = {
@@ -42,8 +44,9 @@ function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("sh
 
 /* ---------------- routing ---------------- */
 function route() {
-  const v = location.hash === "#batch" ? "batch" : "analyse";
-  $("view-analyse").hidden = v !== "analyse"; $("view-batch").hidden = v !== "batch";
+  const v = location.hash === "#batch" ? "batch" : location.hash === "#evidence" ? "evidence" : "analyse";
+  $("view-analyse").hidden = v !== "analyse"; $("view-batch").hidden = v !== "batch"; $("view-evidence").hidden = v !== "evidence";
+  if (v === "evidence" && typeof openEvidence === "function") openEvidence();
   document.querySelectorAll("nav a").forEach((a) => a.setAttribute("aria-current", a.dataset.view === v ? "page" : "false"));
 }
 addEventListener("hashchange", route);
@@ -78,8 +81,8 @@ function dropZone(el, onFiles) {
 
 /* ---------------- start screen ---------------- */
 async function loadExamples() {
-  const longitudinal = await api("/api/samples/longitudinal").catch(() => []);
-  S.examples = (await api("/api/samples")).concat(longitudinal);
+  const longitudinal = S.system === "lirads" ? await api("/api/samples/longitudinal").catch(() => []) : [];
+  S.examples = (await api(`/api/samples?system=${S.system}`)).concat(longitudinal);
   $("examples").innerHTML = S.examples.map((x, i) => `<button type="button" data-i="${i}" title="${esc(x.note)}">${esc(x.title)}</button>`).join("");
 }
 $("examples").addEventListener("click", (e) => {
@@ -132,13 +135,20 @@ async function analyse() {
   let prior;
   try { prior = priorInput(); } catch (e) { toast(e.message); $("priorDate").focus(); return; }
   const btn = $("go"); btn.disabled = true;
-  btn.innerHTML = `<span class="spin"></span>${S.samples > 1 ? "Reading 3×" : "Reading"}`;
+  btn.innerHTML = `<span class="spin"></span>${S.samples > 1 && S.system === "lirads" ? "Reading 3×" : "Reading"}`;
   try {
-    // Thorough = three LLM readings plus the rule-based reader as a second vote (consensus)
-    S.a = await api("/api/analyse", { report, extractor: S.samples > 1 ? "consensus" : "auto", samples: S.samples, size_tolerance_mm: +$("tol").value, high_risk: $("risk").checked, prior });
-    S.a.observations.forEach((o) => { o.spread = o.confidence.size.spread_mm || 0; });
-    S.obs = 0; S.undo = null; S.addendum = null; S.prevEnv = null;
-    await refreshReview();
+    if (S.system === "lungrads") {
+      // Lung-RADS: the same engine reading the Lung-RADS rule file, with the rule-based reader only
+      S.a = await api("/api/analyse", { system: "lungrads", report, size_tolerance_mm: +$("tol").value });
+      S.a.observations.forEach((o) => { o.spread = 0; });
+      S.obs = 0; S.undo = null; S.addendum = null; S.prevEnv = null; S.review = null;
+    } else {
+      // Thorough = three LLM readings plus the rule-based reader as a second vote (consensus)
+      S.a = await api("/api/analyse", { report, extractor: S.samples > 1 ? "consensus" : "auto", samples: S.samples, size_tolerance_mm: +$("tol").value, high_risk: $("risk").checked, prior });
+      S.a.observations.forEach((o) => { o.spread = o.confidence.size.spread_mm || 0; });
+      S.obs = 0; S.undo = null; S.addendum = null; S.prevEnv = null;
+      await refreshReview();
+    }
     $("start").hidden = true; $("result").hidden = false; window.scrollTo({ top: 0 });
     renderAll();
   } catch (e) { toast(e.message); }
@@ -146,7 +156,10 @@ async function analyse() {
 }
 
 /* ---------------- result ---------------- */
-function renderAll() { renderSwitch(); renderReport(); renderFindings(); renderDecision(); }
+function renderAll() {
+  if (S.a.system === "Lung-RADS") { renderSwitch(); renderReportLung(); renderFindingsLung(); renderDecisionLung(); return; }
+  renderSwitch(); renderReport(); renderFindings(); renderDecision();
+}
 
 function renderSwitch() {
   const obs = S.a.observations;
@@ -397,6 +410,109 @@ function downloadReport() {
   const blob = new Blob([lines.join("\n")], { type: "text/plain" });
   const url = URL.createObjectURL(blob), link = document.createElement("a");
   link.href = url; link.download = "lirads-impression.txt"; link.click(); URL.revokeObjectURL(url);
+}
+
+/* ---------------- reporting system ---------------- */
+const SYSTEM_TEXT = {
+  lirads: { h: "Every LI-RADS category,<br>checked before you sign.", lede: "Paste a liver CT or MRI report. You get the ACR category, every category it could still be, and the one question that settles it.",
+            ph: "Paste the findings here, or drop a .txt or .docx file", tol: 2, tolNote: "Measurement variability considered around each reported size." },
+  lungrads: { h: "Every Lung-RADS category,<br>checked before you sign.", lede: "Paste a low-dose screening chest CT report. You get the Lung-RADS category, every category it could still be, and what would settle it.",
+              ph: "Paste a low-dose screening CT report here", tol: 1.5, tolNote: "Lung-RADS uses 1.5 mm, its own growth threshold, not a measurement study." },
+};
+function setSystem(sys) {
+  if (S.system === sys) return;
+  S.system = sys;
+  [...$("system").children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.s === sys));
+  const t = SYSTEM_TEXT[sys], lung = sys === "lungrads";
+  $("headline").innerHTML = t.h; $("lede").textContent = t.lede; $("report").placeholder = t.ph;
+  $("sysNote").hidden = !lung; $("optDepth").hidden = lung; $("optRisk").hidden = lung;
+  $("priorBtn").hidden = lung; if (lung) showPrior(false);
+  $("tol").value = t.tol; $("tolVal").textContent = `±${t.tol} mm`; $("tolNote").textContent = t.tolNote;
+  $("report").value = "";
+  loadExamples();
+}
+$("system").addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (b) setSystem(b.dataset.s); });
+
+/* ---------------- Lung-RADS result ---------------- */
+const LUNG_CATS = ["1", "2", "3", "4A", "4B"];
+const LUNG_VARS = [
+  ["nodule_type", "Nodule type"], ["context", "Exam context"], ["solid_component_context", "Solid component context"],
+  ["size_mm", "Mean diameter"], ["solid_component_mm", "Solid component"], ["benign_features", "Benign calcification or fat"],
+  ["juxtapleural_morphology", "Benign juxtapleural shape"], ["suspicious_features", "Features suspicious for cancer (4X)"],
+];
+const words = (v) => String(v).replace(/_/g, " ").replace(/-/g, "‑");
+function lungValue(o, k) {
+  const v = k === "size_mm" ? o.size_mm : o.values[k];
+  if (v == null || v === "not_documented" || (Array.isArray(v) && !v.length)) return k === "suspicious_features" ? "None mentioned" : "Not mentioned";
+  if (k.endsWith("_mm")) return `${v} mm`;
+  if (Array.isArray(v)) return k === "suspicious_features" ? v.join(", ") : v.map(words).join(" or ") + " (hedged)";
+  return STATE_LABEL[v] || words(v);
+}
+function renderReportLung() {
+  const text = S.a.report, low = text.toLowerCase(), spans = [];
+  S.a.observations.forEach((o, oi) => {
+    Object.entries(o.evidence || {}).forEach(([k, ev]) => {
+      if (!ev) return;
+      const i = low.indexOf(ev.toLowerCase()); if (i < 0 || spans.some((s) => i < s.e && i + ev.length > s.s)) return;
+      spans.push({ s: i, e: i + ev.length, cls: (k === "size_mm" ? "size" : "present") + (oi !== S.obs ? " dim" : "") });
+    });
+  });
+  spans.sort((x, y) => x.s - y.s);
+  let html = "", p = 0;
+  spans.forEach((s) => { html += esc(text.slice(p, s.s)) + `<mark class="${s.cls}">${esc(text.slice(s.s, s.e))}</mark>`; p = s.e; });
+  $("reportView").innerHTML = html + esc(text.slice(p));
+}
+function renderFindingsLung() {
+  const o = S.a.observations[S.obs];
+  $("findingsNote").textContent = "Read by the rule-based reader";
+  const t = o.values.nodule_type, partSolid = t === "part_solid" || (Array.isArray(t) && t.includes("part_solid"));
+  const applies = (k) => (k === "solid_component_context" ? partSolid && ["growing", "stable"].includes(o.values.context)
+    : k === "solid_component_mm" ? partSolid : true);
+  $("findings").innerHTML = LUNG_VARS.filter(([k]) => applies(k)).map(([k, label]) =>
+    `<li><span class="fn">${label}</span><span class="fv">${esc(lungValue(o, k))}</span></li>`).join("");
+}
+function renderDecisionLung() {
+  const a = S.a, o = a.observations[S.obs], r = o.result;
+  let html = "";
+  if (a.observations.length > 1) html += `<div class="card flat exam"><span>${a.exam.observations} nodules · highest</span><b>${pill(a.exam.highest_category)}</b></div>`;
+  if (r.status !== "assigned") {
+    const title = r.status === "defer" ? "Needs radiologist review" : "Category cannot be assigned";
+    html += `<div class="card"><div class="kicker">${esc(o.label)} · Lung-RADS</div><div class="cat" style="color:var(--faint)">—</div><div class="meaning">${title}</div>
+      ${stateBlock("review", "info", "Why", r.reasons.map(esc).join("<br>"))}</div>`;
+  } else {
+    const pc = r.acr_category, env = new Set(r.envelope), others = r.envelope.filter((c) => c !== pc);
+    const cats = LUNG_CATS.concat(env.has("defer") ? ["defer"] : []);
+    const banner = r.decision_critical
+      ? stateBlock("critical", "warn", "Could change management", `Within the documented uncertainty the result could be ${orList(r.envelope.map((c) => (c === "defer" ? "handed back to the radiologist" : c)))}.`)
+      : stateBlock("safe", "ok", "Safe to sign", others.length ? "Other categories are possible, but the recommended management is the same." : "The documented findings support a single category.");
+    const track = cats.map((c) => `<div class="${c === pc ? "point" : env.has(c) ? "reach" : ""}" style="${hue(c)}">${c === "defer" ? "Defer" : c}</div>`).join("");
+    const notes = cats.map((c) => `<span>${c === pc ? "Rules" : env.has(c) && r.witnesses[c] ? esc("if " + r.witnesses[c].if.join(", ").replace(">=", "≥")) : ""}</span>`).join("");
+    const qs = (r.decisive_questions || []).map((q) => {
+      const body = q.if_values ? Object.entries(q.if_values).map(([v, e]) => `${words(v)} gives ${orList(e)}`).join(". ")
+        : q.if_exact ? `Measured exactly, it is ${orList(q.if_exact)}.` : `Present gives ${orList(q.if_yes)}. Absent gives ${orList(q.if_no)}.`;
+      return `<div class="ask minor"><div class="q">${esc(q.question)}</div><div class="qs">${esc(body)}</div></div>`;
+    }).join("");
+    const noted = (r.noted || []).map((n) => stateBlock("critical", "warn", "Noted", esc(n))).join("");
+    const deferIn = (r.envelope_deferrals || []).length ? `<div class="note">Handed back if: ${r.envelope_deferrals.map(esc).join("; ")}</div>` : "";
+    html += `<div class="card">
+      <div class="kicker">${esc(o.label)} · Lung-RADS</div>
+      <div class="cat" style="${hue(pc)};color:var(--c)">${pc}</div>
+      <div class="meaning">${esc(r.meaning[0].toUpperCase() + r.meaning.slice(1))}</div>
+      ${banner}${noted}
+      <div class="range"><div class="range-label"><span>Possible categories</span><span>${r.envelope.length === 1 ? "one" : r.envelope.length}</span></div>
+        <div class="track" style="grid-template-columns:repeat(${cats.length},1fr)">${track}</div>
+        <div class="track-notes" style="grid-template-columns:repeat(${cats.length},1fr)">${notes}</div>${deferIn}</div>
+      ${qs}
+      <div class="rec"><div class="kicker">Recommendation</div><p>${esc(r.management.find((m) => m.category === pc).action)}</p></div>
+      <details><summary>Why ${pc}</summary>
+        <ol class="path">${r.trace.map((s) => `<li><span>${esc(s.step)}</span><span>${esc(s.value)}</span></li>`).join("")}</ol>
+        ${others.length ? `<ul class="others">${others.map((c) => `<li>${c === "defer" ? "Deferred" : c}: ${esc(r.management.find((m) => m.category === c).action)}</li>`).join("")}</ul>` : ""}
+      </details>
+    </div>`;
+  }
+  html += `<div class="card flat impression"><div class="kicker"><span>Draft impression</span><span class="actions"><button type="button" id="copy">Copy</button></span></div>
+    <pre>${esc(a.impression)}</pre><div class="note">Generated from the rule result. Lung-RADS has not been evaluated on real reports.</div></div>`;
+  $("decision").innerHTML = html;
 }
 
 /* ---------------- batch ---------------- */
