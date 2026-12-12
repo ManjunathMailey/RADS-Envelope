@@ -314,9 +314,13 @@ def annotation_section() -> list[str]:
     d = load(REAL / "annotations" / "agreement.json")
     lines = ["## 6. Inter-annotator agreement", ""]
     if not d or d.get("status") != "collected":
-        return lines + ["Not yet collected (single reviewer). Templates: `data/real/annotations/annotator_a.csv` and "
-                        "`annotator_b.csv` (dev ids prefilled); `data_tools/annotator_kappa.py` computes per-feature "
-                        "Cohen's κ and extractor F1 against the adjudicated gold (labels both annotators agree on).", ""]
+        return lines + ["Not yet collected (single reviewer). Two blind sheets, `data/real/annotator_a_sheet.csv` and "
+                        "`annotator_b_sheet.csv`, hold the same real reports in one fixed shuffled order with no reference "
+                        "category, split or system output, and `docs/ANNOTATION_GUIDE.md` gives the LI-RADS v2018 "
+                        "definitions and the four states. Two people label them independently; `data_tools/annotator_kappa.py "
+                        "--sheets` then computes per-feature Cohen's κ, size agreement and the adjudicated labels (those both "
+                        "annotators agree on), and scores the extractors against the adjudicated labels on development cases "
+                        "only.", ""]
     lines += ["| Feature | n | Agreement | Cohen's κ |", "| --- | --- | --- | --- |"]
     lines += [f"| {k} | {v['n']} | {v['agreement']} | {v['kappa']} |" for k, v in d["features"].items()]
     return lines + [""]

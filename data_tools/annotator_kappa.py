@@ -1,10 +1,13 @@
 r"""
 Inter-annotator agreement on feature-level gold labels.
 
+    .\.venv\Scripts\python.exe data_tools\annotator_kappa.py --sheets
     .\.venv\Scripts\python.exe data_tools\annotator_kappa.py annotator_a.csv annotator_b.csv
 
-Both files use the real-case columns (id plus gold_aphe, gold_washout, gold_capsule,
-gold_growth, gold_size_mm, radiologist_category may be present). Rows are matched by id.
+--sheets reads the blind sheets data/real/annotator_a_sheet.csv and annotator_b_sheet.csv
+(docs/ANNOTATION_GUIDE.md), scores the extractors against the adjudicated labels on the DEVELOPMENT
+results only, and writes data/real/annotations/agreement.json. Columns may be the sheet's (aphe,
+washout, capsule, growth, size_mm) or the real-case file's (gold_aphe, ...); rows are matched by id.
 Reports Cohen's kappa per feature over the four states, the quadratic-weighted kappa for the
 category, and size agreement (within 1 mm, mean absolute difference). Blank cells are skipped.
 """
@@ -22,13 +25,35 @@ from radsenvelope.evaluation.metrics import KAPPA_LABELS, STATES, cohen_kappa  #
 FEATURES = ("aphe", "washout", "capsule", "growth")
 
 
+ROOT = Path(__file__).resolve().parents[1]
+SHEET_A = ROOT / "data" / "real" / "annotator_a_sheet.csv"
+SHEET_B = ROOT / "data" / "real" / "annotator_b_sheet.csv"
+AGREEMENT = ROOT / "data" / "real" / "annotations" / "agreement.json"
+DEV_RESULTS = ROOT / "data" / "real" / "results.comparison.dev.json"
+SYNONYMS = {"possible": "uncertain", "unsure": "uncertain", "not_mentioned": "not_documented", "notdocumented": "not_documented",
+            "nd": "not_documented", "yes": "present", "no": "absent"}
+
+
 def _read(path: Path) -> dict[str, dict]:
+    """Rows by id; sheet columns (aphe, ..., size_mm) are mapped to gold_* names."""
     with open(path, encoding="utf-8-sig", newline="") as fh:
-        return {r["id"].strip(): r for r in csv.DictReader(fh) if (r.get("id") or "").strip()}
+        rows = {r["id"].strip(): r for r in csv.DictReader(fh) if (r.get("id") or "").strip()}
+    for r in rows.values():
+        for k in (*FEATURES, "size_mm"):
+            if k in r and f"gold_{k}" not in r:
+                r[f"gold_{k}"] = r[k]
+    return rows
 
 
 def _state(v) -> str:
-    return (v or "").strip().lower().replace(" ", "_")
+    s = (v or "").strip().lower().replace(" ", "_").replace("-", "_")
+    return SYNONYMS.get(s, s)
+
+
+def invalid(rows: dict[str, dict]) -> list[str]:
+    """Cells that are filled but not one of the four states: reported, never silently dropped."""
+    return [f"{i}:{k}={r.get(f'gold_{k}')!r}" for i, r in rows.items() for k in FEATURES
+            if (r.get(f"gold_{k}") or "").strip() and _state(r.get(f"gold_{k}")) not in STATES]
 
 
 def agreement(a: dict[str, dict], b: dict[str, dict]) -> dict:
@@ -79,7 +104,8 @@ def report(a: dict[str, dict], b: dict[str, dict], results: dict | None = None) 
     if not na or not nb:
         return {"status": "not yet collected (single reviewer)", "annotator_a_filled": na,
                 "annotator_b_filled": nb, "matched_ids": len(set(a) & set(b))}
-    out = {"status": "collected", **agreement(a, b)}
+    out = {"status": "collected", "annotator_a_filled": na, "annotator_b_filled": nb,
+           "invalid_cells": invalid(a) + invalid(b), **agreement(a, b)}
     gold = adjudicate(a, b)
     out["adjudicated_cases"] = len(gold)
     if results and gold:
@@ -94,12 +120,21 @@ def report(a: dict[str, dict], b: dict[str, dict], results: dict | None = None) 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("annotator_a", type=Path)
-    ap.add_argument("annotator_b", type=Path)
+    ap.add_argument("annotator_a", type=Path, nargs="?")
+    ap.add_argument("annotator_b", type=Path, nargs="?")
+    ap.add_argument("--sheets", action="store_true", help="the blind sheets in data/real; writes agreement.json")
     ap.add_argument("--results", type=Path, help="comparison results JSON for extractor F1 against adjudicated gold")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
+    if a.sheets:
+        a.annotator_a, a.annotator_b = SHEET_A, SHEET_B
+        a.results = a.results or DEV_RESULTS          # development only; test cases are scored only in the logged test run
+        a.out = a.out or AGREEMENT
+    if not (a.annotator_a and a.annotator_b):
+        ap.error("give two annotator files, or --sheets")
     results = json.loads(a.results.read_text(encoding="utf-8")) if a.results else None
+    if results and results.get("split") not in (None, "dev"):
+        ap.error("extractor scoring against adjudicated labels uses development results only")
     res = report(_read(a.annotator_a), _read(a.annotator_b), results)
     if a.out:
         a.out.write_text(json.dumps(res, indent=1), encoding="utf-8")
