@@ -153,8 +153,8 @@ def samples_longitudinal():
 @app.get("/api/rules")
 def rules():
     rs = get_ruleset()
-    return {"label": rs.label, "cutoffs": rs.cutoffs, "buckets": rs.raw["size_buckets"],
-            "table": rs.raw["core_table"], "ancillary": rs.raw["ancillary"],
+    return {"label": rs.label, "cutoffs": rs.cutoffs, "buckets": rs.bucket_names,
+            "table": rs.core_table, "ancillary": rs.ancillary,
             "management": rs.raw["management"], "meaning": rs.raw["category_meaning"],
             "features": [{"key": k, "label": FEATURE_LABELS[k]} for k in FEATURES]}
 

@@ -54,7 +54,7 @@ def test_not_deferred(text):
 def test_ruleset_revision_and_core_unchanged():
     rs = get_ruleset()
     assert rs.revision == "scope.2" and rs.raw["version"] == "2018"
-    assert rs.raw["core_table"]["nonrim_aphe"][">=20"] == ["LR-4", "LR-5", "LR-5"]
+    assert rs.core_table["nonrim_aphe"][">=20"] == ["LR-4", "LR-5", "LR-5"]    # the grid rebuilt from the rule list
     assert rs.raw["tie_break"] == {"uncertain_feature": "absent"}
 
 

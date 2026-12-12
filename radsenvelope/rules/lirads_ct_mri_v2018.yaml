@@ -1,41 +1,156 @@
-# LI-RADS CT/MRI v2018 — core diagnostic table, as machine-readable data.
+# LI-RADS CT/MRI v2018 — core diagnostic table, as a declarative rule list.
 # Source: ACR LI-RADS v2018 CT/MRI Core, Chapter 8 (diagnostic table) and Chapter 11 (management).
 # Research prototype. Verify against the official ACR chart before any use.
+#
+# Format rule_list/1 (Phase 3): the same table as before, restated as one rule per cell over named
+# variables. The migration changed no category: every committed development result replays
+# identically, and an exhaustive grid of 200,708 engine results is byte-identical
+# (data_tools/replay_dev_results.py, data_tools/lirads_equivalence.py).
 system: LI-RADS
 modality: CT/MRI
 version: "2018"
 # Revision of this file's scope rules (the diagnostic table, ancillary rules and tie-break are unchanged).
 # scope.2: tumour thrombus (LR-TIV), more treatment terms (LR-TR), ultrasound-only assessments.
 revision: "scope.2"
+format: "rule_list/1"
 
-# Observation size buckets (mm). A size equal to a cut-off falls in the upper bucket.
-size_cutoffs_mm: [10, 20]
-size_buckets: ["<10", "10-19", ">=20"]
+# Exactly one rule fires for every combination of resolved inputs; checked exhaustively at load time.
+precedence: single_match
 
-# Major features other than APHE that are counted in the table.
-additional_major_features: [washout, capsule, growth]
+category_order: ["LR-1", "LR-2", "LR-3", "LR-4", "LR-5"]
 
-# Category by APHE, size bucket and number of additional major features (index 0, 1, 2+).
-# A dict entry is used for the one special cell: 10-19 mm with nonrim APHE and exactly one feature.
-core_table:
-  nonrim_aphe:
-    "<10":   ["LR-3", "LR-4", "LR-4"]
-    "10-19": ["LR-3", {capsule_only: "LR-4", otherwise: "LR-5"}, "LR-5"]
-    ">=20":  ["LR-4", "LR-5", "LR-5"]
-  no_aphe:
-    "<10":   ["LR-3", "LR-3", "LR-4"]
-    "10-19": ["LR-3", "LR-3", "LR-4"]
-    ">=20":  ["LR-3", "LR-4", "LR-4"]
+# ---------- variables ----------
+# A feature is present, absent, uncertain or not documented. Uncertain features are enumerated by
+# the Certainty Envelope; not_documented is enumerated too, except where it is declared absent.
+variables:
+  aphe:
+    kind: feature
+    role: major
+    label: "Nonrim arterial phase hyperenhancement"
+    short: "APHE"
+    question: "Is there nonrim arterial phase hyperenhancement?"
+  washout:
+    kind: feature
+    role: major
+    label: "Nonperipheral washout"
+    short: "washout"
+    question: "Is the washout real and nonperipheral?"
+  capsule:
+    kind: feature
+    role: major
+    label: "Enhancing capsule"
+    short: "capsule"
+    question: "Is there an enhancing capsule?"
+  growth:
+    kind: feature
+    role: major
+    label: "Threshold growth"
+    short: "threshold growth"
+    question: "Is there threshold growth compared with prior imaging?"
+  af_malignant:
+    kind: feature
+    role: ancillary
+    not_documented: absent            # ancillary features are optional: not documented means not used
+    label: "Ancillary features favouring malignancy"
+    short: "AF-malignancy"
+    question: "Are ancillary features favouring malignancy present?"
+  af_benign:
+    kind: feature
+    role: ancillary
+    not_documented: absent
+    label: "Ancillary features favouring benignity"
+    short: "AF-benignity"
+    question: "Are ancillary features favouring benignity present?"
+  # Observation size. A size equal to a cut-off falls in the upper bucket.
+  size_mm:
+    kind: measurement
+    label: "Observation size"
+    cutoffs_mm: [10, 20]
+    bucket_names: ["<10", "10-19", ">=20"]
+    tolerance_mm: 2.0                 # default; from the WAW-TACE measurement-variability analysis
+    remeasure_question: "Re-measure the observation: its size is close to a cut-off."
 
-# Ancillary features: optional, adjust by one category.
-ancillary:
-  upgrade_ceiling: "LR-4"     # ancillary features favouring malignancy cannot upgrade to LR-5
-  downgrade_floor: "LR-2"
-  conflicting: no_change      # both kinds present -> no adjustment
+primary_measurement: size_mm
 
-# ACR tie-break for the official point category: an uncertain major feature is treated as absent.
+# Major features other than APHE that are counted in the table (0, 1, 2+).
+derived:
+  additional_major_features:
+    count_present: [washout, capsule, growth]
+
+# ---------- rules: one per cell of the diagnostic table ----------
+rules:
+  # Nonrim APHE
+  - {id: aphe-lt10-0,  when: {aphe: true, size_mm: {lt: 10}, additional_major_features: 0}, category: "LR-3"}
+  - {id: aphe-lt10-1,  when: {aphe: true, size_mm: {lt: 10}, additional_major_features: 1}, category: "LR-4"}
+  - {id: aphe-lt10-2,  when: {aphe: true, size_mm: {lt: 10}, additional_major_features: {at_least: 2}}, category: "LR-4"}
+  - {id: aphe-10to19-0, when: {aphe: true, size_mm: {gte: 10, lt: 20}, additional_major_features: 0}, category: "LR-3"}
+  # The one special cell: 10-19 mm, nonrim APHE, exactly one additional feature.
+  - {id: aphe-10to19-1-capsule, when: {aphe: true, size_mm: {gte: 10, lt: 20}, additional_major_features: 1, capsule: true},
+     category: "LR-4", special: "capsule only"}
+  - {id: aphe-10to19-1-other, when: {aphe: true, size_mm: {gte: 10, lt: 20}, additional_major_features: 1, capsule: false},
+     category: "LR-5", special: "washout or threshold growth"}
+  - {id: aphe-10to19-2, when: {aphe: true, size_mm: {gte: 10, lt: 20}, additional_major_features: {at_least: 2}}, category: "LR-5"}
+  - {id: aphe-ge20-0,  when: {aphe: true, size_mm: {gte: 20}, additional_major_features: 0}, category: "LR-4"}
+  - {id: aphe-ge20-1,  when: {aphe: true, size_mm: {gte: 20}, additional_major_features: 1}, category: "LR-5"}
+  - {id: aphe-ge20-2,  when: {aphe: true, size_mm: {gte: 20}, additional_major_features: {at_least: 2}}, category: "LR-5"}
+  # No nonrim APHE
+  - {id: noaphe-lt10-0,  when: {aphe: false, size_mm: {lt: 10}, additional_major_features: 0}, category: "LR-3"}
+  - {id: noaphe-lt10-1,  when: {aphe: false, size_mm: {lt: 10}, additional_major_features: 1}, category: "LR-3"}
+  - {id: noaphe-lt10-2,  when: {aphe: false, size_mm: {lt: 10}, additional_major_features: {at_least: 2}}, category: "LR-4"}
+  - {id: noaphe-10to19-0, when: {aphe: false, size_mm: {gte: 10, lt: 20}, additional_major_features: 0}, category: "LR-3"}
+  - {id: noaphe-10to19-1, when: {aphe: false, size_mm: {gte: 10, lt: 20}, additional_major_features: 1}, category: "LR-3"}
+  - {id: noaphe-10to19-2, when: {aphe: false, size_mm: {gte: 10, lt: 20}, additional_major_features: {at_least: 2}}, category: "LR-4"}
+  - {id: noaphe-ge20-0,  when: {aphe: false, size_mm: {gte: 20}, additional_major_features: 0}, category: "LR-3"}
+  - {id: noaphe-ge20-1,  when: {aphe: false, size_mm: {gte: 20}, additional_major_features: 1}, category: "LR-4"}
+  - {id: noaphe-ge20-2,  when: {aphe: false, size_mm: {gte: 20}, additional_major_features: {at_least: 2}}, category: "LR-4"}
+
+# Ancillary features: optional, adjust by one category after the table.
+adjustments:
+  - kind: one_step
+    raise_when: af_malignant
+    lower_when: af_benign
+    ceiling: "LR-4"                   # ancillary features favouring malignancy cannot upgrade to LR-5
+    floor: "LR-2"
+    both: no_change                   # both kinds present -> no adjustment
+
+# ---------- policies ----------
+# Unresolved inputs, as a named policy of this system (not engine logic).
+# LI-RADS publishes a tie-break: an uncertain (or undocumented) major feature is treated as absent
+# for the official point category. The envelope still enumerates it.
+unresolved_policy:
+  point_category: acr_tie_break
+  feature_uncertain: absent
+  feature_not_documented: absent
+  hedged_categorical: not_applicable  # LI-RADS has no categorical variables
 tie_break:
   uncertain_feature: absent
+
+# Missing variables. required_always: a missing required variable makes the observation not
+# assignable, whatever the rest of the report says. In LI-RADS only the size can be missing in
+# this sense, because every feature resolves to absent under the tie-break. (A no-APHE observation
+# with no additional feature is LR-3 at every size, so a policy of "not assignable only when the
+# outcome depends on it" would assign it; that is deliberately not this system's policy.)
+missing_variable_policy: required_always
+required_variables:
+  size_mm: "Observation size is not documented."
+
+# Population: LI-RADS applies to patients at high risk of HCC.
+population_gate:
+  requires: high_risk
+  reason: "LI-RADS applies only to patients at high risk of HCC (e.g. cirrhosis)."
+
+# Decision path shown in the UI, in the shape of the published table.
+trace:
+  style: feature_table
+  row: {variable: aphe, step: "Arterial phase", present: "Nonrim APHE", absent: "No nonrim APHE",
+        detail: "Selects the APHE row of the diagnostic table", short_present: "APHE", short_absent: "no APHE",
+        table_key_present: nonrim_aphe, table_key_absent: no_aphe}
+  size_step: "Observation size"
+  count: {derived: additional_major_features, step: "Additional major features",
+          detail: "Counted: nonperipheral washout, enhancing capsule, threshold growth"}
+  special: {variable: capsule, key_present: capsule_only, key_otherwise: otherwise}
+  table_step: "Diagnostic table"
+  adjust_step: "Ancillary features"
 
 # Longitudinal comparison with a prior study (v2018 definitions).
 #   threshold growth (major):       size increase >= threshold_percent in <= threshold_max_days
@@ -63,6 +178,7 @@ category_meaning:
   "LR-4": "probably HCC"
   "LR-5": "definitely HCC"
 
+# ---------- scope gates (run before any categorisation; a deferral is never outranked) ----------
 # Report findings that put the observation outside this prototype's scope.
 defer_keywords:
   "rim arterial phase hyperenhancement": "Rim APHE suggests LR-M (non-HCC malignancy)"

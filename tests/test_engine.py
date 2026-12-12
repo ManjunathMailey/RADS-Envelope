@@ -64,9 +64,22 @@ def test_trace_ends_in_category():
 
 
 def test_incomplete_ruleset_is_rejected():
+    # Remove the whole no-APHE 10-19 mm row of the table (its three rules): the load-time coverage
+    # check must find the combinations that no rule covers.
     raw = copy.deepcopy(RS.raw)
-    del raw["core_table"]["no_aphe"]["10-19"]
-    with pytest.raises(RuleSetError):
+    raw["rules"] = [r for r in raw["rules"] if not r["id"].startswith("noaphe-10to19-")]
+    with pytest.raises(RuleSetError, match="no rule"):
+        RuleSet(raw).validate()
+    # Remove a single cell: still rejected.
+    raw = copy.deepcopy(RS.raw)
+    raw["rules"] = [r for r in raw["rules"] if r["id"] != "aphe-10to19-1-capsule"]
+    with pytest.raises(RuleSetError, match="no rule"):
+        RuleSet(raw).validate()
+    # Two rules for the same cell break single_match: rejected.
+    raw = copy.deepcopy(RS.raw)
+    raw["rules"].append({"id": "duplicate", "when": {"aphe": False, "size_mm": {"lt": 10},
+                                                     "additional_major_features": 0}, "category": "LR-2"})
+    with pytest.raises(RuleSetError, match="single_match"):
         RuleSet(raw).validate()
     raw = copy.deepcopy(RS.raw)
     del raw["management"]["LR-4"]
