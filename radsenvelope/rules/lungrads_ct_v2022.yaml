@@ -168,16 +168,15 @@ rules:
   - {id: part-solid-baseline-solid-lt6,
      when: {nodule_type: part_solid, benign_features: false, context: baseline, size_mm: {gte: 6}, solid_component_mm: {lt: 6}},
      category: "3", text: "part-solid, baseline, total >= 6 mm, solid < 6 mm"}
-  # A brand-new part-solid nodule under 6 mm total is category 3 (addendum item 6). The published
-  # sources do not read this case the same way (radcalculator and radiogyan, the two implementations
-  # cited in review; see EVALUATION.md). Two readings exist: "new or growing solid component" in the
-  # 4A row attaches to the NODULE (a new 5 mm part-solid nodule with a 2 mm solid component matches
-  # 4A, and A1 gives 4A), or to the SOLID COMPONENT (category 3). Our choice is category 3, with the
-  # guard NOT(new AND total < 6), because in the published table "new or growing" in the 4A and 4B
-  # rows attaches to the solid component: the solid portion is what is assessed as new or growing
-  # within an existing part-solid nodule (addendum item 6). What the two sources agree on (addendum):
-  # radcalculator, new part-solid total 8 mm with solid 3 mm -> 4A; radiogyan, a new part-solid nodule
-  # of 6 mm or more is classified by its solid component (< 4 mm 4A, >= 4 mm 4B).
+  # A brand-new part-solid nodule under 6 mm total is category 3 (addendum item 6). Two defensible
+  # readings of the published table exist for this case (see EVALUATION.md section 13): "new or growing
+  # solid component" in the 4A row attaches to the NODULE (a new 5 mm part-solid nodule with a 2 mm
+  # solid component matches 4A, and A1 gives 4A), or to the SOLID COMPONENT (category 3). Our choice
+  # is category 3, with the guard NOT(new AND total < 6): the specific published row (new, total under
+  # 6 mm) takes precedence over the general one, and in the published table "new or growing" in the 4A
+  # and 4B rows describes the solid portion, assessed as new or growing within an existing part-solid
+  # nodule. For a new part-solid nodule of 6 mm or more the readings agree: it is classified by its
+  # solid component (< 4 mm 4A, >= 4 mm 4B).
   - {id: part-solid-new-lt6, when: {nodule_type: part_solid, benign_features: false, context: new, size_mm: {lt: 6}},
      category: "3", text: "part-solid, new, total < 6 mm"}
   - {id: part-solid-baseline-solid-6to8,
@@ -239,7 +238,10 @@ unresolved_policy:
 # examined; documented measurements are held at their documented value (the 1.5 mm tolerance widens
 # the envelope but does not make a variable required), and a missing measurement ranges only over its
 # declared constraint (solid component <= total). Example: baseline part-solid, total 5 mm, solid
-# missing -> category 2, assignable, and 4B is not reachable.
+# missing -> category 2, assignable, and 4B is not reachable. This matches LI-RADS' existing treatment
+# of a documented size: a 19 mm observation with a 2 mm tolerance is assigned although its envelope
+# crosses the 20 mm cut-off. A case assigned this way whose envelope spans management classes still
+# raises the decision-critical alert.
 missing_variable_policy: required_when_outcome_depends
 
 # ---------- management and meaning ----------

@@ -691,6 +691,39 @@ LIMITATIONS = [
 ]
 
 
+def _split_source_limitation() -> list[str]:
+    """The source make-up of each side of the frozen split, read from split.csv (membership only)."""
+    path = REAL / "split.csv"
+    if not path.exists():
+        return []
+    rows = list(csv.DictReader(open(path, encoding="utf-8")))
+    names = {"europepmc": "Europe PMC", "radiopaedia": "Radiopaedia", "pmc": "PMC"}
+
+    def side(which):
+        ids = sorted(r["id"] for r in rows if r["split"] == which)
+        by = {}
+        for r in rows:
+            if r["split"] == which:
+                by.setdefault(names.get(r["source"], r["source"]), []).append(r["id"])
+        return ids, "; ".join(f"{src} {len(v)} ({', '.join(sorted(v))})" for src, v in sorted(by.items()))
+    test_ids, test_desc = side("test")
+    _, dev_desc = side("dev")
+    test_sources = {r["source"] for r in rows if r["split"] == "test"}
+    if len(test_sources) != 1:
+        return []
+    cases = {r["id"]: r for r in csv.DictReader(open(REAL / "radiopaedia_cases.csv", encoding="utf-8-sig"))}
+    articles = len({cases[i]["url"].rstrip("/").rsplit("/", 1)[-1] for i in test_ids if i in cases})
+    words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+    return [f"Source-homogeneous test split: all {len(test_ids)} test cases come from one source ({test_desc}); "
+            f"development holds the rest ({dev_desc}). The test cases are narrative excerpts from {words.get(articles, articles)} published "
+            "case-report articles. The structured per-lesion table rows (the 11 rows of PMC8122342, where the lexicon's "
+            "table-row brittleness lives) and the Radiopaedia and PMC teaching cases are all in development. The "
+            "held-out result therefore speaks to narrative findings prose from published case reports; it does not "
+            "evidence structured table reports, Radiopaedia-style reports or clinical radiology reports. The split is "
+            "frozen under seed 2026 and is not rebalanced; a second held-out set will be stratified by source and by "
+            "report style."]
+
+
 def _pc(k: int, n: int) -> str:
     """k/n as a percentage with its 95 % Wilson interval, one decimal."""
     from radsenvelope.evaluation.metrics import wilson
@@ -732,7 +765,7 @@ def build() -> str:
     lines += comparison_section(test, "3. Test set (real cases, run once)")
     lines += sensitivity_section() + repeatability_section() + annotation_section() + error_section()
     lines += wawtace_section() + robustness_section()
-    lines += ["## 10. Limitations", ""] + [f"- {x}" for x in LIMITATIONS] + [""]
+    lines += ["## 10. Limitations", ""] + [f"- {x}" for x in LIMITATIONS + _split_source_limitation()] + [""]
     lines += plan_coverage_section()
     lines += metamorphic_section()
     lines += lungrads_section()
@@ -803,17 +836,22 @@ def lungrads_section() -> list[str]:
             "measurements are held at their documented value, and a missing solid component ranges only up to the "
             "nodule's total diameter (`not_greater_than: size_mm`). A baseline part-solid nodule of 5 mm with the solid "
             "size missing is therefore category 2, and 4B is not reachable; without the constraint a solid component of "
-            "8 mm would fire the 4B baseline row and the case would be not assignable. LI-RADS keeps `required_always`: "
-            "a missing size is never assignable.", "",
-            "**Source disagreement: a new part-solid nodule, 5 mm total, 2 mm solid component.** The published sources do "
-            "not read this case the same way (radcalculator and radiogyan were cited in review). If \"new or growing solid "
+            "8 mm would fire the 4B baseline row and the case would be not assignable. Holding a documented measurement "
+            "at its documented value matches LI-RADS' existing treatment of a documented size: a 19 mm observation "
+            "with a 2 mm tolerance is assigned a category although its envelope crosses the 20 mm cut-off. The "
+            "tolerance models measurement variability in the envelope; it is not uncertainty about what the report "
+            "says. Nothing is hidden: a case assigned this way whose envelope spans management classes raises the "
+            "decision-critical alert. LI-RADS keeps `required_always`: a missing size is never assignable.", "",
+            "**Two readings of one row: a new part-solid nodule, 5 mm total, 2 mm solid component.** Two defensible "
+            "readings of the published table exist for this case. If \"new or growing solid "
             "component\" in the 4A row is read as describing the nodule, the case matches category 4A as well as the "
             "category-3 row for a new nodule under 6 mm, and highest-category precedence gives 4A with a 3-month "
-            "follow-up. Our choice is category 3 (6-month follow-up): in the published table \"new or growing\" in the 4A "
-            "and 4B rows attaches to the solid component, so a second variable, `solid_component_context`, carries it, and "
-            "a guard keeps the solid-component rows from overriding category 3 for a new nodule under 6 mm total. For a "
-            "new part-solid nodule of 6 mm or more the sources agree: it is classified by its solid component (radcalculator: "
-            "total 8 mm, solid 3 mm, 4A; radiogyan: under 4 mm 4A, 4 mm or more 4B).", "",
+            "follow-up. Our choice is category 3 (6-month follow-up): the specific published row (new, total under 6 mm) "
+            "takes precedence over the general one, and in the published table \"new or growing\" in the 4A and 4B rows "
+            "describes the solid component, so a second variable, `solid_component_context`, carries it, and a guard keeps "
+            "the solid-component rows from overriding category 3 for a new nodule under 6 mm total. The choice is recorded "
+            "in the rule file. For a new part-solid nodule of 6 mm or more the readings agree: it is classified by its "
+            "solid component (under 4 mm 4A, 4 mm or more 4B).", "",
             "**Limitation, noted beside the disagreement.** Two published readings of one row exist, and a rule table "
             "states only one of them. Likewise in LI-RADS, the size-independence of the APHE-absent zero-feature and "
             "two-or-more-feature cells is a property of the published table that is invisible in its printed form; this "
