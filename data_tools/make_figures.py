@@ -241,6 +241,106 @@ def risk_coverage():
     style(ax)
     save(fig, "fig_risk_coverage.png")
 
+STATE_WORD = {"present": "present", "absent": "absent", "uncertain": "possible", "not_documented": "not mentioned"}
+FEATURE_WORD = {"aphe": "APHE (nonrim)", "washout": "Washout", "capsule": "Capsule", "growth": "Threshold growth"}
+
+
+def envelope_example():
+    """One real development report through point category, envelope, witnesses, management, alert and question."""
+    import textwrap
+    x = load("data/real/envelope_example.json")
+    if not x:
+        print("envelope_example: run data_tools/envelope_example.py first")
+        return
+    fig = plt.figure(figsize=(13.5, 4.9))
+    W, H, gap, top = 0.152, 0.74, 0.012, 0.86
+    lefts = [0.012 + i * (W + gap) for i in range(6)]
+    titles = ["1  Report", "2  Readers", "3  Point category", "4  Envelope", "5  Management", "6  Decisive question"]
+    axes = []
+    for i, (left, title) in enumerate(zip(lefts, titles)):
+        ax = fig.add_axes([left, top - H, W, H])
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.axis("off")
+        ax.add_patch(matplotlib.patches.FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.04",
+                                                       linewidth=0.8, edgecolor=LINE, facecolor="white"))
+        ax.text(0.06, 0.94, title, fontsize=9, fontweight="bold", color=INK, va="top")
+        axes.append(ax)
+        if i < 5:
+            fig.patches.append(matplotlib.patches.FancyArrowPatch((left + W, top - H / 2), (left + W + gap, top - H / 2),
+                               transform=fig.transFigure, arrowstyle="-|>", mutation_scale=9, color=MUTED, linewidth=0.8))
+    # 1 report: the cells that matter, with the APHE cell marked
+    cells = [c.strip() for c in x["report"].split(";")]
+    keep = [c for c in cells if c.split(":")[0].strip().lower().startswith(("hcc size", "aphe", "enhancing", "non-peripheral", "threshold"))]
+    y = 0.80
+    for c in keep:
+        bold = c.lower().startswith("aphe")
+        for line in textwrap.wrap(c.replace("\u201c", '"').replace("\u201d", '"'), 26):
+            axes[0].text(0.06, y, line, fontsize=7.4, color=INK if bold else MUTED, fontweight="bold" if bold else "normal", va="top")
+            y -= 0.058
+        y -= 0.03
+    axes[0].text(0.06, 0.06, f"{x['case']}, development split", fontsize=6.6, color=MUTED)
+    # 2 readers
+    y = 0.80
+    axes[1].text(0.06, y, "LLM        lexicon     →  used", fontsize=6.8, color=MUTED, va="top")
+    y -= 0.08
+    for k in ("aphe", "washout", "capsule", "growth"):
+        a, b, used = x["readers"]["llm"][k], x["readers"]["lexicon"][k], x["features"][k]
+        dis = k in (x["disagreements"] or [])
+        axes[1].text(0.06, y, FEATURE_WORD[k], fontsize=7.4, color=INK, va="top", fontweight="bold" if dis else "normal")
+        y -= 0.052
+        axes[1].text(0.06, y, f"{STATE_WORD[a]:<10} {STATE_WORD[b]:<10} → {STATE_WORD[used]}", fontsize=6.9,
+                     color=ACCENT if dis else MUTED, va="top", family="monospace")
+        y -= 0.072
+    axes[1].text(0.06, y, f"Size {x['size_mm']:g} mm ± {x['tolerance_mm']:g}", fontsize=7.4, color=INK, va="top")
+    axes[1].text(0.06, 0.06, "The readers disagree on APHE,\nso it is kept as possible.", fontsize=6.8, color=ACCENT)
+    # 3 point category
+    axes[2].text(0.5, 0.62, x["point"], fontsize=30, fontweight="bold", ha="center", color=INK)
+    axes[2].text(0.5, 0.45, "ACR tie-break: a possible\nfeature counts as absent", fontsize=7.4, ha="center", color=MUTED, va="top")
+    axes[2].text(0.06, 0.06, " → ".join(s["value"].split(" -> ")[0] for s in x["trace"][:1]) + f", {x['size_mm']:g} mm,\n"
+                 + x["trace"][2]["value"].split(" (")[0] + " additional feature(s)", fontsize=6.6, color=MUTED)
+    # 4 envelope strip
+    cats = ["LR-2", "LR-3", "LR-4", "LR-5"]
+    for j, c in enumerate(cats):
+        x0 = 0.07 + j * 0.218
+        on, point = c in x["envelope"], c == x["point"]
+        axes[3].add_patch(matplotlib.patches.FancyBboxPatch((x0, 0.56), 0.2, 0.14, boxstyle="round,pad=0,rounding_size=0.03",
+                          facecolor=INK if point else ("white" if on else "#f2f2f4"), edgecolor=INK if on else LINE, linewidth=1.1))
+        axes[3].text(x0 + 0.1, 0.63, c[3:], ha="center", va="center", fontsize=10, fontweight="bold",
+                     color="white" if point else (INK if on else LIGHT))
+    y = 0.44
+    for c in x["envelope"]:
+        axes[3].text(0.07, y, f"{c}: " + ("as documented" if c == x["point"] else "if " + ", ".join(x["witnesses"][c])),
+                     fontsize=7.4, color=INK, va="top")
+        y -= 0.1
+    axes[3].text(0.06, 0.06, "Every category reachable over\nthe unresolved inputs", fontsize=6.8, color=MUTED)
+    # 5 management classes and the alert
+    y = 0.80
+    for c in x["envelope"]:
+        axes[4].text(0.06, y, c, fontsize=8, fontweight="bold", color=INK, va="top")
+        y -= 0.058
+        for line in textwrap.wrap(x["management"][c], 30):
+            axes[4].text(0.06, y, line, fontsize=7, color=MUTED, va="top")
+            y -= 0.05
+        y -= 0.04
+    if x["decision_critical"]:
+        axes[4].add_patch(matplotlib.patches.FancyBboxPatch((0.05, 0.05), 0.9, 0.17, boxstyle="round,pad=0,rounding_size=0.03",
+                          facecolor="#fff5e5", edgecolor="#9a5b00", linewidth=0.8))
+        axes[4].text(0.5, 0.135, "Decision-critical alert:\nthe categories differ in management", fontsize=7.1,
+                     ha="center", va="center", color="#9a5b00")
+    # 6 decisive question
+    q = x["question"]
+    for k, line in enumerate(textwrap.wrap(q["text"], 24)):
+        axes[5].text(0.06, 0.80 - k * 0.058, line, fontsize=8, fontweight="bold", color=INK, va="top")
+    axes[5].text(0.06, 0.52, f"Present  →  {', '.join(q['if_yes'])}", fontsize=8, color=INK, va="top")
+    axes[5].text(0.06, 0.43, f"Absent   →  {', '.join(q['if_no'])}", fontsize=8, color=INK, va="top")
+    axes[5].text(0.06, 0.30, f"Reference category: {x['reference']}", fontsize=7.4, color=ACCENT, va="top")
+    axes[5].text(0.06, 0.06, "One answer removes the\nmanagement ambiguity", fontsize=6.8, color=MUTED)
+    fig.text(0.012, 0.955, "The Certainty Envelope on one real development report", fontsize=10.5, color=INK, fontweight="bold")
+    fig.text(0.012, 0.915, "Recomputed by the engine from the stored inputs of the primary arm; no value is typed by hand.",
+             fontsize=8, color=MUTED)
+    save(fig, "fig_envelope_example.png")
+
 
 def main():
     plt.rcParams["font.family"] = "sans-serif"
@@ -253,6 +353,7 @@ def main():
     confusion(dev, test)
     metamorphic()
     risk_coverage()
+    envelope_example()
 
 
 if __name__ == "__main__":

@@ -422,6 +422,10 @@ On the robustness set (rule-generated reports, a robustness measure, not accurac
 
 ![Risk-coverage, development set](figures/fig_risk_coverage.png)
 
+**Worked example (EPMC018, one of the alerted errors).** The report states APHE; the LLM reader missed it and the lexicon read it, so consensus keeps APHE as possible. The ACR tie-break gives LR-4, the envelope still reaches LR-5, the categories differ in management so the alert fires, and the one decisive question ("Is there nonrim arterial phase hyperenhancement?") leads to LR-5 if answered present; the reference is LR-5. Recomputed by the engine from the stored inputs (`data_tools/envelope_example.py`).
+
+![The Certainty Envelope on one real development report](figures/fig_envelope_example.png)
+
 ## 15. Cost: tokens, latency and the engine's share
 
 Measured on the 19 development reports with `qwen2.5:7b-instruct` on the project laptop (`data_tools/cost_accounting.py`, results in `data/real/cost.dev.json`). Inference is local, so cost is tokens and seconds, not money. Token counts and model timings are the ones the model server reports with each response. Retries: none by design: an unparseable model answer is recorded as a failure and never re-asked.

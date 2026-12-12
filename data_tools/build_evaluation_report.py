@@ -1028,6 +1028,16 @@ def risk_coverage_section() -> list[str]:
                       f"{rob['B2']['points']['assigned']['errors']} errors and all of them raise the alert "
                       f"({rob['B2']['alert']['errors_inside_alert']} of {rob['B2']['alert']['errors']}).", ""]
     lines += ["![Risk-coverage, development set](figures/fig_risk_coverage.png)", ""]
+    ex = load(REAL / "envelope_example.json")
+    if ex:
+        lines += [f"**Worked example ({ex['case']}, one of the alerted errors).** The report states APHE; the LLM reader "
+                  "missed it and the lexicon read it, so consensus keeps APHE as possible. The ACR tie-break gives "
+                  f"{ex['point']}, the envelope still reaches {', '.join(c for c in ex['envelope'] if c != ex['point'])}, "
+                  "the categories differ in management so the alert fires, and the one decisive question "
+                  f"(\"{ex['question']['text']}\") leads to {', '.join(ex['question']['if_yes'])} if answered present; the "
+                  f"reference is {ex['reference']}. Recomputed by the engine from the stored inputs "
+                  "(`data_tools/envelope_example.py`).", "",
+                  "![The Certainty Envelope on one real development report](figures/fig_envelope_example.png)", ""]
     return lines
 
 

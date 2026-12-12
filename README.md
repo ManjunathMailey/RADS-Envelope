@@ -56,6 +56,8 @@ LR-1-LR-5 (14 of 19 development cases, 5 of 8 test cases); the rule-computed cat
 
 ## How it works
 
+<p align="center"><img src="docs/figures/fig_envelope_example.png" alt="The Certainty Envelope on one real development report: readers, point category, envelope, management, alert and decisive question" width="900"></p>
+
 ```mermaid
 flowchart LR
     R["Report text<br/>(paste, .txt or .docx)"] --> S["Segmentation<br/>one block per observation"]

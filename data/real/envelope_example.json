@@ -1,0 +1,95 @@
+{
+ "case": "EPMC018",
+ "split": "development",
+ "reference": "LR-5",
+ "report": "Target-HCC No.: 7; Location of Target-HCC (Segment): 8; HCC Size (mm): 18.7; APHE: Yes; Enhancing “Capsule”: No; Non-Peripheral “Washout” in Portal Phase: Yes; Threshold Growth *: Yes",
+ "size_mm": 18.7,
+ "tolerance_mm": 2.0,
+ "features": {
+  "aphe": "uncertain",
+  "washout": "present",
+  "capsule": "absent",
+  "growth": "present",
+  "af_malignant": "not_documented",
+  "af_benign": "not_documented"
+ },
+ "readers": {
+  "llm": {
+   "aphe": "absent",
+   "washout": "present",
+   "capsule": "absent",
+   "growth": "present",
+   "af_malignant": "not_documented",
+   "af_benign": "not_documented"
+  },
+  "lexicon": {
+   "aphe": "present",
+   "washout": "present",
+   "capsule": "absent",
+   "growth": "present",
+   "af_malignant": "not_documented",
+   "af_benign": "not_documented"
+  }
+ },
+ "disagreements": [
+  "aphe"
+ ],
+ "point": "LR-4",
+ "trace": [
+  {
+   "step": "Arterial phase",
+   "value": "No nonrim APHE",
+   "detail": "Selects the APHE row of the diagnostic table"
+  },
+  {
+   "step": "Observation size",
+   "value": "18.7 mm -> 10-19 mm",
+   "detail": "Cut-offs at 10, 20 mm"
+  },
+  {
+   "step": "Additional major features",
+   "value": "2 (washout, threshold growth)",
+   "detail": "Counted: nonperipheral washout, enhancing capsule, threshold growth"
+  },
+  {
+   "step": "Diagnostic table",
+   "value": "LR-4",
+   "detail": "10-19 mm, no APHE, 2+ feature(s)"
+  },
+  {
+   "step": "Ancillary features",
+   "value": "LR-4",
+   "detail": "None applied"
+  }
+ ],
+ "tie_break": [
+  "aphe"
+ ],
+ "envelope": [
+  "LR-4",
+  "LR-5"
+ ],
+ "witnesses": {
+  "LR-4": [
+   "as documented"
+  ],
+  "LR-5": [
+   "APHE present"
+  ]
+ },
+ "management": {
+  "LR-4": "Multidisciplinary discussion; individualised work-up (may include biopsy)",
+  "LR-5": "Multidisciplinary discussion; treatment without biopsy for diagnosis"
+ },
+ "decision_critical": true,
+ "question": {
+  "text": "Is there nonrim arterial phase hyperenhancement?",
+  "if_yes": [
+   "LR-5"
+  ],
+  "if_no": [
+   "LR-4"
+  ],
+  "if_exact": null
+ }
+}
