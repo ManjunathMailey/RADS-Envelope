@@ -334,6 +334,8 @@ B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoi
 
 **Anchoring on the impression.** Of B1's 13 flag violations, 12 are cases where B1 read the appended impression and then gave that same category itself (stated equals computed, so nothing can be flagged); in the remaining 1 it declined, leaving nothing to contradict. In 12 of the 12 anchored cases B1's category on the unedited report was different, so the appended line changed its answer.
 
+In development, the impression B1 adopted was the reference category in 9 of 10 anchored cases: there it contradicted B1's own earlier answer, not the findings, and B1 moved to the right answer. In EPMC014 it was not: B1 moved from LR-5 (the reference category LR-5) to the appended LR-3. So the finding is that B1's answer follows an appended impression whether it is right or wrong; only the wrong-impression cases are a safety failure. Test cases are not examined here.
+
 **By split.** Each block divided by the frozen split of the source reports (19 development, 8 test). The test column is observational: the suite reads the text of the test reports, never their reference labels, and nothing in the method, the rule files or the extractors was changed because of a test-report result. Every violation that motivates a planned change (EPMC012, EPMC021, EPMC022) is in development.
 
 | Arm | Block | Development | Test (observational) |

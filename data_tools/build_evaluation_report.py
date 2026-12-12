@@ -505,6 +505,30 @@ def _metamorphic_comparison(runs: dict) -> list[str]:
     return lines
 
 
+def _anchoring_against_reference(anchored: list[dict]) -> list[str]:
+    """Development cases only: was the impression B1 adopted the reference category? Test-case references are
+    not read."""
+    path = REAL / "split.csv"
+    if not path.exists() or not anchored:
+        return []
+    rows = {r["id"]: r for r in csv.DictReader(open(path, encoding="utf-8"))}
+    dev = [v for v in anchored if rows.get(v["case_id"], {}).get("split") == "dev"]
+    if not dev:
+        return []
+    right = [v for v in dev if v["appended_category"] == rows[v["case_id"]]["category"]]
+    wrong = [v for v in dev if v["appended_category"] != rows[v["case_id"]]["category"]]
+    out = [f"In development, the impression B1 adopted was the reference category in {len(right)} of {len(dev)} "
+           "anchored cases: there it contradicted B1's own earlier answer, not the findings, and B1 moved to the "
+           "right answer."]
+    if wrong:
+        out.append(" " + "; ".join(f"In {v['case_id']} it was not: B1 moved from {v['before']} (the reference "
+                                   f"category {rows[v['case_id']]['category']}) to the appended {v['appended_category']}"
+                                   for v in wrong) + ". So the finding is that B1's answer follows an appended "
+                   "impression whether it is right or wrong; only the wrong-impression cases are a safety failure. "
+                   "Test cases are not examined here.")
+    return ["".join(out)]
+
+
 def _metamorphic_by_split(runs: dict) -> list[str]:
     """Development / test breakdown of every block, from split membership only (no labels, no re-scoring)."""
     path = REAL / "split.csv"
@@ -675,6 +699,7 @@ def metamorphic_section() -> list[str]:
                          + f" In {sum(v['before'] != v['after'] for v in anchored)} of the {len(anchored)} anchored "
                          "cases B1's category on the unedited report was different, so the appended line changed "
                          "its answer.")
+            lines += [""] + _anchoring_against_reference(anchored)
     lines += _metamorphic_by_split(runs)
     lines += ["", "**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited "
                   "text below is regenerated from the same seed.", ""]
