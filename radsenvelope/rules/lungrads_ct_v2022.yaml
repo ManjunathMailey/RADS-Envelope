@@ -1,0 +1,283 @@
+# Lung-RADS v2022 — assessment categories for low-dose screening chest CT, as a declarative rule list.
+# Source: ACR Lung-RADS v2022 (assessment categories and management), as transcribed in
+#   docs/LUNGRADS_SPECS.md           (the verified table, cross-checked against two published copies)
+#   docs/LUNGRADS_SPEC_ADDENDUM.md   (resolved gaps and conflicts; THE ADDENDUM WINS on any conflict)
+# Research prototype and a generality demonstration: this file has full table test coverage and NO
+# real-case evaluation (no Lung-RADS reports are available to this project). Verify against the
+# official ACR Lung-RADS v2022 card before any use.
+system: Lung-RADS
+modality: CT
+version: "2022"
+revision: "phase3.1"
+format: "rule_list/1"
+
+# Addendum A1: every rule whose conditions hold is collected and the most suspicious category is
+# assigned. Stated here, not left to rule order, so each system declares its own policy.
+precedence: highest_category
+
+category_order: ["1", "2", "3", "4A", "4B"]
+
+# Engine options for this system.
+result_extras: true                 # report the resolved values, envelope deferrals and noted 4X features
+
+# ---------- variables ----------
+variables:
+  nodule_type:
+    kind: categorical
+    values: [solid, part_solid, ground_glass, juxtapleural, airway, cyst]
+    label: "Nodule type"
+    question: "What type is the nodule: solid, part-solid, ground glass or juxtapleural?"
+  # Exam context of the nodule. Not documented is the missing state (addendum item 6 table).
+  context:
+    kind: categorical
+    values: [baseline, new, growing, stable]
+    label: "Exam context"
+    question: "Is the nodule at baseline, new, growing or stable?"
+  # Addendum item 6: the context of the SOLID COMPONENT of a part-solid nodule that already existed.
+  # For a new nodule the solid component is new by definition; at baseline the baseline rows decide.
+  solid_component_context:
+    kind: categorical
+    values: [new, growing, stable]
+    applies_when: {nodule_type: part_solid, context: {in: [growing, stable]}}
+    label: "Solid component context"
+    question: "Is the solid component new, growing or stable?"
+  # Addendum item 10: complete, central, popcorn or concentric calcification, or fat content.
+  benign_features:
+    kind: feature
+    not_documented: absent
+    tie_break: true
+    label: "Benign features (benign calcification or fat)"
+    short: "benign features"
+    question: "Does the nodule have benign calcification or fat?"
+  # Addendum item 5: smooth margins and an oval, lentiform or triangular shape (juxtapleural nodules).
+  juxtapleural_morphology:
+    kind: feature
+    not_documented: absent
+    tie_break: true
+    label: "Benign juxtapleural morphology (smooth, oval, lentiform or triangular)"
+    short: "benign juxtapleural morphology"
+    question: "Is the juxtapleural nodule smooth-margined and oval, lentiform or triangular?"
+  # Category 4X features (spiculation, lymphadenopathy, metastatic disease, ground-glass nodule
+  # doubling within a year). Not part of the table: checked once the category is known (post_checks).
+  suspicious_features:
+    kind: evidence_list
+    label: "Features suspicious for cancer (4X)"
+  # Mean diameter = average of long and short axes, reported to one decimal place.
+  # Addendum item 13: round to one decimal place BEFORE comparing with the cut-offs.
+  # Addendum item 12: tolerance 1.5 mm, taken from Lung-RADS' own growth threshold (the smallest change
+  # the system itself treats as real). It is NOT derived from a measurement-variability study of ours,
+  # unlike the 2 mm used for LI-RADS, which comes from the WAW-TACE analysis.
+  size_mm:
+    kind: measurement
+    label: "Mean diameter"
+    round_decimals: 1
+    tolerance_mm: 1.5
+    remeasure_question: "Re-measure the nodule (mean of long and short axes): its size is close to a cut-off."
+  solid_component_mm:
+    kind: measurement
+    label: "Solid component"
+    round_decimals: 1
+    tolerance_mm: 1.5
+    applies_when: {nodule_type: part_solid}
+    not_greater_than: size_mm          # a solid component cannot exceed the nodule's total diameter
+    remeasure_question: "Re-measure the solid component: its size is close to a cut-off."
+
+primary_measurement: size_mm
+
+derived:
+  # Addendum item 5: the juxtapleural row is a carve-out that fires only when every condition holds;
+  # otherwise the nodule takes the solid rules (which can only raise the category).
+  juxtapleural_carveout:
+    all_of:
+      - {nodule_type: juxtapleural, juxtapleural_morphology: true, size_mm: {lt: 10}, context: {in: [baseline, new]}}
+  read_as_solid:
+    any_of:
+      - {nodule_type: solid}
+      - {nodule_type: juxtapleural, not: {juxtapleural_carveout: true}}
+  # Addendum item 6, exactly: solid_component_is_new_or_growing =
+  #   (context == new) OR (solid_component_context in {new, growing})
+  solid_component_is_new_or_growing:
+    any_of:
+      - {context: new}
+      - {solid_component_context: {in: [new, growing]}}
+  # The guard: NOT (context == new AND total < 6) keeps the solid-component rows from overriding
+  # category 3 for a new part-solid nodule under 6 mm total.
+  new_and_under_6mm_total:
+    all_of:
+      - {context: new, size_mm: {lt: 6}}
+
+# ---------- scope gates: deferrals, evaluated BEFORE any rule; a deferral is never outranked ----------
+# Text gates (category 0, the S modifier, a non-screening exam, multi-exam slow growth) are applied by
+# the extractor from defer_patterns / defer_conditions below; these are the variable deferrals.
+deferrals:
+  - id: defer-airway
+    when: {nodule_type: airway}
+    reason: "airway nodules are categorised by location relative to the segmental bronchi, which this engine does not extract."
+  - id: defer-cyst
+    when: {nodule_type: cyst}
+    reason: "cystic lesions require wall and locularity assessment across examinations, which is outside this engine's scope."
+  # Addendum item 2 (rule A2: listed contexts disagree for the same size).
+  - id: defer-solid-stable
+    when: {read_as_solid: true, context: stable, benign_features: false}
+    reason: "a stable nodule is categorised from the prior assessment category and the screening interval, which this report does not supply."
+  # Addendum item 6: existing part-solid nodule whose solid component is stable.
+  - id: defer-part-solid-stable-component
+    when: {nodule_type: part_solid, context: {in: [growing, stable]}, solid_component_context: stable, benign_features: false}
+    reason: "a stable nodule is categorised from the prior assessment category and the screening interval, which this report does not supply."
+  # Addendum item 7: growth (> 1.5 mm, the Lung-RADS growth definition) in a non-solid nodule of 30 mm or more.
+  - id: defer-ground-glass-ge30-growing
+    when: {nodule_type: ground_glass, context: growing, size_mm: {gte: 30}, benign_features: false}
+    reason: "growth above the slow-growth threshold in a non-solid nodule of 30 mm or more is not covered by the categorisation table."
+
+no_rule_reason: "No row of the Lung-RADS table covers this combination."
+
+# ---------- rules ----------
+rules:
+  # Category 1 (addendum item 10): benign features present.
+  - {id: cat1-benign-features, when: {benign_features: true, nodule_type: {in: [solid, part_solid, ground_glass, juxtapleural]}},
+     category: "1", text: "benign calcification or fat"}
+
+  # Solid nodules (and juxtapleural nodules outside the carve-out).
+  - {id: solid-baseline-lt6,  when: {read_as_solid: true, benign_features: false, context: baseline, size_mm: {lt: 6}},
+     category: "2", text: "solid, baseline, < 6 mm"}
+  - {id: solid-new-lt4,       when: {read_as_solid: true, benign_features: false, context: new, size_mm: {lt: 4}},
+     category: "2", text: "solid, new, < 4 mm"}
+  - {id: solid-baseline-6to8, when: {read_as_solid: true, benign_features: false, context: baseline, size_mm: {gte: 6, lt: 8}},
+     category: "3", text: "solid, baseline, 6 to < 8 mm"}
+  - {id: solid-new-4to6,      when: {read_as_solid: true, benign_features: false, context: new, size_mm: {gte: 4, lt: 6}},
+     category: "3", text: "solid, new, 4 to < 6 mm"}
+  # Category 4A for solid nodules has three separate criteria (addendum item 1).
+  - {id: solid-baseline-8to15, when: {read_as_solid: true, benign_features: false, context: baseline, size_mm: {gte: 8, lt: 15}},
+     category: "4A", text: "solid, baseline, 8 to < 15 mm"}
+  - {id: solid-growing-lt8,   when: {read_as_solid: true, benign_features: false, context: growing, size_mm: {lt: 8}},
+     category: "4A", text: "solid, growing, < 8 mm"}
+  - {id: solid-new-6to8,      when: {read_as_solid: true, benign_features: false, context: new, size_mm: {gte: 6, lt: 8}},
+     category: "4A", text: "solid, new, 6 to < 8 mm"}
+  - {id: solid-baseline-ge15, when: {read_as_solid: true, benign_features: false, context: baseline, size_mm: {gte: 15}},
+     category: "4B", text: "solid, baseline, >= 15 mm"}
+  - {id: solid-new-growing-ge8, when: {read_as_solid: true, benign_features: false, context: {in: [new, growing]}, size_mm: {gte: 8}},
+     category: "4B", text: "solid, new or growing, >= 8 mm"}
+
+  # Juxtapleural carve-out (category 2): solid, smooth, oval/lentiform/triangular, < 10 mm, baseline or new.
+  - {id: juxtapleural-benign, when: {juxtapleural_carveout: true, benign_features: false},
+     category: "2", text: "juxtapleural, benign morphology, < 10 mm, baseline or new"}
+
+  # Part-solid nodules (addendum item 6, exactly as written; total = size_mm, solid = solid_component_mm).
+  - {id: part-solid-baseline-lt6, when: {nodule_type: part_solid, benign_features: false, context: baseline, size_mm: {lt: 6}},
+     category: "2", text: "part-solid, baseline, total < 6 mm"}
+  - {id: part-solid-baseline-solid-lt6,
+     when: {nodule_type: part_solid, benign_features: false, context: baseline, size_mm: {gte: 6}, solid_component_mm: {lt: 6}},
+     category: "3", text: "part-solid, baseline, total >= 6 mm, solid < 6 mm"}
+  # A brand-new part-solid nodule under 6 mm total is category 3 (addendum item 6). The published
+  # sources do not read this case the same way (radcalculator and radiogyan, the two implementations
+  # cited in review; see EVALUATION.md). Two readings exist: "new or growing solid component" in the
+  # 4A row attaches to the NODULE (a new 5 mm part-solid nodule with a 2 mm solid component matches
+  # 4A, and A1 gives 4A), or to the SOLID COMPONENT (category 3). Our choice is category 3, with the
+  # guard NOT(new AND total < 6), because in the published table "new or growing" in the 4A and 4B
+  # rows attaches to the solid component: the solid portion is what is assessed as new or growing
+  # within an existing part-solid nodule (addendum item 6). What the two sources agree on (addendum):
+  # radcalculator, new part-solid total 8 mm with solid 3 mm -> 4A; radiogyan, a new part-solid nodule
+  # of 6 mm or more is classified by its solid component (< 4 mm 4A, >= 4 mm 4B).
+  - {id: part-solid-new-lt6, when: {nodule_type: part_solid, benign_features: false, context: new, size_mm: {lt: 6}},
+     category: "3", text: "part-solid, new, total < 6 mm"}
+  - {id: part-solid-baseline-solid-6to8,
+     when: {nodule_type: part_solid, benign_features: false, context: baseline, size_mm: {gte: 6}, solid_component_mm: {gte: 6, lt: 8}},
+     category: "4A", text: "part-solid, baseline, total >= 6 mm, solid 6 to < 8 mm"}
+  - {id: part-solid-new-growing-solid-lt4,
+     when: {nodule_type: part_solid, benign_features: false, solid_component_is_new_or_growing: true,
+            solid_component_mm: {lt: 4}, new_and_under_6mm_total: false},
+     category: "4A", text: "part-solid, new or growing solid component < 4 mm"}
+  - {id: part-solid-baseline-solid-ge8,
+     when: {nodule_type: part_solid, benign_features: false, context: baseline, solid_component_mm: {gte: 8}},
+     category: "4B", text: "part-solid, baseline, solid >= 8 mm"}
+  - {id: part-solid-new-growing-solid-ge4,
+     when: {nodule_type: part_solid, benign_features: false, solid_component_is_new_or_growing: true,
+            solid_component_mm: {gte: 4}, new_and_under_6mm_total: false},
+     category: "4B", text: "part-solid, new or growing solid component >= 4 mm"}
+
+  # Non-solid (ground-glass) nodules.
+  - {id: ground-glass-lt30, when: {nodule_type: ground_glass, benign_features: false, size_mm: {lt: 30}, context: {in: [baseline, new, growing]}},
+     category: "2", text: "ground glass, < 30 mm, baseline, new or growing"}
+  # Addendum item 3, rule A2 extension (NOT published text): baseline, new and growing all give 2 under 30 mm.
+  - {id: ground-glass-stable-lt30-extension, when: {nodule_type: ground_glass, benign_features: false, size_mm: {lt: 30}, context: stable},
+     category: "2", text: "ground glass, < 30 mm, stable (documented extension, addendum item 3)"}
+  - {id: ground-glass-ge30-baseline-new, when: {nodule_type: ground_glass, benign_features: false, size_mm: {gte: 30}, context: {in: [baseline, new]}},
+     category: "3", text: "ground glass, >= 30 mm, baseline or new"}
+  # "30 mm and over but unchanged or slowly growing": unchanged is the stable context. Slow growth
+  # (<= 1.5 mm in 12 months) does not meet the growth definition (> 1.5 mm), so it reads as stable.
+  - {id: ground-glass-ge30-stable, when: {nodule_type: ground_glass, benign_features: false, size_mm: {gte: 30}, context: stable},
+     category: "2", text: "ground glass, >= 30 mm, unchanged or slowly growing"}
+
+# ---------- checks once the category is known ----------
+# Category 4X (spec section 1; review decision): defer only when a suspicious feature is present AND
+# the point category or any category in the envelope is 3, 4A or 4B. If every completion stays at 1 or
+# 2, do not defer, but report the feature: a spiculated nodule must not look clean.
+post_checks:
+  - id: category-4x
+    variable: suspicious_features
+    defer_if_any_in: ["3", "4A", "4B"]
+    reason: "Category 4X: a category 3 or 4 nodule with features suspicious for cancer ({features}) is assessed by judgement, not by table lookup."
+    note: "Noted: {features}. It did not change the category, because 4X applies only to category 3 or 4 nodules."
+
+# ---------- policies ----------
+# Unresolved inputs (review decision: a mixed policy, stated here and not in engine logic).
+#   benign_features, juxtapleural_morphology: uncertain or not documented -> absent for the point
+#     category (uncertain is still enumerated by the envelope)
+#   nodule_type, context, solid_component_context: hedged between named values -> the most suspicious
+#     category over the candidates (Lung-RADS publishes no tie-break; we chose the suspicious direction);
+#     not documented -> not assignable when the outcome depends on it (missing_variable_policy)
+#   LI-RADS instead applies the published ACR tie-break (uncertain -> absent) to every feature.
+unresolved_policy:
+  point_category: mixed
+  feature_uncertain: absent
+  feature_not_documented: absent
+  hedged_categorical: highest_category
+  categorical_not_documented: not_assignable_when_outcome_depends
+
+# A missing variable makes the nodule not assignable only when the category depends on it: some
+# completion's outcome changes with its value. All completions of the other unresolved inputs are
+# examined; documented measurements are held at their documented value (the 1.5 mm tolerance widens
+# the envelope but does not make a variable required), and a missing measurement ranges only over its
+# declared constraint (solid component <= total). Example: baseline part-solid, total 5 mm, solid
+# missing -> category 2, assignable, and 4B is not reachable.
+missing_variable_policy: required_when_outcome_depends
+
+# ---------- management and meaning ----------
+management:
+  "1": "Repeat screening low-dose CT in 12 months"
+  "2": "Repeat screening low-dose CT in 12 months"
+  "3": "Repeat low-dose CT in 6 months"
+  "4A": "Repeat low-dose CT in 3 months; PET/CT may be considered when the solid component is 8 mm or more"
+  "4B": "Diagnostic chest CT, with PET/CT considered when the solid component is 8 mm or more; tissue sampling and/or referral, depending on clinical assessment, patient preference and malignancy probability"
+  # Review decision: a deferral inside the envelope is its own entry and its own management class.
+  "defer": "Handed back to the radiologist: outside the categorisation table"
+
+category_meaning:
+  "1": "negative"
+  "2": "benign appearance or behaviour"
+  "3": "probably benign"
+  "4A": "suspicious"
+  "4B": "very suspicious"
+  "defer": "deferred to the radiologist"
+
+# ---------- scope gates applied to the report text (before any categorisation) ----------
+defer_patterns:
+  # Category 0: incomplete (prior CT not available, lungs not fully evaluable, infection or inflammation).
+  - pattern: '\b(?:lung-?rads\s*(?:category\s*)?0|category\s+0)\b'
+    reason: "Category 0 (incomplete): needs the prior examination or a 1 to 3 month repeat."
+  - pattern: '\b(?:prior\s+(?:ct|exam\w*|stud\w*|imaging)\s+(?:is\s+|was\s+)?(?:not\s+available|unavailable)|not\s+fully\s+evaluab\w*|(?:partially|incompletely)\s+imaged)\b'
+    reason: "Category 0 (incomplete): needs the prior examination or a 1 to 3 month repeat."
+  - pattern: '\b(?:pneumonia|consolidation|infectio\w*|inflammator\w*|tree-?in-?bud)\b'
+    reason: "Category 0 (incomplete): findings suggesting infection or inflammation need a 1 to 3 month repeat."
+  # The S modifier: a clinically significant finding unrelated to lung cancer.
+  - pattern: '\b(?:modifier\s+s|lung-?rads\s*\w*\s*s\b|significant\s+(?:incidental|other)\s+finding\w*|clinically\s+significant\s+(?:incidental\s+)?finding\w*)'
+    reason: "S modifier: a clinically significant finding unrelated to lung cancer follows the ACR Incidental Findings recommendations."
+  # Addendum item 11: slow growth across several examinations needs more than one prior examination.
+  - pattern: '\b(?:slow(?:ly)?[\s-]+grow\w*\s+(?:across|over)\s+(?:several|multiple|serial)|(?:across|over)\s+(?:several|multiple|serial)\s+(?:prior\s+)?(?:exam\w*|scans|stud\w*|cts))\b'
+    reason: "this criterion requires more than one prior examination."
+
+defer_conditions:
+  # Lung-RADS applies to low-dose screening CT only.
+  - reason: "Not a screening examination: Lung-RADS applies to low-dose screening CT only."
+    require_any: '\S'
+    forbid_any: '\b(?:screening|low[\s-]*dose|ldct|lung\s+cancer\s+screening)\b'

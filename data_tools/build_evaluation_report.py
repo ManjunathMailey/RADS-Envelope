@@ -158,6 +158,23 @@ def protocol() -> list[str]:
                  "so no other arm was rerun. Freeze tag `eval-freeze-4`"
                  f"{'' if git('rev-parse', '--verify', '--quiet', 'eval-freeze-4^{commit}') else ' (not yet created)'}; "
                  "the test-id list is unchanged.")
+    lines.append("(5) Rule-file format `rule_list/1` (Phase 3): the LI-RADS table is restated as one declarative rule per "
+                 "cell over named variables, with its precedence (`single_match`), unresolved policy and missing-variable "
+                 "policy (`required_always`) declared in the file. No category, rule or prompt changed: every committed "
+                 "development row replays identically through the migrated engine (`data_tools/replay_dev_results.py`, "
+                 "114 rows across six arms), and an exhaustive grid of 200,708 engine results is byte-identical to the "
+                 "pre-migration engine (`data_tools/lirads_equivalence.py`, digest in `data/engine/`). The test-id list is "
+                 "unchanged; the next freeze tag precedes any test scoring.")
+    lines.append("**Scope and deferrals.** LI-RADS CT/MRI v2018: the core diagnostic table for untreated observations "
+                 "with one-step ancillary adjustment; LR-1, LR-M (rim APHE, targetoid), LR-TIV, treated observations "
+                 "(LR-TR) and ultrasound/CEUS assessments are deferred to the radiologist with the reason shown. "
+                 "Lung-RADS v2022 (second rule system): **Lung-RADS has no real-case evaluation, because we have no "
+                 "Lung-RADS reports; it is a generality demonstration with full table coverage.** Deferred, each with "
+                 "its own reason and its own test: stable solid nodules; existing part-solid nodules with a stable solid "
+                 "component; all airway nodules; all cystic lesions; non-solid nodules of 30 mm or more growing above the "
+                 "slow-growth threshold; the multi-exam slow-growth criterion; category 0; category 4X (when the nodule "
+                 "is or may be category 3 or 4); the S modifier; and any exam that is not a low-dose screening CT "
+                 "(section 13).")
     lines.append("**Review of Europe PMC candidates.** Europe PMC candidate rows were pre-screened with AI assistance "
                  "against a fixed checklist (CT/MRI LI-RADS v2018; imaging findings present in the findings text; "
                  "reference category stated separately; at-risk liver; untreated observation; open licence), and every "
@@ -657,7 +674,9 @@ LIMITATIONS = [
     "results are reported per category, and LR-3 / LR-4 numbers rest on very few cases and must not be over-interpreted.",
     "No radiologist validation and no second annotator yet: no radiologist has confirmed the references, the error "
     "attribution or the reviewed Europe PMC cases, and inter-annotator agreement is not yet collected (single reviewer).",
-    "LI-RADS only: Lung-RADS, BI-RADS and an external RXL-RADSet evaluation were planned and are not done.",
+    "Lung-RADS is a generality demonstration only: it has no real-case evaluation, because we have no Lung-RADS "
+    "reports; its rule file has full table test coverage. BI-RADS and an external RXL-RADSet evaluation were planned "
+    "and are not done.",
     "The open CT datasets have no LI-RADS feature labels (APHE, washout, capsule); those exist only in AMPLIFAI (access pending).",
     "WAW-TACE phase codes are unverified against the dataset paper.",
     "Determinism: before a fixed seed and context size were set, LLM output at temperature 0 depended on the order of "
@@ -716,6 +735,7 @@ def build() -> str:
     lines += ["## 10. Limitations", ""] + [f"- {x}" for x in LIMITATIONS] + [""]
     lines += plan_coverage_section()
     lines += metamorphic_section()
+    lines += lungrads_section()
     from plain_text import plain                            # typographic symbols become plain words
     return plain("\n".join(lines))
 
@@ -745,6 +765,59 @@ def plan_coverage_section() -> list[str]:
             f"token and retry cost, radiologist agreement. Changed: Ollama JSON-schema decoding instead of vLLM with Outlines; "
             f"27 real cases plus 200 generated reports instead of ~1,000 synthetic reports; the hybrid arm as post-hoc "
             f"correction (B4); confidence-based abstention as the Certainty Envelope.", ""]
+
+
+def lungrads_section() -> list[str]:
+    """Lung-RADS as a second rule system. Counts are read from the rule file, not typed."""
+    from radsenvelope.engine.ruleset import LUNGRADS_RULESET, get_ruleset
+    rs = get_ruleset(LUNGRADS_RULESET)
+    r = rs.raw
+    points = sum(1 for _ in rs.domain())
+    return ["## 13. Lung-RADS v2022: a second rule system on the same engine", "",
+            "**What this is.** Lung-RADS has no real-case evaluation, because we have no Lung-RADS reports; it is a "
+            "generality demonstration with full table coverage. The claim is that the engine is a rule-table "
+            "interpreter: Lung-RADS is a second rule file (`radsenvelope/rules/lungrads_ct_v2022.yaml`), not a second "
+            "code path. Its table is keyed on nodule type, exam context and size, with a second size variable for "
+            "part-solid nodules, a shape the LI-RADS table could not express. Sources: `docs/LUNGRADS_SPECS.md` and "
+            "`docs/LUNGRADS_SPEC_ADDENDUM.md`; the addendum wins on any conflict.", "",
+            f"**Coverage.** {len(r['rules'])} rules and {len(r['deferrals'])} variable deferrals, precedence "
+            f"`{r['precedence']}` (every rule that fires is collected and the most suspicious category is assigned). "
+            f"At load time the engine enumerates all {points:,} combinations of resolved inputs and rejects the file if "
+            "any combination is covered by neither a rule nor a deferral. An independent transcription of the table, "
+            "written from the specification and not from the rule file, agrees with the engine on every combination; "
+            "every rule, every deferral and every text gate has its own test (`tests/test_lungrads.py`).", "",
+            "**Extraction is lexicon-only.** The claim is about the engine, and extraction is the replaceable part. A "
+            "Lung-RADS prompt for the language model could not be validated, because there are no real Lung-RADS reports "
+            "to validate it on; the deterministic reader gives text-to-category for the demonstration, is fully testable "
+            "without a model, and matches what is reported for the LI-RADS lexicon arm.", "",
+            "**Two declared differences from LI-RADS.** Unresolved inputs: LI-RADS applies the published ACR tie-break "
+            "(an uncertain feature is treated as absent); Lung-RADS publishes no tie-break, so the file declares a mixed "
+            "policy: benign features and juxtapleural morphology resolve to absent, a nodule type or context hedged between "
+            "named values takes the most suspicious candidate, and a missing value makes the nodule not assignable only "
+            "when the category depends on it. Size tolerance: LI-RADS uses 2 mm, from the WAW-TACE measurement-variability "
+            "analysis; Lung-RADS uses 1.5 mm, taken from its own growth threshold (the smallest change the system treats "
+            "as real), not from a measurement study of ours. Mean diameters are rounded to one decimal place before "
+            "comparison (5.96 mm is 6.0 mm, category 3 at baseline).", "",
+            "**Missing variables.** `required_when_outcome_depends`: a missing value is required only if some completion's "
+            "category changes with it. All completions of the other unresolved inputs are examined, documented "
+            "measurements are held at their documented value, and a missing solid component ranges only up to the "
+            "nodule's total diameter (`not_greater_than: size_mm`). A baseline part-solid nodule of 5 mm with the solid "
+            "size missing is therefore category 2, and 4B is not reachable; without the constraint a solid component of "
+            "8 mm would fire the 4B baseline row and the case would be not assignable. LI-RADS keeps `required_always`: "
+            "a missing size is never assignable.", "",
+            "**Source disagreement: a new part-solid nodule, 5 mm total, 2 mm solid component.** The published sources do "
+            "not read this case the same way (radcalculator and radiogyan were cited in review). If \"new or growing solid "
+            "component\" in the 4A row is read as describing the nodule, the case matches category 4A as well as the "
+            "category-3 row for a new nodule under 6 mm, and highest-category precedence gives 4A with a 3-month "
+            "follow-up. Our choice is category 3 (6-month follow-up): in the published table \"new or growing\" in the 4A "
+            "and 4B rows attaches to the solid component, so a second variable, `solid_component_context`, carries it, and "
+            "a guard keeps the solid-component rows from overriding category 3 for a new nodule under 6 mm total. For a "
+            "new part-solid nodule of 6 mm or more the sources agree: it is classified by its solid component (radcalculator: "
+            "total 8 mm, solid 3 mm, 4A; radiogyan: under 4 mm 4A, 4 mm or more 4B).", "",
+            "**Limitation, noted beside the disagreement.** Two published readings of one row exist, and a rule table "
+            "states only one of them. Likewise in LI-RADS, the size-independence of the APHE-absent zero-feature and "
+            "two-or-more-feature cells is a property of the published table that is invisible in its printed form; this "
+            "is part of why each rule table is held as a versioned file with a test per cell rather than restated in prose.", ""]
 
 
 def main() -> None:

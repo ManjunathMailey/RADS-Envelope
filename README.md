@@ -50,6 +50,7 @@ LR-1-LR-5 (14 of 19 development cases, 5 of 8 test cases); the rule-computed cat
 - **Management-aware alert, decisive question, addendum.** It alerts only when the reachable categories map to different management. It asks the single question that settles it, and one click narrows the envelope and drafts the addendum sentence.
 - **Report check and batch audit.** It flags finished reports whose stated category contradicts their own findings, scores documentation completeness and exports CSV.
 - **Metamorphic robustness check.** Each real report is edited in ways whose effect is known in advance (a synonym, a unit change, an unrelated normal finding, a hedge, a larger size, tumour-in-vein wording, a contradicting impression), and every system is checked against the expected change. No gold category is needed, so the check does not rely on the rule table it is testing.
+- **A second rule system on the same engine.** Lung-RADS v2022 runs from its own rule file (`radsenvelope/rules/lungrads_ct_v2022.yaml`) through the same interpreter and Certainty Envelope, with a lexicon-only extractor. Lung-RADS has no real-case evaluation, because we have no Lung-RADS reports; it is a generality demonstration with full table coverage.
 - **Interoperable and offline.** HL7 FHIR R4 export, comparison with a prior examination (threshold growth), and everything on one laptop. No report leaves the machine.
 
 ## How it works
@@ -262,7 +263,8 @@ every run is logged in `data/real/test_runs.log`.
 
 ```
 radsenvelope/
-  rules/lirads_ct_mri_v2018.yaml   versioned ACR table, growth rules, management, scope (revision scope.2)
+  rules/lirads_ct_mri_v2018.yaml   versioned ACR table as a rule list, growth rules, management, scope (revision scope.2)
+  rules/lungrads_ct_v2022.yaml     Lung-RADS v2022 rule list (generality demonstration, no real-case evaluation)
   extraction/                      segmentation, LLM and lexicon extractors, consensus, size guard, scope gate
   engine/                          rule set and decision trace, Certainty Envelope, longitudinal growth, exam summary
   generation/impression.py         rule-consistent impression and parse-back verification
@@ -270,6 +272,7 @@ radsenvelope/
   evaluation/                      baselines B1-B4, comparison, metrics, real cases, robustness generator, provenance
   api/                             FastAPI service (app.py) and product features (report check, addendum, CSV)
   pipeline.py                      end-to-end pipeline shared by the API, CLI and evaluation
+  lungrads.py                      Lung-RADS report path (lexicon extractor, same engine)
 web/                               landing page (landing.html) and analyser (index.html), self-hosted Inter font
 data/
   real/                            27 real cases, frozen split, dev/test results, test-run log, WAW-TACE analysis
@@ -285,6 +288,7 @@ setup.ps1, run.ps1, reproduce.ps1
 ## Limitations and scope
 
 - **Scope.** The LI-RADS CT/MRI v2018 core diagnostic table for untreated observations, with one-step ancillary adjustment. LR-1, LR-M, LR-TIV, treated observations (LR-TR) and ultrasound/CEUS LI-RADS are deferred to the radiologist with the reason shown.
+- **Lung-RADS scope.** Lung-RADS has no real-case evaluation, because we have no Lung-RADS reports; it is a generality demonstration with full table coverage. Covered: category 1 by benign features; solid nodules at baseline, new and growing; part-solid nodules at baseline, new, and existing nodules by the context of their solid component; non-solid nodules; juxtapleural nodules with the benign-appearance carve-out, falling back to the solid rules otherwise. Deferred to the radiologist, each with its own reason: stable solid nodules; existing part-solid nodules with a stable solid component; all airway nodules; all cystic lesions; non-solid nodules of 30 mm or more growing above the slow-growth threshold; the multi-exam slow-growth criterion; category 0; category 4X when the nodule is or may be category 3 or 4; the S modifier; and any exam that is not a low-dose screening CT. Extraction is lexicon-only: a Lung-RADS prompt could not be validated without real reports. Size tolerance is 1.5 mm, from Lung-RADS' own growth threshold rather than a measurement study (LI-RADS uses 2 mm from WAW-TACE). EVALUATION.md section 13.
 - **Evidence base.** A small, published, LR-5-heavy real-case set; no radiologist validation and a single annotator so far (EVALUATION.md section 10).
 - **Text only.** No images are read; sizes come from the report.
 - **Not a medical device.** This is a research prototype for decision support, and a radiologist must confirm every category.
@@ -294,7 +298,7 @@ setup.ps1, run.ps1, reproduce.ps1
 1. Radiologist validation of references and error attribution
 2. Second annotator and per-feature inter-annotator agreement
 3. A larger held-out test set, pre-registered and scored once, with a risk-coverage curve
-4. Lung-RADS and BI-RADS as new rule files on the same engine
+4. BI-RADS as a new rule file on the same engine, and a Lung-RADS real-case evaluation if reports become available
 5. External evaluation on RXL-RADSet
 6. Image features: lesion size from CT masks (WAW-TACE)
 

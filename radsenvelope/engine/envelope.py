@@ -244,20 +244,40 @@ def _missing(obs: Observation, rs: RuleSet, values: dict) -> list[str]:
     return out
 
 
+def _depends(obs: Observation, rs: RuleSet) -> list[str]:
+    """required_when_outcome_depends: the missing variables whose value changes the outcome in some
+    completion. Every completion of the other unresolved inputs (uncertain features, hedged
+    categorical values) is examined, holding every documented measurement at its documented value:
+    the size tolerance widens the envelope but does not make a variable required. A missing
+    measurement ranges over its declared constraint (solid component <= total diameter)."""
+    prim = rs.primary_measurement
+    groups: dict[tuple, tuple[set, list]] = {}
+    for values, s in _space(obs, rs, exact=True):
+        scope = {**values, prim: s}
+        missing = _missing(obs, rs, scope)
+        key = tuple(sorted((k, v) for k, v in scope.items()
+                           if k not in missing and rs.variables.get(k, {}).get("kind") != "evidence_list"))
+        cats, names = groups.setdefault(key, (set(), []))
+        cats.add(_outcome(rs, values, s).category)
+        names.extend(m for m in missing if m not in names)
+    out = []
+    for cats, names in groups.values():
+        if len(cats) > 1:
+            out.extend(m for m in names if m not in out)
+    return out
+
+
 def _point(obs: Observation, rs: RuleSet):
-    """Point outcome by the declared unresolved policy. Returns (outcome, values, size, depends) where
-    depends lists the missing variables the outcome depends on (not assignable when non-empty)."""
-    best, depends = None, []
+    """Point outcome by the declared unresolved policy: features by their tie-break, a hedged
+    categorical value by the most suspicious candidate (a deferral is never outranked).
+    Returns (outcome, values, size, depends); depends lists the missing variables the outcome
+    depends on (not assignable when non-empty)."""
+    depends = _depends(obs, rs) if rs.raw["missing_variable_policy"] == "required_when_outcome_depends" else []
+    best = None
     for combo in _hedged_combos(obs, rs):
-        seen = {}
         for values, s in _space(obs, rs, exact=True, point_features=True, hedged=combo):
             out = _outcome(rs, values, s)
-            seen.setdefault(out.category, (out, values, s))
-        if len(seen) > 1:
-            for values in (v for _, v, _ in seen.values()):
-                depends.extend(m for m in _missing(obs, rs, values) if m not in depends)
-        for cat, (out, values, s) in seen.items():
-            if best is None or rs.rank(cat) > rs.rank(best[0].category):
+            if best is None or rs.rank(out.category) > rs.rank(best[0].category):
                 best = (out, values, s)
     return (*best, depends)
 

@@ -12,17 +12,18 @@ _NEGATED_VEIN = re.compile(r"\b(?:no|without)\s+(?:evidence\s+of\s+)?(?:enhancin
 _NON_ENHANCING = re.compile(r"\bnon-?\s?enhanc\w*|\bnot\s+enhanc\w*|\bwithout\s+(?:any\s+)?enhancement\b", re.I)
 
 
-def defer_reasons(text: str) -> list[str]:
+def defer_reasons(text: str, ruleset=None) -> list[str]:
+    """Text scope gates of a rule file (default LI-RADS), applied before any categorisation."""
+    rs = ruleset or get_ruleset()
     low = _NEGATED.sub("", text.lower())
     hits = []
-    for keyword, reason in get_ruleset().defer_keywords().items():
+    for keyword, reason in rs.defer_keywords().items():
         if not re.search(r"\b" + re.escape(keyword) + r"\b", low):
             continue
         if keyword.startswith("rim") and re.search(r"non-?\s?rim", low):
             continue
         if reason not in hits:
             hits.append(reason)
-    rs = get_ruleset()
     scoped = _NON_ENHANCING.sub("", _NEGATED_VEIN.sub("", low))
     for rule in rs.defer_patterns():
         if re.search(rule["pattern"], scoped, re.I) and rule["reason"] not in hits:

@@ -159,6 +159,29 @@ def rules():
             "features": [{"key": k, "label": FEATURE_LABELS[k]} for k in FEATURES]}
 
 
+class LungRadsRequest(BaseModel):
+    report: str = Field(min_length=10)
+    size_tolerance_mm: float = Field(1.5, ge=0, le=10)
+
+
+@app.post("/api/lungrads/analyse")
+def lungrads_analyse(req: LungRadsRequest):
+    """Lung-RADS v2022 (generality demonstration, no real-case evaluation): lexicon extractor, same engine."""
+    from radsenvelope import lungrads
+    return lungrads.analyse_report(req.report, req.size_tolerance_mm)
+
+
+@app.get("/api/lungrads/rules")
+def lungrads_rules():
+    from radsenvelope.engine.ruleset import LUNGRADS_RULESET
+    rs = get_ruleset(LUNGRADS_RULESET)
+    return {"label": rs.label, "precedence": rs.raw["precedence"], "categories": rs.categories,
+            "management": rs.raw["management"], "meaning": rs.raw["category_meaning"],
+            "rules": [{"id": r["id"], "category": r["category"], "text": r.get("text", "")} for r in rs.raw["rules"]],
+            "deferrals": [{"id": d["id"], "reason": d["reason"]} for d in rs.raw["deferrals"]],
+            "evaluation": "Generality demonstration with full table coverage; no real-case evaluation."}
+
+
 @app.post("/api/analyse")
 def analyse(req: AnalyseRequest):
     try:
