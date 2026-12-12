@@ -402,6 +402,8 @@ B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoi
 
 ## 14. Risk-coverage (development set)
 
+**All 5 of Ours-consensus's development errors fell inside the decision-critical alert (5 of 5): abstaining on alerted cases leaves 0 errors in 7 answers** (95 % Wilson interval 0 to 35 % at this sample size). The price is 3 correct cases that were also alerted (8 alerts in all): the alert over-triggers, and over-triggering in the safe direction, sending a case for a decisive answer it did not strictly need, is the behaviour it was designed for.
+
 How often each system is wrong on the cases it commits to, as it declines more of them. Coverage is the share of graded development cases (numeric reference) the system commits to; risk is the share of those with a category different from the reference, with its 95 % Wilson interval. The abstention signal is the Certainty Envelope: first every answer, then declining cases that raise the decision-critical alert, then keeping only single-category envelopes. B1 and B3 have no such signal and are one point. Computed from the stored results (`radsenvelope/evaluation/risk_coverage.py`); the held-out test results are not read, because a new metric on them would be a second scoring of the test split.
 
 | System | every answer | without decision-critical alerts | single-category envelope only |
@@ -412,7 +414,9 @@ How often each system is wrong on the cases it commits to, as it declines more o
 | B3 LLM + rules | 15/16 covered, 5 wrong (33%; 15 to 58) | not applicable | not applicable |
 | B1 LLM-direct | 15/16 covered, 14 wrong (93%; 70 to 99) | not applicable | not applicable |
 
-**Reading.** Every one of Ours-consensus's 5 development errors fell in a case that raised the decision-critical alert (5 of 5); the alert also fired on 3 correct cases (8 alerts in all). Declining alerted cases keeps 7 of 16 with no error, an interval that is wide at this sample size. B2 (lexicon + rules) has the lowest risk when it commits to every answer (2 of 15), lower than the primary arm, as the accuracy table in section 2 already shows; both reach no error once alerted cases are declined. On development the second and third signals coincide: every multi-category envelope spanned management classes.
+On development the second and third signals coincide: every multi-category envelope spanned management classes.
+
+**A pattern: lexicon-only ahead of the pre-registered primary arm.** On both measures where the two are scored on the same reports, the lexicon arm (B2) is ahead of Ours-consensus: metamorphic robustness violations 2 of 138 against 3 of 138 (section 12), and committed-answer errors on development 2 of 15 against 5 of 15 (above). Neither gap is significant at this sample size, and both point the same way. On these reports, adding an LLM extractor alongside the lexicon did not improve accuracy or robustness, and it introduced failure modes the lexicon does not have (EPMC022 in section 12). The pre-registered primary arm is reported unchanged.
 
 On the robustness set (rule-generated reports, a robustness measure, not accuracy) the envelope systems make no error by construction, because the reference is the rule table's own category; B2 makes 18 errors and all of them raise the alert (18 of 18).
 

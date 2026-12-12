@@ -955,6 +955,25 @@ RC_LEVELS = (("assigned", "every answer"), ("no_alert", "without decision-critic
              ("single_category", "single-category envelope only"))
 
 
+def _lexicon_pattern(dev: dict) -> list[str]:
+    """Lexicon-only (B2) against the pre-registered primary arm, on every measure where both are scored."""
+    meta = {a: load(METAMORPHIC / f"{a}.json") for a in ("lexicon", "consensus")}
+    if not (meta["lexicon"] and meta["consensus"] and "B2" in dev and "OursC" in dev):
+        return []
+    rob = lambda r: (sum(not v["ok"] for v in r["verdicts"] if v["relation"] in ("invariant", "no_increase", "no_decrease")),  # noqa: E731
+                     sum(v["relation"] in ("invariant", "no_increase", "no_decrease") for v in r["verdicts"]))
+    lk, ln = rob(meta["lexicon"])
+    ck, cn = rob(meta["consensus"])
+    b2, oc = dev["B2"]["points"]["assigned"], dev["OursC"]["points"]["assigned"]
+    return ["", f"**A pattern: lexicon-only ahead of the pre-registered primary arm.** On both measures where the two are "
+                f"scored on the same reports, the lexicon arm (B2) is ahead of Ours-consensus: metamorphic robustness "
+                f"violations {lk} of {ln} against {ck} of {cn} (section 12), and committed-answer errors on development "
+                f"{b2['errors']} of {b2['covered']} against {oc['errors']} of {oc['covered']} (above). Neither gap is "
+                "significant at this sample size, and both point the same way. On these reports, adding an LLM extractor "
+                "alongside the lexicon did not improve accuracy or robustness, and it introduced failure modes the lexicon "
+                "does not have (EPMC022 in section 12). The pre-registered primary arm is reported unchanged."]
+
+
 def risk_coverage_section() -> list[str]:
     rc = load(REAL / "risk_coverage.json")
     lines = ["## 14. Risk-coverage (development set)", ""]
@@ -969,6 +988,16 @@ def risk_coverage_section() -> list[str]:
         return (f"{pt['covered']}/{pt['graded']} covered, {pt['errors']} wrong "
                 f"({100 * pt['risk']:.0f}%; {100 * lo:.0f}–{100 * hi:.0f})")
     dev = rc["development"]
+    oc0 = dev.get("OursC", {})
+    if oc0.get("alert"):
+        a0, na = oc0["alert"], oc0["points"]["no_alert"]
+        lo0, hi0 = wilson(na["errors"], na["covered"])
+        lines += [f"**All {a0['errors']} of Ours-consensus's development errors fell inside the decision-critical alert"
+                  f" ({a0['errors_inside_alert']} of {a0['errors']}): abstaining on alerted cases leaves {na['errors']} errors "
+                  f"in {na['covered']} answers** (95 % Wilson interval {100 * lo0:.0f}–{100 * hi0:.0f} % at this sample size). "
+                  f"The price is {a0['correct_but_alerted']} correct cases that were also alerted ({a0['alerts']} alerts in "
+                  "all): the alert over-triggers, and over-triggering in the safe direction, sending a case for a decisive "
+                  "answer it did not strictly need, is the behaviour it was designed for.", ""]
     lines += ["How often each system is wrong on the cases it commits to, as it declines more of them. Coverage is the "
               "share of graded development cases (numeric reference) the system commits to; risk is the share of those "
               "with a category different from the reference, with its 95 % Wilson interval. The abstention signal is the "
@@ -986,17 +1015,12 @@ def risk_coverage_section() -> list[str]:
         a = oc["alert"]
         same = all(dev[k]["points"].get("no_alert") == dev[k]["points"].get("single_category") for k in ("OursC", "Ours", "B2")
                    if k in dev)
-        lines += ["", f"**Reading.** Every one of Ours-consensus's {a['errors']} development errors fell in a case that raised "
-                      f"the decision-critical alert ({a['errors_inside_alert']} of {a['errors']}); the alert also fired on "
-                      f"{a['correct_but_alerted']} correct cases ({a['alerts']} alerts in all). Declining alerted cases keeps "
-                      f"{oc['points']['no_alert']['covered']} of {oc['points']['no_alert']['graded']} with no error, an "
-                      "interval that is wide at this sample size."
-                      + (f" B2 (lexicon + rules) has the lowest risk when it commits to every answer "
-                         f"({b2['points']['assigned']['errors']} of {b2['points']['assigned']['covered']}), lower than the "
-                         "primary arm, as the accuracy table in section 2 already shows; both reach no error once alerted cases are "
-                         "declined." if b2 else "")
-                      + (" On development the second and third signals coincide: every multi-category envelope spanned "
-                         "management classes." if same else "")]
+        same = all(dev[k]["points"].get("no_alert") == dev[k]["points"].get("single_category") for k in ("OursC", "Ours", "B2")
+                   if k in dev)
+        if same:
+            lines += ["", "On development the second and third signals coincide: every multi-category envelope spanned "
+                          "management classes."]
+    lines += _lexicon_pattern(dev)
     rob = rc.get("robustness", {})
     if rob.get("B2"):
         lines += ["", f"On the robustness set (rule-generated reports, a robustness measure, not accuracy) the envelope systems "
