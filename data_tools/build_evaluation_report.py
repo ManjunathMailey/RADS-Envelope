@@ -312,18 +312,24 @@ def repeatability_section() -> list[str]:
 
 def annotation_section() -> list[str]:
     d = load(REAL / "annotations" / "agreement.json")
-    lines = ["## 6. Inter-annotator agreement", ""]
+    lines = ["## 6. Inter-annotator agreement (reference reproducibility)", ""]
+    design = ("Design: each development case's existing reference category (the category stated by the reporting "
+              "radiologist or authors, recorded by the original reviewer) against one independent annotator who labels "
+              "features and size from `docs/ANNOTATION_GUIDE.md` alone, with no access to the references, the split, the "
+              "sources or any system output (`data/real/annotator_b_sheet.csv`, development cases in a fixed shuffled "
+              "order). The published table, applied by the engine with no judgement, turns the annotator's labels into a "
+              "category, which is compared with the reference. This asks whether the reference is reproducible by another "
+              "person from the published definitions. No feature-level reference labels existed before this study, so the "
+              "annotator's feature labels are a single-annotator reference for scoring the extractors. Held-out test "
+              "references remain single-reviewer: the test split was scored and its results published before this study "
+              "(data/real/test_runs.log), so a labeller could no longer be blind to them, and they are excluded.")
     if not d or d.get("status") != "collected":
-        return lines + ["Not yet collected (single reviewer). Two blind sheets, `data/real/annotator_a_sheet.csv` and "
-                        "`annotator_b_sheet.csv`, hold the same real reports in one fixed shuffled order with no reference "
-                        "category, split or system output, and `docs/ANNOTATION_GUIDE.md` gives the LI-RADS v2018 "
-                        "definitions and the four states. Two people label them independently; `data_tools/annotator_kappa.py "
-                        "--sheets` then computes per-feature Cohen's κ, size agreement and the adjudicated labels (those both "
-                        "annotators agree on), and scores the extractors against the adjudicated labels on development cases "
-                        "only.", ""]
-    lines += ["| Feature | n | Agreement | Cohen's κ |", "| --- | --- | --- | --- |"]
-    lines += [f"| {k} | {v['n']} | {v['agreement']} | {v['kappa']} |" for k, v in d["features"].items()]
-    return lines + [""]
+        return lines + ["Not yet collected (single reviewer). " + design, ""]
+    c = d["category"]
+    lines += [design, "", f"Category agreement on {c['graded']} graded development cases: {c['agreement']} "
+              f"(quadratic-weighted κ {c['weighted_kappa']}); disagreements: "
+              + (", ".join(f"{x['id']} ({x['reference']} vs {x['annotator_b']})" for x in c["disagreements"]) or "none") + ".", ""]
+    return lines
 
 
 def error_section() -> list[str]:
@@ -753,7 +759,9 @@ LIMITATIONS = [
     "Category imbalance: published case reports over-represent definite HCC (LR-5), so the real-case set is category-imbalanced; "
     "results are reported per category, and LR-3 / LR-4 numbers rest on very few cases and must not be over-interpreted.",
     "No radiologist validation and no second annotator yet: no radiologist has confirmed the references, the error "
-    "attribution or the reviewed Europe PMC cases, and inter-annotator agreement is not yet collected (single reviewer).",
+    "attribution or the reviewed Europe PMC cases. A second, independent annotator's reading of the development cases "
+    "is in progress (section 6); held-out test references remain single-reviewer, because the test split was scored "
+    "and published before that study began.",
     "Lung-RADS is a generality demonstration only: it has no real-case evaluation, because we have no Lung-RADS "
     "reports; its rule file has full table test coverage. BI-RADS and an external RXL-RADSet evaluation were planned "
     "and are not done.",

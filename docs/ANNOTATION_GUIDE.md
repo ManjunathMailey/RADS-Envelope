@@ -1,21 +1,21 @@
-# Annotation guide: LI-RADS features in 27 report excerpts
+# Annotation guide: LI-RADS features in 19 report excerpts
 
-Thank you for doing this. It takes about 45 minutes. Your labels let us measure how far two people
-agree when they read the same reports, which tells us how much the reference labels in our
-evaluation can be trusted. There are no right answers you need to match, and nobody will see your
-sheet next to the system's output while you work.
+Thank you for doing this. It takes about 30 minutes. Each report already has a reference category,
+recorded by someone else. Your labels, made independently from the published definitions, tell us
+whether another person reading the same findings arrives at the same place, which is how far the
+reference can be trusted. There are no right answers you need to match, and you will not see the
+references or the system's output while you work.
 
 ## What you need
 
-- The file you were given: `annotator_a_sheet.csv` or `annotator_b_sheet.csv`. Each person gets
-  their own file. Both files contain the same 27 reports in the same order.
+- The file you were given: `annotator_b_sheet.csv`, with 19 reports.
 - Excel, LibreOffice or Google Sheets. Keep the file as CSV when you save it.
 - This guide.
 
 ## The three rules that matter most
 
-1. **Work alone.** Do not talk about the reports with the other annotator until both sheets are
-   handed in. Agreement only means something if the two readings are independent.
+1. **Work alone.** Do not discuss the reports with anyone on the team until your sheet is handed in.
+   Agreement only means something if your reading is independent.
 2. **Do not look anything up about the cases.** Do not open the source articles, do not run the
    reports through the app, and do not look at any results file in the project. Read only the text
    in the sheet.
@@ -93,7 +93,7 @@ with an earlier **CT or MRI**.
 
 ## Some reports are table rows
 
-About a third of the excerpts are rows copied from a published table, for example
+More than half of the excerpts are rows copied from a published table, for example
 `HCC Size (mm): <number>; APHE: <Yes or No>; Enhancing "Capsule": <Yes or No>; Non-Peripheral "Washout" in Portal Phase: <Yes or No>; Threshold Growth *: <Yes, No, or No prior examination>`.
 Read them the same way: Yes is `present`, No is `absent`, "No prior examination" for growth is
 `not_documented`, and the size is in the `HCC Size (mm)` cell.
@@ -102,7 +102,12 @@ Read them the same way: Yes is `present`, No is `absent`, "No prior examination"
 
 1. Check that every one of the four feature cells has one of the four words in every row.
 2. Save the file as CSV, keeping the same file name.
-3. Send it back to the person who gave it to you. Do not send it to the other annotator.
+3. Send it back to the person who gave it to you.
+
+## Where the examples come from
+
+Every worked example in this guide is constructed. None is drawn from the reports in the sheet, so the
+guide gives away no answer.
 
 ## What happens next (for the project team)
 
@@ -110,8 +115,10 @@ Read them the same way: Yes is `present`, No is `absent`, "No prior examination"
 .\.venv\Scripts\python.exe data_tools\annotator_kappa.py --sheets
 ```
 
-reads `data/real/annotator_a_sheet.csv` and `data/real/annotator_b_sheet.csv`, writes Cohen's kappa
-per feature, size agreement and the adjudicated labels (the labels both annotators agree on) to
-`data/real/annotations/agreement.json`, and `data_tools/build_evaluation_report.py` puts them in
-EVALUATION.md section 6. The extractor is scored against the adjudicated labels on development cases
-only; held-out test cases are scored only in the single logged test run.
+turns the annotator's labels into a category with the published LI-RADS table (applied by the engine,
+with no judgement), compares it with each case's existing reference category (agreement and
+quadratic-weighted kappa), scores the extractors against the annotator's feature labels as a
+single-annotator reference, and writes `data/real/annotations/agreement.json`;
+`data_tools/build_evaluation_report.py` puts it in EVALUATION.md section 6. The sheet holds development
+cases only: the held-out test split has already been scored and published, so a labeller could no
+longer be blind to it, and its references remain single-reviewer.

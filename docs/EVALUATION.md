@@ -197,9 +197,9 @@ Measured before the latest rule revision; the result has since changed for EPMC0
 
 6 of the 19 cases received a category or a deferral; the rest are not assignable and are trivially stable.
 
-## 6. Inter-annotator agreement
+## 6. Inter-annotator agreement (reference reproducibility)
 
-Not yet collected (single reviewer). Two blind sheets, `data/real/annotator_a_sheet.csv` and `annotator_b_sheet.csv`, hold the same real reports in one fixed shuffled order with no reference category, split or system output, and `docs/ANNOTATION_GUIDE.md` gives the LI-RADS v2018 definitions and the four states. Two people label them independently; `data_tools/annotator_kappa.py --sheets` then computes per-feature Cohen's kappa, size agreement and the adjudicated labels (those both annotators agree on), and scores the extractors against the adjudicated labels on development cases only.
+Not yet collected (single reviewer). Design: each development case's existing reference category (the category stated by the reporting radiologist or authors, recorded by the original reviewer) against one independent annotator who labels features and size from `docs/ANNOTATION_GUIDE.md` alone, with no access to the references, the split, the sources or any system output (`data/real/annotator_b_sheet.csv`, development cases in a fixed shuffled order). The published table, applied by the engine with no judgement, turns the annotator's labels into a category, which is compared with the reference. This asks whether the reference is reproducible by another person from the published definitions. No feature-level reference labels existed before this study, so the annotator's feature labels are a single-annotator reference for scoring the extractors. Held-out test references remain single-reviewer: the test split was scored and its results published before this study (data/real/test_runs.log), so a labeller could no longer be blind to them, and they are excluded.
 
 ## 7. Development error analysis
 
@@ -258,7 +258,7 @@ B4 corrected 73 of B1's 200 categories.
 - Small real-case sample: confidence intervals are wide; the test set is used once.
 - Selection bias: published and teaching cases over-represent clear-cut LR-5 and LR-M; they are not a consecutive clinical series.
 - Category imbalance: published case reports over-represent definite HCC (LR-5), so the real-case set is category-imbalanced; results are reported per category, and LR-3 / LR-4 numbers rest on very few cases and must not be over-interpreted.
-- No radiologist validation and no second annotator yet: no radiologist has confirmed the references, the error attribution or the reviewed Europe PMC cases, and inter-annotator agreement is not yet collected (single reviewer).
+- No radiologist validation and no second annotator yet: no radiologist has confirmed the references, the error attribution or the reviewed Europe PMC cases. A second, independent annotator's reading of the development cases is in progress (section 6); held-out test references remain single-reviewer, because the test split was scored and published before that study began.
 - Lung-RADS is a generality demonstration only: it has no real-case evaluation, because we have no Lung-RADS reports; its rule file has full table test coverage. BI-RADS and an external RXL-RADSet evaluation were planned and are not done.
 - The open CT datasets have no LI-RADS feature labels (APHE, washout, capsule); those exist only in AMPLIFAI (access pending).
 - WAW-TACE phase codes are unverified against the dataset paper.
