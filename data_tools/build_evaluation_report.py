@@ -234,39 +234,115 @@ def _verification_asymmetry(runs: list[dict]) -> str:
     return "Logged commits that resolve: " + ", ".join(f"run {i + 1} {'yes' if o else 'no'}" for i, o in enumerate(ok)) + "."
 
 
+TABLE_ROW_PREFIXES = ("Patients No", "Target-HCC")
+NUMERIC_CATS = ("LR-1", "LR-2", "LR-3", "LR-4", "LR-5")
+
+
+def _table_rows_by_split() -> dict:
+    split = {r["id"]: r["split"] for r in csv.DictReader(open(REAL / "split.csv", encoding="utf-8"))}
+    cases = {r["id"]: r["findings_text"] for r in csv.DictReader(open(REAL / "radiopaedia_cases.csv", encoding="utf-8-sig"))}
+    out = {"dev": 0, "test": 0}
+    for i, t in cases.items():
+        if t.strip().startswith(TABLE_ROW_PREFIXES) and split.get(i) in out:
+            out[split[i]] += 1
+    return out
+
+
 def _interim_vs_final() -> list[str]:
-    """Movement between the interim results (preserved at eval-freeze-5) and the final run, plus the headline framing
-    settled before the final run."""
+    """Movement between the interim results (preserved at eval-freeze-5) and the final run, read against what the
+    protocol changes could and could not move; then the primary arm's errors against its envelope and alert."""
     old_text = git("show", "eval-freeze-5:data/real/results.comparison.test.json")
     new = load(REAL / "results.comparison.test.json")
     if not old_text or not new:
         return []
-    old = json.loads(old_text)["systems"]
-    arms = [x for x in ("B1", "B2", "B3", "B4", "Ours", "OursC") if x in old and x in new["systems"]]
-    changed_pred = sum(r["pred"] != {o["id"]: o["pred"] for o in old[a]["rows"]}.get(r["id"])
-                       for a in arms for r in new["systems"][a]["rows"])
-    env = []
-    for a in ("Ours", "OursC"):
-        prev = {o["id"]: o for o in old[a]["rows"]}
-        for r in new["systems"][a]["rows"]:
-            o = prev.get(r["id"], {})
-            if o.get("envelope") != r.get("envelope"):
-                env.append(f"{a} {r['id']} ({'/'.join(o.get('envelope') or [])} to {'/'.join(r.get('envelope') or [])}, "
-                           f"alert {'on' if r.get('critical') else 'off'}, category {r['pred']} against reference {r['gold']})")
-    oc = new["systems"]["OursC"]["summary"]["accuracy"]
-    lo, hi = oc["ci95"]
-    return [f"**Interim against final.** No category changed in any arm between the two runs ({changed_pred} of "
-            f"{sum(len(new['systems'][a]['rows']) for a in arms)} predictions differ), so every accuracy, interval and "
-            "confusion matrix is identical to the interim run's. "
-            + (("The only movement is in the envelope: " + "; ".join(env) + ". This is protocol change 6 widening an "
-                "envelope on a correct case, an over-trigger in the safe direction.") if env else "No envelope changed."),
+    old, cur = json.loads(old_text)["systems"], new["systems"]
+    arms = [x for x in ("B1", "B2", "B3", "B4", "Ours", "OursC") if x in old and x in cur]
+    prev = {a: {o["id"]: o for o in old[a]["rows"]} for a in arms}
+    n_pred = sum(len(cur[a]["rows"]) for a in arms)
+    changed_pred = sum(r["pred"] != prev[a][r["id"]]["pred"] for a in arms for r in cur[a]["rows"])
+    b2_same = all(r.get("features") == prev["B2"][r["id"]].get("features") for r in cur["B2"]["rows"])
+    checked, other = set(), []
+    for a in ("B3", "Ours", "OursC"):
+        for r in cur[a]["rows"]:
+            for k, v in (r.get("features") or {}).items():
+                was = (prev[a][r["id"]].get("features") or {}).get(k)
+                if was == v:
+                    continue
+                if (was, v) == ("absent", "not_documented"):
+                    checked.add(r["id"])
+                else:
+                    other.append((a, r["id"], k, was, v))
+    sizes = sorted({(r["id"], prev[a][r["id"]].get("size_mm"), r.get("size_mm")) for a in ("B3", "Ours", "OursC")
+                    for r in cur[a]["rows"] if prev[a][r["id"]].get("size_mm") != r.get("size_mm")})
+    b1_feat = sorted(r["id"] for r in cur["B1"]["rows"] if r.get("features") != prev["B1"][r["id"]].get("features"))
+    env = sorted({r["id"] for a in ("Ours", "OursC") for r in cur[a]["rows"]
+                  if prev[a][r["id"]].get("envelope") != r.get("envelope")})
+    rows_split = _table_rows_by_split()
+    out = [f"**Interim against final: the outcome the mechanics predicted.** {changed_pred} of {n_pred} predictions differ "
+           "between the two runs, so every accuracy, interval and confusion matrix is unchanged. That was predictable "
+           "before the run, change by change. Change (5) was proven byte-identical, so it could not move a prediction. "
+           f"The lexicon's table-cell reader touches only table rows, and the held-out split holds {rows_split['test']} "
+           f"(development holds {rows_split['dev']}); its other part, clause-scoped growth negation, can apply to prose, "
+           + ("and B2's feature readings are identical on every test report. " if b2_same else
+              "and B2's feature readings changed on some test reports. ")
+           + f"The evidence check changed features on {len(checked)} test reports in the LLM arms, every change from absent to "
+           "not documented"
+           + (" (other feature changes: " + "; ".join(f"{a} {i} {k} {w} to {v}" for a, i, k, w, v in other) + ")" if other else "")
+           + "; under the ACR tie-break not documented resolves to absent, so the point category could not move and only "
+           f"the envelope could. Only the envelope did, on {', '.join(env) if env else 'no report'}. A change set argued to "
+           "be validation rather than tuning moved nothing on held-out data exactly where it was argued it could not.",
+           "",
+           "**Determinism, measured rather than assumed.** Under the same seed, model and prompt hashes, five weeks apart, "
+           "every category in every arm was reproduced, B1's included. The model's raw output was not fully reproduced: "
+           + "; ".join(f"the extracted size of {i} changed from {a:g} to {b:g} mm with the same quoted evidence"
+                       for i, a, b in sizes)
+           + (f"; B1's feature readings changed on {', '.join(b1_feat)} while its categories did not" if b1_feat else "")
+           + ". None of these moved a category (the sizes stay within one size bucket). Determinism therefore holds at the "
+           "level of categories on these reports, and not at the level of every extracted value."]
+    oc = cur["OursC"]["rows"]
+    graded = [r for r in oc if r["gold"] in NUMERIC_CATS]
+    errs = [r for r in graded if r["pred"] != r["gold"]]
+    outside = [r for r in graded if r.get("envelope") and r["gold"] not in r["envelope"]]
+
+    def direction(r):
+        return "under-call" if r["pred"] in NUMERIC_CATS and int(r["pred"][-1]) < int(r["gold"][-1]) else "over-call"
+    other_dirs = {a: [direction(r) for r in cur[a]["rows"] if r["gold"] in NUMERIC_CATS and r["pred"] != r["gold"]
+                      and r["pred"] in NUMERIC_CATS] for a in ("B3", "Ours")}
+    in_alert = sum(bool(r.get("critical")) for r in errs)
+    rc = load(REAL / "risk_coverage.json") or {}
+    dev_alert = (rc.get("development", {}).get("OursC", {}) or {}).get("alert", {})
+    acc = cur["OursC"]["summary"]["accuracy"]
+    out += ["", f"**The primary arm's held-out errors.** Ours-consensus has {len(errs)} errors in {len(graded)} graded cases: "
+            + "; ".join(f"{r['id']} ({r['gold']} called {r['pred']}, {direction(r)}, reference "
+                        f"{'inside' if r['gold'] in (r.get('envelope') or []) else 'outside'} the envelope "
+                        f"{'/'.join(r.get('envelope') or [])}, alert {'fired' if r.get('critical') else 'did not fire'})"
+                        for r in errs)
+            + f". Both are within one category and both move away from malignancy, the clinically less safe direction. B3 and "
+            f"Ours, at the same accuracy, make {', '.join(other_dirs['Ours'])}. "
+            f"**{in_alert} of {len(errs)} errors fell inside the decision-critical alert** on the held-out split (n = "
+            f"{acc['n']} graded), as {dev_alert.get('errors_inside_alert')} of {dev_alert.get('errors')} did on development. "
+            f"The one graded case whose reference lies outside the envelope ({len(outside)} of {len(graded)}) is "
+            + ", ".join(r["id"] for r in outside)
+            + (", one of the two errors" if outside and outside[0] in errs else "") + ".",
             "",
+            "Why the two errors fall where they do. EPMC011 is the consensus effect the design predicts: the two readers "
+            "disagree on threshold growth, consensus holds it as possible, the ACR tie-break counts it absent and gives LR-3, "
+            "while the LLM arm alone reads growth present and over-calls LR-5; the envelope reaches LR-5 and contains the "
+            "reference LR-4, and the alert fires, so the category the tie-break suppressed is surfaced again. EPMC004 is "
+            "different, and it is the limit of the method: the LLM reader asserts APHE absent, quoting \"typical wash-in and "
+            "wash-out dynamic enhancement pattern\" as its evidence, although wash-in describes arterial enhancement. An "
+            "assertion with quoted evidence passes the evidence check and is treated as settled, so the envelope, which "
+            "widens only over unresolved inputs, cannot reach the reference LR-5; the alert still fires, but for a different "
+            "reason: the 20 mm size sits on a cut-off, so LR-3 is reachable if the observation measures under 20 mm. The "
+            "readers' disagreement about the capsule does not reach LR-5 either. The envelope surfaces what the reading leaves uncertain; it cannot surface a "
+            "confident misreading. Nothing is changed in response to this; it is reported as found.", "",
             f"**Headline accuracy, as settled before the final run.** The headline accuracy is Ours-consensus, the "
-            f"pre-registered primary arm: {oc['k']}/{oc['n']} = {oc['value']:.2f} (95 % Wilson interval {lo:.2f} to "
-            f"{hi:.2f}). It is reported as a secondary and explicitly underpowered result at n = {oc['n']} graded. The "
-            "metamorphic robustness result, the anchoring finding, the structured-row instability finding, the "
-            "risk-coverage error capture and the two-system generality demonstration do not depend on it and are not "
-            "restated in its light.", ""]
+            f"pre-registered primary arm: {acc['k']}/{acc['n']} = {acc['value']:.2f} (95 % Wilson interval "
+            f"{acc['ci95'][0]:.2f} to {acc['ci95'][1]:.2f}). It is reported as a secondary and explicitly underpowered result "
+            f"at n = {acc['n']} graded. The metamorphic robustness result, the anchoring finding, the structured-row "
+            "instability finding, the risk-coverage error capture and the two-system generality demonstration do not depend "
+            "on it and are not restated in its light.", ""]
+    return out
 
 
 def test_run_disclosure() -> list[str]:
@@ -1189,23 +1265,52 @@ RC_LEVELS = (("assigned", "every answer"), ("no_alert", "without decision-critic
 
 
 def _lexicon_pattern(dev: dict) -> list[str]:
-    """Lexicon-only (B2) against the pre-registered primary arm, on every measure where both are scored."""
+    """Lexicon-only (B2) against the pre-registered primary arm: accuracy depends on report style, and the two splits
+    differ in style; stability is a separate result."""
     meta = {a: load(METAMORPHIC / f"{a}.json") for a in ("lexicon", "consensus")}
-    if not (meta["lexicon"] and meta["consensus"] and "B2" in dev and "OursC" in dev):
+    devres, testres = load(REAL / "results.comparison.dev.json"), load(REAL / "results.comparison.test.json")
+    if not (meta["lexicon"] and meta["consensus"] and devres and testres):
         return []
     rob = lambda r: (sum(not v["ok"] for v in r["verdicts"] if v["relation"] in ("invariant", "no_increase", "no_decrease")),  # noqa: E731
                      sum(v["relation"] in ("invariant", "no_increase", "no_decrease") for v in r["verdicts"]))
     lk, ln = rob(meta["lexicon"])
     ck, cn = rob(meta["consensus"])
-    b2, oc = dev["B2"]["points"]["assigned"], dev["OursC"]["points"]["assigned"]
-    return ["", f"**A pattern: lexicon-only ahead of the pre-registered primary arm.** On both measures where the two are "
-                f"scored on the same reports, the lexicon arm (B2) is ahead of Ours-consensus: metamorphic robustness "
-                f"violations {lk} of {ln} against {ck} of {cn} (section 12), and committed-answer errors on development "
-                f"{b2['errors']} of {b2['covered']} against {oc['errors']} of {oc['covered']} (above). Neither gap is "
-                "significant at this sample size, and both point the same way. On these reports, adding an LLM extractor "
-                "alongside the lexicon did not improve accuracy or robustness, and it introduced failure modes the lexicon "
-                "does not have (EPMC022 in section 12). The pre-registered primary arm is reported unchanged."
-            + _phase5_pattern(rob)]
+    acc = lambda res, a: res["systems"][a]["summary"]["accuracy"]  # noqa: E731
+    db, dc, tb, tc = acc(devres, "B2"), acc(devres, "OursC"), acc(testres, "B2"), acc(testres, "OursC")
+    rows = _table_rows_by_split()
+    txt = {r["id"]: r["findings_text"] for r in csv.DictReader(open(REAL / "radiopaedia_cases.csv", encoding="utf-8-sig"))}
+    is_table = lambda i: txt.get(i, "").strip().startswith(TABLE_ROW_PREFIXES)  # noqa: E731
+    st, tot = {}, {"B2": [0, 0], "OursC": [0, 0]}
+    for name, res in (("dev", devres), ("test", testres)):
+        st[name] = {}
+        for style, want in (("table", True), ("narrative", False)):
+            st[name][style] = {}
+            for arm in ("B2", "OursC"):
+                g = [r for r in res["systems"][arm]["rows"] if r["gold"] in NUMERIC_CATS and is_table(r["id"]) == want]
+                k = sum(r["pred"] == r["gold"] for r in g)
+                st[name][style][arm] = f"{k}/{len(g)}"
+                if style == "narrative":
+                    tot[arm][0] += k
+                    tot[arm][1] += len(g)
+    pooled = {a: f"{k}/{n}" for a, (k, n) in tot.items()}
+    return ["", "**Lexicon-only against the primary arm: accuracy depends on report style.** On development the lexicon "
+                f"arm (B2) leads, {db['k']}/{db['n']} against {dc['k']}/{dc['n']} for Ours-consensus; on the held-out split "
+                f"the order reverses, {tb['k']}/{tb['n']} against {tc['k']}/{tc['n']}. Report style explains part of this. "
+                f"Development holds {rows['dev']} structured table rows and the held-out split holds {rows['test']}. Split by "
+                f"style, B2 leads on development table rows, {st['dev']['table']['B2']} against {st['dev']['table']['OursC']}, "
+                f"and also on development narrative reports, {st['dev']['narrative']['B2']} against "
+                f"{st['dev']['narrative']['OursC']}; on the narrative held-out reports Ours-consensus leads, "
+                f"{st['test']['narrative']['OursC']} against {st['test']['narrative']['B2']}; pooled over all narrative "
+                f"reports in both splits the two arms are level, {pooled['B2']} against {pooled['OursC']}. So most of B2's "
+                "development lead comes from the lexicon's exact reading of table cells, and on narrative prose neither arm "
+                "is ahead. The honest claim is not that one extractor is more accurate: it is that the extractor's advantage "
+                "depends on report style, that the two splits differ in style, and that neither sample size supports a strong "
+                "claim either way. The pre-registered primary arm is reported unchanged.",
+            "",
+            "**Stability is a separate result, and there the lexicon's advantage holds.** On the metamorphic suite "
+            f"(section 12) the lexicon arm has {lk} of {ln} robustness violations against {ck} of {cn} for Ours-consensus"
+            + _phase5_pattern(rob) + " This is about whether a reading survives meaning-preserving edits, not about "
+            "accuracy, and it is not affected by the reversal above."]
 
 
 def _phase5_pattern(rob) -> str:
@@ -1215,7 +1320,7 @@ def _phase5_pattern(rob) -> str:
         if lx and cs:
             (a, n), (b, m) = rob(lx), rob(cs)
             parts.append(f"{a} of {n} against {b} of {m} on the {label}")
-    return (" After protocol change 6 the gap persists: " + "; ".join(parts) + " (section 12).") if parts else ""
+    return ("; after protocol change 6, " + "; ".join(parts) + ".") if parts else "."
 
 
 def risk_coverage_section() -> list[str]:
