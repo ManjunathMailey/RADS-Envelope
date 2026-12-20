@@ -202,6 +202,8 @@ def metamorphic():
                   fontsize=8.5, color=MUTED, pad=4)
     tab.text(0.5, 0.02, "*LR-TR is not in B1's answer vocabulary;\nit can decline only as not assignable",
              transform=tab.transAxes, ha="center", va="bottom", fontsize=6.5, color=MUTED)
+    fig.suptitle("Original suite (seed 2026), run before the Phase 5 extraction changes\n"
+                 "the post-Phase 5 runs are in EVALUATION.md section 12", fontsize=9, color=INK, y=1.08)
     save(fig, "fig_metamorphic.png")
 
 RC_SYSTEMS = (("OursC", "Ours-consensus (primary)", "o", INK), ("Ours", "Ours, LLM only", "s", MUTED),

@@ -248,6 +248,53 @@ def _table_rows_by_split() -> dict:
     return out
 
 
+def _run_to_run_size_gaps() -> list[tuple]:
+    """(case, interim mm, final mm) where the LLM read a different size from the same quoted evidence, largest first."""
+    old_text = git("show", "eval-freeze-5:data/real/results.comparison.test.json")
+    new = load(REAL / "results.comparison.test.json")
+    if not old_text or not new:
+        return []
+    prev = {o["id"]: o for o in json.loads(old_text)["systems"]["Ours"]["rows"]}
+    gaps = [(r["id"], prev[r["id"]]["size_mm"], r["size_mm"]) for r in new["systems"]["Ours"]["rows"]
+            if r["id"] in prev and None not in (r.get("size_mm"), prev[r["id"]].get("size_mm"))
+            and r["size_mm"] != prev[r["id"]]["size_mm"] and r.get("size_evidence") == prev[r["id"]].get("size_evidence")]
+    return sorted(gaps, key=lambda g: -abs(g[1] - g[2]))
+
+
+def _size_reading_change(prev: dict, cur: dict) -> list[str]:
+    """A size the LLM read differently in the two runs from the same quoted evidence, read as a result: which axis
+    each run took, why the size guard let both through, and what the consensus tolerance did with it."""
+    from radsenvelope.extraction.sizes import parse_sizes
+    out = []
+    for r in cur["OursC"]["rows"]:
+        i = r["id"]
+        was, now = prev["Ours"][i], next(x for x in cur["Ours"]["rows"] if x["id"] == i)
+        lex = next(x for x in cur["B2"]["rows"] if x["id"] == i)
+        if was.get("size_mm") == now.get("size_mm") or was.get("size_evidence") != now.get("size_evidence"):
+            continue
+        ev = now.get("size_evidence") or ""
+        dims = sorted({s["mm"] for s in parse_sizes(ev)}, reverse=True)
+        if len(dims) < 2:
+            continue
+        tol_was, tol_now = prev["OursC"][i].get("size_tolerance_mm"), r.get("size_tolerance_mm")
+        s = r.get("size_mm")
+        axis = {dims[0]: "long axis", dims[-1]: "short axis"}
+        out += ["", f"**The {was['size_mm']:g} to {now['size_mm']:g} mm change is a result, not only noise.** The same model, "
+                "at temperature 0 with a fixed seed and an unchanged prompt hash, read the size of "
+                f"{i} as {was['size_mm']:g} mm at the interim run and {now['size_mm']:g} mm at the final run, from the identical "
+                f"quoted evidence \"{ev}\": the {axis.get(was['size_mm'], 'one axis')} once and the "
+                f"{axis.get(now['size_mm'], 'other axis')} the other time. The prompt asks for the largest diameter and "
+                f"LI-RADS v2018 measures the largest dimension, so {dims[0]:g} mm is the correct reading. Nothing downstream "
+                "enforces that on this form: the size guard keeps any size the report writes, and a measurement written with "
+                f"a unit on each axis parses as {['no', 'one', 'two', 'three'][min(len(dims), 3)]} separate sizes ({', '.join(f'{d:g}' for d in dims)} mm), so both "
+                "readings pass. The extraction task is therefore latently ambiguous on this way of writing a size, and the two "
+                f"runs resolved it differently. The consensus step absorbed it: the lexicon reader took {lex.get('size_mm'):g} mm, "
+                f"the two readers disagreed by {abs(lex['size_mm'] - s):g} mm, and Ours-consensus's size tolerance on that case "
+                f"widened from {tol_was:.1f} mm at the interim run, when the readers agreed, to {tol_now:.1f} mm, an interval of "
+                f"{s - tol_now:g} to {s + tol_now:g} mm that contains the correct reading."]
+    return out
+
+
 def _interim_vs_final() -> list[str]:
     """Movement between the interim results (preserved at eval-freeze-5) and the final run, read against what the
     protocol changes could and could not move; then the primary arm's errors against its envelope and alert."""
@@ -299,6 +346,7 @@ def _interim_vs_final() -> list[str]:
            + (f"; B1's feature readings changed on {', '.join(b1_feat)} while its categories did not" if b1_feat else "")
            + ". None of these moved a category (the sizes stay within one size bucket). Determinism therefore holds at the "
            "level of categories on these reports, and not at the level of every extracted value."]
+    out += _size_reading_change(prev, cur)
     oc = cur["OursC"]["rows"]
     graded = [r for r in oc if r["gold"] in NUMERIC_CATS]
     errs = [r for r in graded if r["pred"] != r["gold"]]
@@ -329,13 +377,10 @@ def _interim_vs_final() -> list[str]:
             "disagree on threshold growth, consensus holds it as possible, the ACR tie-break counts it absent and gives LR-3, "
             "while the LLM arm alone reads growth present and over-calls LR-5; the envelope reaches LR-5 and contains the "
             "reference LR-4, and the alert fires, so the category the tie-break suppressed is surfaced again. EPMC004 is "
-            "different, and it is the limit of the method: the LLM reader asserts APHE absent, quoting \"typical wash-in and "
-            "wash-out dynamic enhancement pattern\" as its evidence, although wash-in describes arterial enhancement. An "
-            "assertion with quoted evidence passes the evidence check and is treated as settled, so the envelope, which "
-            "widens only over unresolved inputs, cannot reach the reference LR-5; the alert still fires, but for a different "
-            "reason: the 20 mm size sits on a cut-off, so LR-3 is reachable if the observation measures under 20 mm. The "
-            "readers' disagreement about the capsule does not reach LR-5 either. The envelope surfaces what the reading leaves uncertain; it cannot surface a "
-            "confident misreading. Nothing is changed in response to this; it is reported as found.", "",
+            "different: it is the named limit of the method, set out in section 14 (\"Limit of the method: the envelope "
+            "cannot widen over confident error\"). Its alert fires for a reason unrelated to the error: the 20 mm size sits on "
+            "a cut-off, so LR-3 is reachable if the observation measures under 20 mm. Nothing is changed in response to "
+            "either error; both are reported as found.", "",
             f"**Headline accuracy, as settled before the final run.** The headline accuracy is Ours-consensus, the "
             f"pre-registered primary arm: {acc['k']}/{acc['n']} = {acc['value']:.2f} (95 % Wilson interval "
             f"{acc['ci95'][0]:.2f} to {acc['ci95'][1]:.2f}). It is reported as a secondary and explicitly underpowered result "
@@ -607,7 +652,11 @@ def wawtace_section() -> list[str]:
               f"diameter): median |difference| {v['median_abs_diff_mm']} mm (IQR {v['iqr_abs_diff_mm'][0]}–{v['iqr_abs_diff_mm'][1]}); "
               f"within 2 / 5 / 10 mm: {v['within_2mm']:.0%} / {v['within_5mm']:.0%} / {v['within_10mm']:.0%}. "
               f"Bland-Altman: bias {ba['bias_mm']} mm, SD {ba['sd_mm']} mm, 95 % limits of agreement "
-              f"{ba['limits_of_agreement_mm'][0]} to {ba['limits_of_agreement_mm'][1]} mm.", "",
+              f"{ba['limits_of_agreement_mm'][0]} to {ba['limits_of_agreement_mm'][1]} mm."
+              + "".join(f" A second, independent argument for carrying a size tolerance at all comes from this project's own "
+                        f"data rather than a borrowed study: two runs of the same model on the same sentence read {i} "
+                        f"{abs(a - b):g} mm apart ({a:g} and {b:g} mm, section 3)." for i, a, b in _run_to_run_size_gaps()[:1]),
+              "",
               f"**Cut-off proximity** ({cp['within_2mm']['lesions']} lesions): {cp['within_2mm']['share']:.0%} lie within ±2 mm "
               f"of 10 or 20 mm, {cp['within_median_discrepancy']['share']:.0%} within ±{cp['within_median_discrepancy']['margin_mm']} mm "
               "(the median discrepancy): for these, measurement alone could change the category.", "",
@@ -1385,7 +1434,37 @@ def risk_coverage_section() -> list[str]:
                   f"reference is {ex['reference']}. Recomputed by the engine from the stored inputs "
                   "(`data_tools/envelope_example.py`).", "",
                   "![The Certainty Envelope on one real development report](figures/fig_envelope_example.png)", ""]
-    return lines
+    return lines + _confident_error_limit()
+
+
+def _confident_error_limit() -> list[str]:
+    """The named limit of the method, with its one held-out instance, read from the committed test rows."""
+    test = load(REAL / "results.comparison.test.json")
+    if not test:
+        return []
+    rows = {a: {r["id"]: r for r in test["systems"][a]["rows"]} for a in ("OursC", "B2")}
+    outside = [r for r in rows["OursC"].values() if r["gold"] in NUMERIC_CATS and r.get("envelope")
+               and r["gold"] not in r["envelope"]]
+    case = "EPMC004"
+    if [r["id"] for r in outside] != [case]:
+        return []
+    oc, lex = rows["OursC"][case], rows["B2"][case]
+    ev = oc["evidence"]["aphe"].replace("\u201c", "'").replace("\u201d", "'").replace('"', "'")
+    return ["### Limit of the method: the envelope cannot widen over confident error", "",
+            "The Certainty Envelope enumerates over the inputs a reading leaves unresolved: a feature read as uncertain or "
+            "not documented, two readers who disagree, a size within tolerance of a cut-off. It therefore widens over "
+            "acknowledged uncertainty and cannot widen over confident error. A feature asserted with evidence is settled by "
+            "construction: the evidence check asks whether evidence exists, not whether it supports the state asserted, and "
+            "the envelope does not enumerate a settled feature. This is the boundary of any method that widens only over what "
+            "its readers leave unresolved.", "",
+            f"The one held-out case whose reference lies outside the primary arm's envelope is exactly such a case. In "
+            f"{case} the LLM reader asserted APHE {oc['features']['aphe']} and quoted \"{ev}\" as its evidence. Wash-in is "
+            "arterial enhancement, so the quoted evidence contradicts the assertion it supports; the check passed it because "
+            f"evidence was there. The lexicon reader left APHE {lex['features']['aphe'].replace('_', ' ')}, and its own "
+            f"envelope ({'/'.join(lex['envelope'])}) contains the reference {oc['gold']}; but consensus treats a reader that "
+            "documents nothing as abstaining, so the confident reading stood. Ours-consensus called "
+            f"{oc['pred']} with the envelope {'/'.join(oc['envelope'])} against the reference {oc['gold']}. Its alert fired, "
+            "for the size cut-off and not for the error (section 3).", ""]
 
 
 def cost_section() -> list[str]:

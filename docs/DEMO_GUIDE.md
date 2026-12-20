@@ -233,7 +233,7 @@ the output. And if they disagree, they change it and the category recomputes."
 
 ### Batch mode, checking many reports at once
 
-Click the **Batch** tab at the top, then **Load examples**. Ten reports load. Press **Check reports**.
+Click the **Batch** tab at the top, then **Load examples**. Nine reports load (the tenth example has a prior study, so it is left out of batch mode). Press **Check reports**.
 
 **What you will see:** a summary row across the top with the number of observations, how many contradict
 the rules, how many could change management, how many need review, and the documentation score. Below it,
@@ -315,7 +315,7 @@ Stay calm and keep talking. Every one of these has an answer.
 | --- | --- | --- |
 | The page will not load | The PowerShell window was closed. Reopen it and run `run.ps1` again. Takes about ten seconds. | "One moment, bringing the server back up." |
 | The screen says the deterministic reader is in use | The model is not running. Everything still works, but **skip step 1**, because that case comes out as LR-3 without the model. Use step 2 instead. Step 8 (Lung-RADS) and the Evidence screens never use the model, so they are unaffected. | "The local model is not loaded, so it is running the deterministic reader. The rules and the envelope are unchanged." |
-| An analysis is slow | Normal. Six to eight seconds per report, longer on the first one after startup. Lung-RADS is instant. | "It is reading the report now." |
+| An analysis is slow | Normal. About four seconds per report in Standard mode and about eleven in Thorough, longer on the first one after startup. Lung-RADS is instant. | "It is reading the report now." |
 | The laptop or the projector fails completely | Play the recorded demonstration video. | "I have a recording of the same session, let me play that." |
 | A result differs from what this guide says | Do not argue with the screen. Read out what it actually shows and move on. | "That is what it computed, and the Why panel shows the path it took." |
 

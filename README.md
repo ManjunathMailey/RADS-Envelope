@@ -4,8 +4,8 @@
 
 **LI-RADS reports that never contradict the rules, and say exactly what is still uncertain.**
 
-![version](https://img.shields.io/badge/version-1.3.0-0071e3)
-![tests](https://img.shields.io/badge/tests-259%20passed-1f7a45)
+![version](https://img.shields.io/badge/version-2.0.0-0071e3)
+![tests](https://img.shields.io/badge/tests-400%20passed%2C%202%20skipped-1f7a45)
 ![licence](https://img.shields.io/badge/licence-MIT-6e6e73)
 ![python](https://img.shields.io/badge/python-3.10%2B-1d1d1f)
 ![offline](https://img.shields.io/badge/runs-fully%20offline-1d1d1f)
@@ -218,7 +218,7 @@ exposed a new open finding: the LLM's reading of table rows flips under meaning-
 **Read these results honestly**
 
 - **The lexicon beat the LLM on development** (13/16 vs 10/16). The order reversed on test (4/7 vs 5/7). With samples this small, neither difference is meaningful (sections 2 and 3).
-- **Envelope vs a fixed plus or minus 1 band.** The band covers more (dev 15/16, test 7/7), but it always spans up to three categories and never asks a question. The envelope averages 1.57 categories on test and names the deciding finding (sections 2 and 3).
+- **Envelope vs a fixed plus or minus 1 band.** The band covers more (dev 15/16, test 7/7), but it always spans up to three categories and never asks a question. The envelope averages 1.71 categories on test and names the deciding finding (sections 2 and 3).
 - **Small n.** The test set has 7 cases with a numeric reference, and every interval overlaps. What doesn't depend on n is the zero contradiction rate of the rule-computed arms (section 10).
 - **Clustering.** One article supplies 11 of the 27 cases (one per-lesion table), all in development; the 27 cases come from 16 independent sources (section 10).
 - **Rule-generated gold.** The robustness test measures feature recovery under varied phrasing, not clinical accuracy. Its error list informed one prompt definition (sections 9 and 10).
@@ -315,6 +315,7 @@ setup.ps1, run.ps1, reproduce.ps1
 4. BI-RADS as a new rule file on the same engine, and a Lung-RADS real-case evaluation if reports become available
 5. External evaluation on RXL-RADSet
 6. Image features: lesion size from CT masks (WAW-TACE)
+7. An evidence-consistency check: test whether the quoted span is compatible with the state asserted, which would catch "wash-in" quoted in support of APHE absent (EPMC004, EVALUATION.md section 14). Not implemented: it needs its own development-error analysis and its own protocol change, and the test split has already been scored
 
 ## Team
 

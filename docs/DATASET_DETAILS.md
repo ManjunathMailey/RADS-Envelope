@@ -98,7 +98,7 @@ All PNG. Sizes in pixels are width by height.
 | `app_04_s1_after_present_addendum.png` | 1440 by 1362 | 162,421 B | S1 after answering Present, with addendum | browser screenshot | project |
 | `app_05_s2_report_check.png` | 1440 by 1672 | 186,052 B | S2: report check "contradicts" | browser screenshot | project |
 | `app_06_rp003_deferred.png` | 1440 by 1250 | 158,815 B | RP003 deferred (real case) | browser screenshot | project; case text CC BY-NC-SA 3.0 |
-| `app_07_batch_samples.png` | 1440 by 1798 | 259,560 B | batch mode on the demo samples | browser screenshot | project |
+| `app_07_batch_samples.png` | 1440 by 1798 | 260,561 B | batch mode on the demo samples | browser screenshot | project |
 | `app_08_fhir_export.png` | 1440 by 1259 | 184,208 B | FHIR export from a result | browser screenshot | project |
 | `landing_v2_light_1440.png` | 1440 by 3735 | 339,648 B | landing page, light mode, desktop | browser screenshot | project |
 | `landing_v2_dark_1440.png` | 1440 by 3735 | 336,495 B | landing page, dark mode, desktop | browser screenshot | project |
