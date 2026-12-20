@@ -349,7 +349,7 @@ def test_run_disclosure() -> list[str]:
     """Written and committed before the final test run, so that it cannot be shaped by the result."""
     from datetime import datetime
     log = REAL / "test_runs.log"
-    runs = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines() if l.strip()] if log.exists() else []
+    runs = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()] if log.exists() else []
     if not runs:
         return []
     first = runs[0]
@@ -1359,9 +1359,7 @@ def risk_coverage_section() -> list[str]:
         if key in dev:
             lines.append(f"| {name} | " + " | ".join(cell(dev[key]["points"].get(level)) for level, _ in RC_LEVELS) + " |")
     oc = dev.get("OursC", {})
-    b2 = dev.get("B2", {})
     if oc.get("alert"):
-        a = oc["alert"]
         same = all(dev[k]["points"].get("no_alert") == dev[k]["points"].get("single_category") for k in ("OursC", "Ours", "B2")
                    if k in dev)
         same = all(dev[k]["points"].get("no_alert") == dev[k]["points"].get("single_category") for k in ("OursC", "Ours", "B2")
