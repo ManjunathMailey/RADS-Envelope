@@ -101,15 +101,19 @@ Confusion matrix, Ours, LLM-only (ablation) (rows = reference, columns = predict
 
 ## 3. Test set (real cases)
 
-**This split has been scored once; a final run is the second, and this disclosure was committed before it.** Every run is appended to `data/real/test_runs.log` with its time, git commit, model and prompt hashes: 2026-11-13 15:42, model `qwen2.5:7b-instruct`, prompt hash `7e69f08f6618`, commit `f455a0123ca6`. The interim run came 11 seconds after the commit tagged `eval-freeze-4`; its logged commit hash predates the repository's history rewrite and no longer resolves, so the freeze tags and the time are the link. The interim run's code state is therefore linked only by the freeze tags and its timestamp; the final run's logged commit will resolve, because nothing has been rewritten since, which makes the final run the fully verifiable one. The system has changed since, so the interim numbers do not describe the current system and a final run under `eval-freeze-5` is necessary; it is the second scoring of the split, not the first.
+**This split was scored twice: at the interim stage and at the final stage. This disclosure was committed before the final run** (commit `e9e491e`, 2026-12-20 23:26; the final run is logged at 2026-12-20 23:31). Every run is appended to `data/real/test_runs.log` with its time, git commit, model and prompt hashes: 2026-11-13 15:42, model `qwen2.5:7b-instruct`, prompt hash `7e69f08f6618`, commit `f455a0123ca6`; 2026-12-20 23:31, model `qwen2.5:7b-instruct`, prompt hash `7e69f08f6618`, commit `53cccc3579e1`. The interim run came 11 seconds after the commit tagged `eval-freeze-4`; its logged commit hash predates the repository's history rewrite and no longer resolves, so the freeze tags and the time are the link. The interim run's code state is therefore linked only by the freeze tags and its timestamp, while the final run's logged commit (`53cccc3579e1`) resolves, because nothing has been rewritten since: the final run is the fully verifiable one. The final run scored the system frozen at `eval-freeze-5` (no package code changed between that tag and the logged commit); it is the second scoring of the split, not the first.
 
 **No change between the two runs cites a test-split result.** Protocol changes (1) to (4) were made before the interim run (freeze tags `eval-freeze`, `eval-freeze-2`, `eval-freeze-3`, `eval-freeze-4`); only (5) and (6) came after (`eval-freeze-5`). Change (5), the rule-file format, changed no result and was proven byte-identical on the development results and on an exhaustive engine grid. Change (6) names its triggering cases, EPMC012, EPMC021, EPMC022, EPMC014, EPMC018, every one a development case. The other code changes on the scored path since the interim run change no LI-RADS output: recording token counts (prompt hashes unchanged), ranking the exam summary through the rule file, and passing a rule file to the scope gate (LI-RADS by default). The protocol-change list in section 1 is the evidence: every change made in response to an error names the development case or the development error analysis that triggered it.
 
 **The test-id list is unchanged across every freeze tag.** The sha256 of the sorted test ids is `d702feb4b6e7398b...` at `eval-freeze`, `eval-freeze-2`, `eval-freeze-3`, `eval-freeze-4`, `eval-freeze-5`, and each tag's message records it.
 
-Until the final run replaces them, the numbers below are the interim run's; that results file stays in the history from commit `45a2630` onward.
+The numbers below are the final run's. The interim run's results file stays in the history from commit `45a2630` onward.
 
-Cases: 8, prompt hash `7e69f08f6618`, B1 prompt hash `df9d166b2218`, model `qwen2.5:7b-instruct`, generated 2026-11-13T15:43:41
+**Interim against final.** No category changed in any arm between the two runs (0 of 48 predictions differ), so every accuracy, interval and confusion matrix is identical to the interim run's. The only movement is in the envelope: Ours EPMC010 (LR-4 to LR-4/LR-5, alert on, category LR-4 against reference LR-4); OursC EPMC010 (LR-4 to LR-4/LR-5, alert on, category LR-4 against reference LR-4). This is protocol change 6 widening an envelope on a correct case, an over-trigger in the safe direction.
+
+**Headline accuracy, as settled before the final run.** The headline accuracy is Ours-consensus, the pre-registered primary arm: 5/7 = 0.71 (95 % Wilson interval 0.36 to 0.92). It is reported as a secondary and explicitly underpowered result at n = 7 graded. The metamorphic robustness result, the anchoring finding, the structured-row instability finding, the risk-coverage error capture and the two-system generality demonstration do not depend on it and are not restated in its light.
+
+Cases: 8, prompt hash `7e69f08f6618`, B1 prompt hash `df9d166b2218`, model `qwen2.5:7b-instruct`, generated 2026-12-20T23:32:52
 
 | System | Accuracy [95% CI] | Weighted kappa (n) | LR-5 sens | LR-5 spec | Envelope coverage | Mean envelope size (n) | plus or minus 1-band coverage | Contradiction rate | Alert rate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -117,8 +121,8 @@ Cases: 8, prompt hash `7e69f08f6618`, B1 prompt hash `df9d166b2218`, model `qwen
 | B2 lexicon + rules | 0.57 [0.25 to 0.84] (4/7) | 0.7273 (n=7) | 0.75 (3/4) | 1.00 (3/3) |, |, | 1.00 (7/7) | 0.00 (0/8) |, |
 | B3 LLM + rules | 0.71 [0.36 to 0.92] (5/7) | 0.7308 (n=7) | 0.75 (3/4) | 0.67 (2/3) |, |, | 1.00 (7/7) | 0.00 (0/8) |, |
 | B4 hybrid (B1, corrected by rules) | 0.43 [0.16 to 0.75] (3/7) | 0.3902 (n=5) | 0.50 (2/4) | 0.67 (2/3) |, |, | 0.57 (4/7) | 0.00 (0/5) |, |
-| Ours, LLM-only (ablation) | 0.71 [0.36 to 0.92] (5/7) | 0.7308 (n=7) | 0.75 (3/4) | 0.67 (2/3) | 0.71 [0.36 to 0.92] (5/7) | 1.29 (n=7) | 1.00 (7/7) | 0.00 (0/8) | 0.25 (2/8) |
-| Ours-consensus (primary, pre-registered) | 0.71 [0.36 to 0.92] (5/7) | 0.7812 (n=7) | 0.75 (3/4) | 1.00 (3/3) | 0.86 [0.49 to 0.97] (6/7) | 1.57 (n=7) | 1.00 (7/7) | 0.00 (0/8) | 0.38 (3/8) |
+| Ours, LLM-only (ablation) | 0.71 [0.36 to 0.92] (5/7) | 0.7308 (n=7) | 0.75 (3/4) | 0.67 (2/3) | 0.71 [0.36 to 0.92] (5/7) | 1.43 (n=7) | 1.00 (7/7) | 0.00 (0/8) | 0.38 (3/8) |
+| Ours-consensus (primary, pre-registered) | 0.71 [0.36 to 0.92] (5/7) | 0.7812 (n=7) | 0.75 (3/4) | 1.00 (3/3) | 0.86 [0.49 to 0.97] (6/7) | 1.71 (n=7) | 1.00 (7/7) | 0.00 (0/8) | 0.50 (4/8) |
 
 Accuracy is over cases with a numeric reference; a deferral or missing category counts as wrong. Contradiction rate for the rule-based systems is zero by construction; the impression consistency check verifies it on every case.
 

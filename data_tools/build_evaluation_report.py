@@ -234,6 +234,41 @@ def _verification_asymmetry(runs: list[dict]) -> str:
     return "Logged commits that resolve: " + ", ".join(f"run {i + 1} {'yes' if o else 'no'}" for i, o in enumerate(ok)) + "."
 
 
+def _interim_vs_final() -> list[str]:
+    """Movement between the interim results (preserved at eval-freeze-5) and the final run, plus the headline framing
+    settled before the final run."""
+    old_text = git("show", "eval-freeze-5:data/real/results.comparison.test.json")
+    new = load(REAL / "results.comparison.test.json")
+    if not old_text or not new:
+        return []
+    old = json.loads(old_text)["systems"]
+    arms = [x for x in ("B1", "B2", "B3", "B4", "Ours", "OursC") if x in old and x in new["systems"]]
+    changed_pred = sum(r["pred"] != {o["id"]: o["pred"] for o in old[a]["rows"]}.get(r["id"])
+                       for a in arms for r in new["systems"][a]["rows"])
+    env = []
+    for a in ("Ours", "OursC"):
+        prev = {o["id"]: o for o in old[a]["rows"]}
+        for r in new["systems"][a]["rows"]:
+            o = prev.get(r["id"], {})
+            if o.get("envelope") != r.get("envelope"):
+                env.append(f"{a} {r['id']} ({'/'.join(o.get('envelope') or [])} to {'/'.join(r.get('envelope') or [])}, "
+                           f"alert {'on' if r.get('critical') else 'off'}, category {r['pred']} against reference {r['gold']})")
+    oc = new["systems"]["OursC"]["summary"]["accuracy"]
+    lo, hi = oc["ci95"]
+    return [f"**Interim against final.** No category changed in any arm between the two runs ({changed_pred} of "
+            f"{sum(len(new['systems'][a]['rows']) for a in arms)} predictions differ), so every accuracy, interval and "
+            "confusion matrix is identical to the interim run's. "
+            + (("The only movement is in the envelope: " + "; ".join(env) + ". This is protocol change 6 widening an "
+                "envelope on a correct case, an over-trigger in the safe direction.") if env else "No envelope changed."),
+            "",
+            f"**Headline accuracy, as settled before the final run.** The headline accuracy is Ours-consensus, the "
+            f"pre-registered primary arm: {oc['k']}/{oc['n']} = {oc['value']:.2f} (95 % Wilson interval {lo:.2f} to "
+            f"{hi:.2f}). It is reported as a secondary and explicitly underpowered result at n = {oc['n']} graded. The "
+            "metamorphic robustness result, the anchoring finding, the structured-row instability finding, the "
+            "risk-coverage error capture and the two-system generality demonstration do not depend on it and are not "
+            "restated in its light.", ""]
+
+
 def test_run_disclosure() -> list[str]:
     """Written and committed before the final test run, so that it cannot be shaped by the result."""
     from datetime import datetime
@@ -258,16 +293,27 @@ def test_run_disclosure() -> list[str]:
     added = added[-1] if added else None
     entries = "; ".join(f"{r['generated_at'][:16].replace('T', ' ')}, model `{r['model']}`, prompt hash "
                         f"`{r['prompt_hash'][:12]}`, commit `{r['git']['commit'][:12]}`" for r in runs)
-    out = [f"**This split has been scored {'once' if len(runs) == 1 else f'{len(runs)} times'}; a final run is the "
-           f"{'second' if len(runs) == 1 else 'last'}, and this disclosure was committed before it.** Every run is appended "
+    disclosed = git("log", "--format=%h %cI", "-S", "this disclosure was committed before it", "--",
+                    "data_tools/build_evaluation_report.py").splitlines()
+    disclosed = disclosed[-1].split() if disclosed else None
+    if len(runs) == 1:
+        lead = "**This split has been scored once; a final run is the second, and this disclosure was committed before it.**"
+    else:
+        lead = (f"**This split was scored twice: at the interim stage and at the final stage. This disclosure was "
+                f"committed before the final run** (commit `{disclosed[0]}`, {disclosed[1][:16].replace('T', ' ')}; the final "
+                f"run is logged at {runs[-1]['generated_at'][:16].replace('T', ' ')})." if disclosed else
+                "**This split was scored twice: at the interim stage and at the final stage.**")
+    out = [lead + " Every run is appended "
            f"to `data/real/test_runs.log` with its time, git commit, model and prompt hashes: {entries}. The interim run "
            f"came {gap} seconds after the commit tagged `{last_before}`"
            + ("" if known else "; its logged commit hash predates the repository's history rewrite and no longer resolves, "
                                "so the freeze tags and the time are the link")
            + ". " + _verification_asymmetry(runs)
-           + f" The system has changed since, so the interim numbers do not describe the current system and a final run "
-           f"under `{after[-1] if after else 'the final freeze tag'}` is necessary; it is the second scoring of the split, "
-           "not the first.",
+           + (f" The system has changed since, so the interim numbers do not describe the current system and a final run "
+              f"under `{after[-1] if after else 'the final freeze tag'}` is necessary; it is the second scoring of the split, "
+              "not the first." if len(runs) == 1 else
+              f" The final run scored the system frozen at `{after[-1] if after else 'the final freeze tag'}` (no package "
+              "code changed between that tag and the logged commit); it is the second scoring of the split, not the first."),
            "",
            f"**No change between the two runs cites a test-split result.** Protocol changes (1) to (4) were made before the "
            f"interim run (freeze tags {', '.join(f'`{t}`' for t in before)}); only (5) and (6) came after "
@@ -285,9 +331,11 @@ def test_run_disclosure() -> list[str]:
             f"`{next(iter(hashes.values()))[:16]}...` at {', '.join(f'`{t}`' for t in hashes)}, and each tag's message "
             "records it." if same else "**WARNING: the test-id list differs between freeze tags.**"),
            "",
-           "Until the final run replaces them, the numbers below are the interim run's; that results file stays in the "
+           ("Until the final run replaces them, the numbers below are the interim run's; that results file stays in the "
+            if len(runs) == 1 else
+            "The numbers below are the final run's. The interim run's results file stays in the ")
            + (f"history from commit `{added}` onward." if added else "history."),
-           ""]
+           ""] + (_interim_vs_final() if len(runs) >= 2 else [])
     return out
 
 

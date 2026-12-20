@@ -138,7 +138,7 @@ counts as wrong.
 **Real cases** ([EVALUATION.md, Results at a glance, sections 2 and 3](docs/EVALUATION.md#results-at-a-glance-development-vs-test-real-cases))
 
 <!-- results:real:start -->
-| System | Development accuracy | Test accuracy (interim run, 13 Nov 2026) | Envelope coverage, dev | Envelope coverage, test | Contradictions, dev | Contradictions, test |
+| System | Development accuracy | Test accuracy (final run, 20 Dec 2026) | Envelope coverage, dev | Envelope coverage, test | Contradictions, dev | Contradictions, test |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 LLM-direct | 0.06 [0.01 to 0.28] (1/16) | 0.29 [0.08 to 0.64] (2/7) | n/a | n/a | 5/14 | 3/5 |
 | B2 lexicon + rules | **0.81** [0.57 to 0.93] (13/16) | 0.57 [0.25 to 0.84] (4/7) | n/a | n/a | 0/19 | 0/8 |
@@ -149,7 +149,7 @@ counts as wrong.
 
 Contradictions for B1 and B4 are checked only where B1's stated category and the rule category from its own features are both LR-1-LR-5 (14 development, 5 test cases); the rule-computed arms are checked on every case.
 
-On test, Ours-consensus has weighted kappa 0.78 (n = 7) and envelope coverage 0.86 [0.49 to 0.97] with 1.57 categories on average (section 3).
+On test, Ours-consensus has weighted kappa 0.78 (n = 7) and envelope coverage 0.86 [0.49 to 0.97] with 1.71 categories on average (section 3).
 <!-- results:real:end -->
 
 **Robustness test** (200 generated reports, rule-generated gold; measures robustness of feature recovery, not clinical accuracy; [section 9](docs/EVALUATION.md#9-robustness-test-rule-generated-gold))

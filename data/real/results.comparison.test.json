@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-11-13T15:43:41",
+ "generated_at": "2026-12-20T23:32:52",
  "git": {
-  "commit": "f455a0123ca60702a8231a9b58ed31d0a99acb83",
-  "dirty": false
+  "commit": "53cccc3579e1e0ec7d37f97ca8bcb970d54d2800",
+  "dirty": true
  },
  "model": "qwen2.5:7b-instruct",
  "prompt_hash": "7e69f08f6618d62e892b7522a57da7ee4cb05463b83f9b8fc3999267bd041111",
@@ -143,7 +143,7 @@
       0.7935
      ]
     },
-    "mean_seconds": 3.7,
+    "mean_seconds": 3.574,
     "unparsed": 0
    },
    "rows": [
@@ -156,7 +156,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": false,
-     "seconds": 3.741,
+     "seconds": 3.702,
      "size_mm": 11.0,
      "engine_category": "LR-3",
      "error": null,
@@ -178,7 +178,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": null,
-     "seconds": 3.542,
+     "seconds": 3.434,
      "size_mm": null,
      "engine_category": null,
      "error": null,
@@ -188,7 +188,7 @@
       "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "not_documented"
+      "af_benign": "absent"
      }
     },
     {
@@ -200,7 +200,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": false,
-     "seconds": 3.501,
+     "seconds": 3.373,
      "size_mm": 2.0,
      "engine_category": "LR-3",
      "error": null,
@@ -222,7 +222,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": null,
-     "seconds": 3.847,
+     "seconds": 3.714,
      "size_mm": 53.0,
      "engine_category": "LR-5",
      "error": null,
@@ -244,7 +244,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": true,
-     "seconds": 3.776,
+     "seconds": 3.654,
      "size_mm": 65.0,
      "engine_category": "LR-5",
      "error": null,
@@ -266,7 +266,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": true,
-     "seconds": 3.644,
+     "seconds": 3.507,
      "size_mm": 60.0,
      "engine_category": "LR-5",
      "error": null,
@@ -288,7 +288,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": null,
-     "seconds": 3.719,
+     "seconds": 3.555,
      "size_mm": null,
      "engine_category": null,
      "error": null,
@@ -310,14 +310,14 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": true,
-     "seconds": 3.828,
+     "seconds": 3.65,
      "size_mm": 13.0,
      "engine_category": "LR-5",
      "error": null,
      "features": {
       "aphe": "present",
-      "washout": "not_documented",
-      "capsule": "not_documented",
+      "washout": "absent",
+      "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -455,7 +455,7 @@
       0.7935
      ]
     },
-    "mean_seconds": 0.001
+    "mean_seconds": 0.007
    },
    "rows": [
     {
@@ -470,7 +470,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.006,
+     "seconds": 0.036,
      "size_mm": 12.0,
      "features": {
       "aphe": "present",
@@ -504,7 +504,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.006,
      "size_mm": 53.0,
      "features": {
       "aphe": "not_documented",
@@ -538,7 +538,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.003,
      "size_mm": 20.0,
      "features": {
       "aphe": "not_documented",
@@ -571,7 +571,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 53.0,
      "features": {
       "aphe": "present",
@@ -604,7 +604,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 65.0,
      "features": {
       "aphe": "present",
@@ -637,7 +637,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 60.0,
      "features": {
       "aphe": "present",
@@ -672,7 +672,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.006,
      "size_mm": 57.0,
      "features": {
       "aphe": "not_documented",
@@ -707,7 +707,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.003,
      "size_mm": 17.0,
      "features": {
       "aphe": "not_documented",
@@ -861,7 +861,7 @@
       0.7935
      ]
     },
-    "mean_seconds": 4.188
+    "mean_seconds": 5.009
    },
    "rows": [
     {
@@ -873,7 +873,7 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.79,
+     "seconds": 11.608,
      "size_mm": 12.0,
      "features": {
       "aphe": "present",
@@ -904,15 +904,15 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.456,
+     "seconds": 4.42,
      "size_mm": 53.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
-      "capsule": "absent",
+      "washout": "not_documented",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -921,7 +921,7 @@
       "washout": "",
       "capsule": "",
       "growth": "",
-      "af_malignant": "restricted diffusion, T2 hyperintensity, microcystic degeneration",
+      "af_malignant": "The overall appearance was therefore suspicious for malignancy, including but not limited to HCC.",
       "af_benign": ""
      },
      "size_evidence": "5.3 \u00d7 5.0 \u00d7 4.9 cm"
@@ -935,12 +935,12 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.362,
+     "seconds": 4.281,
      "size_mm": 20.0,
      "features": {
       "aphe": "absent",
       "washout": "present",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -948,7 +948,7 @@
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
      "evidence": {
-      "aphe": "hypointensity on T1-weighted images, hyperintensity on T2-weighted images",
+      "aphe": "typical \u201cwash-in and wash-out\u201d dynamic enhancement pattern",
       "washout": "typical \u201cwash-in and wash-out\u201d dynamic enhancement pattern",
       "capsule": "",
       "growth": "",
@@ -966,15 +966,15 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.588,
+     "seconds": 3.494,
      "size_mm": 53.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -997,7 +997,7 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.172,
+     "seconds": 4.141,
      "size_mm": 65.0,
      "features": {
       "aphe": "present",
@@ -1011,7 +1011,7 @@
      "defer_reasons": [],
      "evidence": {
       "aphe": "well defined delineate intense arterial phase enhancement",
-      "washout": "subsequent washout in the portal venous and delayed phases",
+      "washout": "subsequent washout in the portal venous and delayed phases within the peripheral capsule",
       "capsule": "within the peripheral capsule",
       "growth": "",
       "af_malignant": "",
@@ -1028,7 +1028,7 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.986,
+     "seconds": 3.946,
      "size_mm": 60.0,
      "features": {
       "aphe": "present",
@@ -1059,12 +1059,12 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.859,
+     "seconds": 3.857,
      "size_mm": 57.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -1090,11 +1090,11 @@
      "any_unresolved": null,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.292,
-     "size_mm": 17.0,
+     "seconds": 4.325,
+     "size_mm": 13.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "not_documented",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -1236,7 +1236,7 @@
       0.7935
      ]
     },
-    "mean_seconds": 3.7,
+    "mean_seconds": 3.574,
     "corrected": 3
    },
    "rows": [
@@ -1249,7 +1249,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": false,
-     "seconds": 3.741,
+     "seconds": 3.702,
      "size_mm": 11.0,
      "engine_category": "LR-3",
      "error": null,
@@ -1272,7 +1272,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": null,
-     "seconds": 3.542,
+     "seconds": 3.434,
      "size_mm": null,
      "engine_category": null,
      "error": null,
@@ -1282,7 +1282,7 @@
       "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "not_documented"
+      "af_benign": "absent"
      },
      "corrected": false
     },
@@ -1295,7 +1295,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": false,
-     "seconds": 3.501,
+     "seconds": 3.373,
      "size_mm": 2.0,
      "engine_category": "LR-3",
      "error": null,
@@ -1318,7 +1318,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": null,
-     "seconds": 3.847,
+     "seconds": 3.714,
      "size_mm": 53.0,
      "engine_category": "LR-5",
      "error": null,
@@ -1341,7 +1341,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": false,
-     "seconds": 3.776,
+     "seconds": 3.654,
      "size_mm": 65.0,
      "engine_category": "LR-5",
      "error": null,
@@ -1364,7 +1364,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": false,
-     "seconds": 3.644,
+     "seconds": 3.507,
      "size_mm": 60.0,
      "engine_category": "LR-5",
      "error": null,
@@ -1387,7 +1387,7 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": null,
-     "seconds": 3.719,
+     "seconds": 3.555,
      "size_mm": null,
      "engine_category": null,
      "error": null,
@@ -1410,14 +1410,14 @@
      "any_unresolved": null,
      "consistent": null,
      "contradiction": false,
-     "seconds": 3.828,
+     "seconds": 3.65,
      "size_mm": 13.0,
      "engine_category": "LR-5",
      "error": null,
      "features": {
       "aphe": "present",
-      "washout": "not_documented",
-      "capsule": "not_documented",
+      "washout": "absent",
+      "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -1556,7 +1556,7 @@
       0.7935
      ]
     },
-    "mean_seconds": 4.188,
+    "mean_seconds": 5.009,
     "envelope_coverage": {
      "k": 5,
      "n": 7,
@@ -1566,14 +1566,14 @@
       0.9178
      ]
     },
-    "mean_envelope_size": 1.286,
+    "mean_envelope_size": 1.429,
     "alert_rate": {
-     "k": 2,
+     "k": 3,
      "n": 8,
-     "value": 0.25,
+     "value": 0.375,
      "ci95": [
-      0.0715,
-      0.5907
+      0.1368,
+      0.6943
      ]
     },
     "any_uncertainty_rate": {
@@ -1599,7 +1599,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.79,
+     "seconds": 11.608,
      "size_mm": 12.0,
      "features": {
       "aphe": "present",
@@ -1632,15 +1632,15 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.456,
+     "seconds": 4.42,
      "size_mm": 53.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
-      "capsule": "absent",
+      "washout": "not_documented",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -1649,7 +1649,7 @@
       "washout": "",
       "capsule": "",
       "growth": "",
-      "af_malignant": "restricted diffusion, T2 hyperintensity, microcystic degeneration",
+      "af_malignant": "The overall appearance was therefore suspicious for malignancy, including but not limited to HCC.",
       "af_benign": ""
      },
      "size_evidence": "5.3 \u00d7 5.0 \u00d7 4.9 cm"
@@ -1666,12 +1666,12 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.362,
+     "seconds": 4.281,
      "size_mm": 20.0,
      "features": {
       "aphe": "absent",
       "washout": "present",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -1679,7 +1679,7 @@
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
      "evidence": {
-      "aphe": "hypointensity on T1-weighted images, hyperintensity on T2-weighted images",
+      "aphe": "typical \u201cwash-in and wash-out\u201d dynamic enhancement pattern",
       "washout": "typical \u201cwash-in and wash-out\u201d dynamic enhancement pattern",
       "capsule": "",
       "growth": "",
@@ -1699,15 +1699,15 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.588,
+     "seconds": 3.494,
      "size_mm": 53.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -1732,7 +1732,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.172,
+     "seconds": 4.141,
      "size_mm": 65.0,
      "features": {
       "aphe": "present",
@@ -1746,7 +1746,7 @@
      "defer_reasons": [],
      "evidence": {
       "aphe": "well defined delineate intense arterial phase enhancement",
-      "washout": "subsequent washout in the portal venous and delayed phases",
+      "washout": "subsequent washout in the portal venous and delayed phases within the peripheral capsule",
       "capsule": "within the peripheral capsule",
       "growth": "",
       "af_malignant": "",
@@ -1765,7 +1765,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.986,
+     "seconds": 3.946,
      "size_mm": 60.0,
      "features": {
       "aphe": "present",
@@ -1792,18 +1792,19 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
+     "critical": true,
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.859,
+     "seconds": 3.857,
      "size_mm": 57.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -1831,11 +1832,11 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.292,
-     "size_mm": 17.0,
+     "seconds": 4.325,
+     "size_mm": 13.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "not_documented",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -1985,7 +1986,7 @@
       0.7935
      ]
     },
-    "mean_seconds": 4.189,
+    "mean_seconds": 5.016,
     "envelope_coverage": {
      "k": 6,
      "n": 7,
@@ -1995,14 +1996,14 @@
       0.9743
      ]
     },
-    "mean_envelope_size": 1.571,
+    "mean_envelope_size": 1.714,
     "alert_rate": {
-     "k": 3,
+     "k": 4,
      "n": 8,
-     "value": 0.375,
+     "value": 0.5,
      "ci95": [
-      0.1368,
-      0.6943
+      0.2152,
+      0.7848
      ]
     },
     "any_uncertainty_rate": {
@@ -2029,7 +2030,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.796,
+     "seconds": 11.644,
      "size_mm": 12.0,
      "features": {
       "aphe": "present",
@@ -2063,15 +2064,15 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.457000000000001,
+     "seconds": 4.426,
      "size_mm": 53.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
-      "capsule": "absent",
+      "washout": "not_documented",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -2080,7 +2081,7 @@
       "washout": "",
       "capsule": "",
       "growth": "",
-      "af_malignant": "restricted diffusion, T2 hyperintensity, microcystic degeneration",
+      "af_malignant": "The overall appearance was therefore suspicious for malignancy, including but not limited to HCC.",
       "af_benign": ""
      },
      "size_evidence": "5.3 \u00d7 5.0 \u00d7 4.9 cm",
@@ -2098,7 +2099,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.363,
+     "seconds": 4.284,
      "size_mm": 20.0,
      "features": {
       "aphe": "absent",
@@ -2111,7 +2112,7 @@
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
      "evidence": {
-      "aphe": "hypointensity on T1-weighted images, hyperintensity on T2-weighted images",
+      "aphe": "typical \u201cwash-in and wash-out\u201d dynamic enhancement pattern",
       "washout": "typical \u201cwash-in and wash-out\u201d dynamic enhancement pattern",
       "capsule": "The tumor was subcapsular in segment VI",
       "growth": "",
@@ -2134,15 +2135,15 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.588,
+     "seconds": 3.496,
      "size_mm": 53.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -2168,7 +2169,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.172,
+     "seconds": 4.142,
      "size_mm": 65.0,
      "features": {
       "aphe": "present",
@@ -2182,7 +2183,7 @@
      "defer_reasons": [],
      "evidence": {
       "aphe": "well defined delineate intense arterial phase enhancement",
-      "washout": "subsequent washout in the portal venous and delayed phases",
+      "washout": "subsequent washout in the portal venous and delayed phases within the peripheral capsule",
       "capsule": "within the peripheral capsule",
       "growth": "",
       "af_malignant": "",
@@ -2202,7 +2203,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.986,
+     "seconds": 3.947,
      "size_mm": 60.0,
      "features": {
       "aphe": "present",
@@ -2230,18 +2231,19 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
+     "critical": true,
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 3.86,
+     "seconds": 3.863,
      "size_mm": 57.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -2272,17 +2274,17 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 4.293,
-     "size_mm": 17.0,
+     "seconds": 4.328,
+     "size_mm": 13.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "not_documented",
       "growth": "uncertain",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
      },
-     "size_tolerance_mm": 2.0,
+     "size_tolerance_mm": 6.0,
      "defer_reasons": [],
      "evidence": {
       "aphe": "7-mm hypervascular nodular focus",
@@ -2422,7 +2424,7 @@
        0.7935
       ]
      },
-     "mean_seconds": 3.7
+     "mean_seconds": 3.574
     },
     "B2": {
      "cases": 8,
@@ -2553,7 +2555,7 @@
        0.7935
       ]
      },
-     "mean_seconds": 0.001
+     "mean_seconds": 0.007
     },
     "B3": {
      "cases": 8,
@@ -2684,7 +2686,7 @@
        0.7935
       ]
      },
-     "mean_seconds": 4.188
+     "mean_seconds": 5.009
     },
     "B4": {
      "cases": 8,
@@ -2807,7 +2809,7 @@
        0.7935
       ]
      },
-     "mean_seconds": 3.7
+     "mean_seconds": 3.574
     },
     "Ours": {
      "cases": 8,
@@ -2938,7 +2940,7 @@
        0.7935
       ]
      },
-     "mean_seconds": 4.188,
+     "mean_seconds": 5.009,
      "envelope_coverage": {
       "k": 5,
       "n": 7,
@@ -2948,14 +2950,14 @@
        0.9178
       ]
      },
-     "mean_envelope_size": 1.286,
+     "mean_envelope_size": 1.429,
      "alert_rate": {
-      "k": 2,
+      "k": 3,
       "n": 8,
-      "value": 0.25,
+      "value": 0.375,
       "ci95": [
-       0.0715,
-       0.5907
+       0.1368,
+       0.6943
       ]
      },
      "any_uncertainty_rate": {
@@ -3097,7 +3099,7 @@
        0.7935
       ]
      },
-     "mean_seconds": 4.189,
+     "mean_seconds": 5.016,
      "envelope_coverage": {
       "k": 6,
       "n": 7,
@@ -3107,14 +3109,14 @@
        0.9743
       ]
      },
-     "mean_envelope_size": 1.571,
+     "mean_envelope_size": 1.714,
      "alert_rate": {
-      "k": 3,
+      "k": 4,
       "n": 8,
-      "value": 0.375,
+      "value": 0.5,
       "ci95": [
-       0.1368,
-       0.6943
+       0.2152,
+       0.7848
       ]
      },
      "any_uncertainty_rate": {
