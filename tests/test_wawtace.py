@@ -52,7 +52,7 @@ def test_report_builder_sections_and_labels():
     spec_b.loader.exec_module(b)
     text = b.build()
     for heading in ("## 1. Protocol", "## 2. Development set", "## 3. Test set", "## 4. Size-tolerance sensitivity",
-                    "## 5. Repeatability", "## 6. Inter-annotator agreement", "## 8. Real-patient label analysis",
+                    "## 5. Repeatability", "## 6. Reference reproducibility", "## 8. Real-patient label analysis",
                     "## 9. Robustness test (rule-generated gold)", "## 10. Limitations"):
         assert heading in text
     robustness = text.split("## 9. Robustness test")[1].split("## 10.")[0]

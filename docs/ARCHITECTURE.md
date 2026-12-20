@@ -159,7 +159,8 @@ report's ambiguity and of the extractors' instability. Each feature records whic
    applied to its own features; for the rule-based systems it is zero by construction, and the
    impression consistency check is reported as evidence. Optional feature-level gold columns
    (`gold_aphe`, ..., `gold_size_mm`) give per-feature F1 on real cases;
-   `data_tools/annotator_kappa.py` measures inter-annotator agreement on them.
+   `data_tools/annotator_kappa.py --sheets` compares the existing reference categories with the published table
+   applied to one independent annotator's feature labels (reference reproducibility, development cases only).
 4. **Planned.** MIMIC-IV-Note radiology reports (credentialed access; local inference only, as the
    data use agreement requires) and de-identified hospital reports under ethics approval.
 

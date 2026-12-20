@@ -36,9 +36,8 @@ Licence "project" means the file was produced by this project and is covered by 
 | `data/real/radiopaedia_cases.csv` | CSV | 27 rows, 15 columns | 20,262 B (19.8 KB) | the 27 real evaluation cases: findings text and reference category | 5 cases entered by hand (Radiopaedia 3, PMC 2), plus 22 accepted Europe PMC candidates appended by `merge_reviewed.py` | per row: CC BY 18, CC BY-NC 4, CC BY-NC-SA 3.0 3, CC BY 4.0 2 |
 | `data/real/split.csv` | CSV | 27 rows, 5 columns | 1,813 B (1.8 KB) | the frozen development/test split (tag `eval-freeze`) | `data_tools/split_real.py`, seed 2026 | project |
 | `data/real/candidates_europepmc.csv` | CSV (git-ignored, local only) | 59 rows, 13 columns | 143,574 B (140.2 KB) | review sheet: 22 accept, 37 reject, from 42 articles | `data_tools/extract_candidates.py` | per row, as the source article |
-| `data/real/annotations/annotator_a.csv` | CSV | 5 rows, 6 columns | 127 B | feature-level annotation template, annotator A (not yet filled) | project | project |
-| `data/real/annotations/annotator_b.csv` | CSV | 5 rows, 6 columns | 127 B | feature-level annotation template, annotator B (not yet filled; identical to A by design) | project | project |
-| `data/real/annotations/agreement.json` | JSON | 4 keys | 128 B | inter-annotator status: "not yet collected (single reviewer)", 0 rows filled, 5 matched ids | `data_tools/annotator_kappa.py` | project |
+| `data/real/annotator_b_sheet.csv` | CSV | 19 rows, 9 columns | 7373 B | blind sheet for the reference-reproducibility study: development reports only, in a fixed shuffled order, with empty answer columns; no reference category, split, source or system output | `data_tools/make_annotation_sheets.py`, seed 2026 | project |
+| `data/real/annotations/agreement.json` | JSON | 4 keys | 256 B | reference-reproducibility status: "not yet collected (single reviewer)", 19 development cases, 0 rows filled | `data_tools/annotator_kappa.py --sheets` | project |
 
 ### 2.2 Evaluation results on the real cases (derived)
 
@@ -169,13 +168,15 @@ figures, which are present.
 | `source_paragraph` | the full CT/MRI paragraph the findings were taken from, for the reviewer |
 | `category_sentence` | the sentence that stated the category (removed from `findings_text`) |
 
-**`data/real/annotations/annotator_a.csv` and `annotator_b.csv`**
+**`data/real/annotator_b_sheet.csv`** (filled by one independent annotator from `docs/ANNOTATION_GUIDE.md`)
 
 | Column | Holds |
 | --- | --- |
-| `id` | case id (the 5 hand-entered cases are prefilled) |
-| `gold_aphe`, `gold_washout`, `gold_capsule`, `gold_growth` | the annotator's feature states |
-| `gold_size_mm` | the annotator's size in mm |
+| `row`, `id` | the fixed shuffled order and the case id |
+| `report` | the findings text, as in `radiopaedia_cases.csv` |
+| `aphe`, `washout`, `capsule`, `growth` | the annotator's feature states: present, absent, uncertain or not_documented |
+| `size_mm` | the annotator's size in mm, empty if the report gives none |
+| `notes` | optional free text |
 
 **`data/real/ct_lesion_sizes.csv`**
 

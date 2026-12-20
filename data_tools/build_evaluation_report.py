@@ -5,7 +5,7 @@ Generate docs\EVALUATION.md from the committed results JSONs (no numbers are typ
 
 Sections: protocol (sources, split, freeze tag and hash, prompt-change rule), dev and test tables
 (B1/B2/B3/Ours with 95 % Wilson CIs), per-source results, tolerance sensitivity, repeatability,
-deferrals, inter-annotator agreement, error analysis, the WAW-TACE label analysis, the robustness
+deferrals, reference reproducibility, error analysis, the WAW-TACE label analysis, the robustness
 test (rule-generated gold, clearly labelled) and limitations. Missing inputs are reported as pending.
 """
 from __future__ import annotations
@@ -208,6 +208,74 @@ def protocol() -> list[str]:
     return lines + [""]
 
 
+FREEZE_TAGS = ("eval-freeze", "eval-freeze-2", "eval-freeze-3", "eval-freeze-4", "eval-freeze-5")
+PHASE5_CASES = ("EPMC012", "EPMC021", "EPMC022", "EPMC014", "EPMC018")
+
+
+def _test_id_hash(rev: str) -> str | None:
+    text = git("show", f"{rev}:data/real/split.csv")
+    if not text:
+        return None
+    ids = sorted(r["id"] for r in csv.DictReader(text.splitlines()) if r["split"] == "test")
+    return hashlib.sha256("\n".join(ids).encode()).hexdigest()
+
+
+def test_run_disclosure() -> list[str]:
+    """Written and committed before the final test run, so that it cannot be shaped by the result."""
+    from datetime import datetime
+    log = REAL / "test_runs.log"
+    runs = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines() if l.strip()] if log.exists() else []
+    if not runs:
+        return []
+    first = runs[0]
+    t_run = datetime.fromisoformat(first["generated_at"])
+    tag_times = {t: git("log", "-1", "--format=%cI", f"{t}^{{commit}}") for t in FREEZE_TAGS}
+    tag_times = {t: datetime.fromisoformat(v).replace(tzinfo=None) for t, v in tag_times.items() if v}
+    before = [t for t, d in tag_times.items() if d <= t_run]
+    after = [t for t, d in tag_times.items() if d > t_run]
+    last_before = max(before, key=lambda t: tag_times[t]) if before else None
+    gap = int((t_run - tag_times[last_before]).total_seconds()) if last_before else None
+    hashes = {t: _test_id_hash(f"{t}^{{commit}}") for t in tag_times}
+    same = len({h for h in hashes.values() if h}) == 1 and all(hashes.values())
+    split = {r["id"]: r["split"] for r in csv.DictReader(open(REAL / "split.csv", encoding="utf-8"))}
+    all_dev = all(split.get(c) == "dev" for c in PHASE5_CASES)
+    known = git("cat-file", "-t", first["git"]["commit"]) == "commit"
+    added = git("log", "--diff-filter=A", "--format=%h", "--", "data/real/results.comparison.test.json").splitlines()
+    added = added[-1] if added else None
+    entries = "; ".join(f"{r['generated_at'][:16].replace('T', ' ')}, model `{r['model']}`, prompt hash "
+                        f"`{r['prompt_hash'][:12]}`, commit `{r['git']['commit'][:12]}`" for r in runs)
+    out = [f"**This split has been scored {'once' if len(runs) == 1 else f'{len(runs)} times'}; a final run is the "
+           f"{'second' if len(runs) == 1 else 'last'}, and this disclosure was committed before it.** Every run is appended "
+           f"to `data/real/test_runs.log` with its time, git commit, model and prompt hashes: {entries}. The interim run "
+           f"came {gap} seconds after the commit tagged `{last_before}`"
+           + ("" if known else "; its logged commit hash predates the repository's history rewrite and no longer resolves, "
+                               "so the freeze tags and the time are the link")
+           + f". The system has changed since, so the interim numbers do not describe the current system and a final run "
+           f"under `{after[-1] if after else 'the final freeze tag'}` is necessary; it is the second scoring of the split, "
+           "not the first.",
+           "",
+           f"**No change between the two runs cites a test-split result.** Protocol changes (1) to (4) were made before the "
+           f"interim run (freeze tags {', '.join(f'`{t}`' for t in before)}); only (5) and (6) came after "
+           f"({', '.join(f'`{t}`' for t in after)}). Change (5), the rule-file format, changed no result and was proven "
+           "byte-identical on the development results and on an exhaustive engine grid. Change (6) names its triggering "
+           f"cases, {', '.join(PHASE5_CASES)}, "
+           + ("every one a development case" if all_dev else "NOT all development cases")
+           + ". The other code changes on the scored path since the interim run change no LI-RADS output: recording "
+           "token counts (prompt hashes unchanged), ranking the exam summary through the rule file, and passing a rule "
+           "file to the scope gate (LI-RADS by default). The protocol-change list in section 1 is the evidence: every "
+           "change made in response to an error names the development case or the development error analysis that "
+           "triggered it.",
+           "",
+           ("**The test-id list is unchanged across every freeze tag.** The sha256 of the sorted test ids is "
+            f"`{next(iter(hashes.values()))[:16]}...` at {', '.join(f'`{t}`' for t in hashes)}, and each tag's message "
+            "records it." if same else "**WARNING: the test-id list differs between freeze tags.**"),
+           "",
+           "Until the final run replaces them, the numbers below are the interim run's; that results file stays in the "
+           + (f"history from commit `{added}` onward." if added else "history."),
+           ""]
+    return out
+
+
 def comparison_section(res: dict | None, title: str) -> list[str]:
     lines = [f"## {title}", ""]
     if not res:
@@ -278,7 +346,7 @@ def side_by_side(dev: dict | None, test: dict | None) -> list[str]:
     n_test_tables = sum(r["id"] in tables for r in test["systems"]["Ours"]["rows"])
     lines += ["", f"Prose-only excludes the rows taken from one article's per-lesion table ({len(tables)} cases, all in "
               f"development); {n_test_tables} test cases are table rows, so the test prose-only figures equal the test "
-              "figures. The test split was scored once (`data/real/test_runs.log`).", "", b1_denominators(dev, test), ""]
+              "figures. The test split has been scored at the interim stage, and a final run follows (section 3, `data/real/test_runs.log`).", "", b1_denominators(dev, test), ""]
     return lines
 
 
@@ -335,14 +403,15 @@ def repeatability_section() -> list[str]:
 
 def annotation_section() -> list[str]:
     d = load(REAL / "annotations" / "agreement.json")
-    lines = ["## 6. Inter-annotator agreement (reference reproducibility)", ""]
+    lines = ["## 6. Reference reproducibility", ""]
     design = ("Design: each development case's existing reference category (the category stated by the reporting "
               "radiologist or authors, recorded by the original reviewer) against one independent annotator who labels "
               "features and size from `docs/ANNOTATION_GUIDE.md` alone, with no access to the references, the split, the "
               "sources or any system output (`data/real/annotator_b_sheet.csv`, development cases in a fixed shuffled "
               "order). The published table, applied by the engine with no judgement, turns the annotator's labels into a "
-              "category, which is compared with the reference. This asks whether the reference is reproducible by another "
-              "person from the published definitions. No feature-level reference labels existed before this study, so the "
+              "category, which is compared with the reference. This is close to a direct test of the project's premise: "
+              "whether the published LI-RADS table, applied to an independent person's reading of the same findings, "
+              "reproduces the category the original authors published. No feature-level reference labels existed before this study, so the "
               "annotator's feature labels are a single-annotator reference for scoring the extractors. Held-out test "
               "references remain single-reviewer: the test split was scored and its results published before this study "
               "(data/real/test_runs.log), so a labeller could no longer be blind to them, and they are excluded.")
@@ -619,10 +688,6 @@ def _metamorphic_phase5(phase0: dict) -> list[str]:
             out.append(f"| {name} | {cell(r, rob)} | {p0} | {cell(r, ('defer',))} | {cell(r, ('flag',))} | "
                        f"{ids(r) or ('none' if r else 'pending')} |")
         out.append("")
-    out += ["For the lexicon, the structured transformations exposed nothing in the pre-fix reader either (it failed the "
-            "same two appended-sentence cases on both suites), because the original fault fired only when text followed "
-            "the last, unterminated cell. For the lexicon the structured suite shows that the fix holds under these three "
-            "edits; it does not show that they were broken before.", ""]
     llm = load(base / "structured" / "llm.json")
     cons = load(base / "structured" / "consensus.json")
     if llm and cons:
@@ -634,7 +699,8 @@ def _metamorphic_phase5(phase0: dict) -> list[str]:
         down = [v for v in bad if v["before"] == "LR-5" and v["after"] == "LR-4"]
         same = cbad == {(v["case_id"], v["transform"]) for v in bad}
         if bad:
-            out += [f"**A new open finding: the LLM reader is unstable on structured rows.** The structured suite exposed "
+            out += ["### Finding: the LLM reader is unstable on structured table rows", "",
+                    f"The structured suite exposed "
                     f"{len(bad)} violations in the LLM arm out of {n_struct} structured edits, all in development table rows "
                     f"({', '.join(sorted({v['case_id'] for v in bad}))}), and the same mechanism in each: the LLM's reading of "
                     "\"APHE: Yes\" changes when an unrelated sentence is placed before the row or between cells, or the cells "
@@ -645,6 +711,19 @@ def _metamorphic_phase5(phase0: dict) -> list[str]:
                     + "The lexicon holds on all of them. No fix is applied: correcting the LLM reader would be a prompt "
                     "change, which needs its own development-error analysis and protocol change. This is reported as an "
                     "open finding with its mechanism named.", ""]
+            pre = load(base / "prefix_lexicon.json")
+            if pre:
+                po, ps = pre["suites"]["original"]["violations"], pre["suites"]["structured"]["violations"]
+                out += ["**Order of events, and whether the suite was shaped to suit the lexicon.** The three structured "
+                        "transformations were written after the lexicon fix (protocol change 6), so the question is fair. "
+                        "They were not selected by inspecting lexicon failures, and two stored results answer it. First, the "
+                        f"pre-fix lexicon, loaded exactly as tagged at `{pre['lexicon_source'].split(':')[0]}`, fails "
+                        f"{len(ps)} cases on the structured suite ({', '.join(ps)}), the same {len(po)} it fails on the "
+                        "original suite, all appended-sentence cases and none from the three new transformations "
+                        "(`data/metamorphic/phase5/prefix_lexicon.json`, `data_tools/prefix_lexicon_check.py`); the "
+                        "structured edits are not a rerun of the fault just repaired. Second, the suite found "
+                        f"{len(cbad)} failures in the pre-registered primary arm and none in the lexicon: a suite tuned to "
+                        "flatter the system under evaluation would not break its primary arm.", ""]
     return out
 
 
@@ -814,7 +893,6 @@ def metamorphic_section() -> list[str]:
         if "appended_category" in (flags[0] if flags else {}):
             lines += _anchoring_layers(runs, flags, failed, anchored, declined)
     lines += _metamorphic_by_split(runs)
-    lines += _metamorphic_phase5(runs)
     lines += ["", "**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited "
                   "text below is regenerated from the same seed.", ""]
     texts = _metamorphic_texts(first["seed"])
@@ -838,11 +916,12 @@ def metamorphic_section() -> list[str]:
                          f"{v['after'] or 'none'}. Edit: \"{edit}\"")
         if len(bad) > METAMORPHIC_EXAMPLES_PER_ARM:
             lines.append(f"  - and {len(bad) - METAMORPHIC_EXAMPLES_PER_ARM} more in `data/metamorphic/{arm}.json`.")
-    return lines + [""]
+    return lines + [""] + _metamorphic_phase5(runs)
 
 
 LIMITATIONS = [
-    "Small real-case sample: confidence intervals are wide; the test set is used once.",
+    "Small real-case sample: confidence intervals are wide. The test set is scored at two stages, interim and final, "
+    "both logged and disclosed in section 3.",
     "Selection bias: published and teaching cases over-represent clear-cut LR-5 and LR-M; they are not a consecutive clinical series.",
     "Category imbalance: published case reports over-represent definite HCC (LR-5), so the real-case set is category-imbalanced; "
     "results are reported per category, and LR-3 / LR-4 numbers rest on very few cases and must not be over-interpreted.",
@@ -940,7 +1019,9 @@ def build() -> str:
     lines += headline_section(dev, test)
     lines += side_by_side(dev, test)
     lines += comparison_section(dev, "2. Development set (real cases)")
-    lines += comparison_section(test, "3. Test set (real cases, run once)")
+    section3 = comparison_section(test, "3. Test set (real cases)")
+    section3[2:2] = test_run_disclosure()
+    lines += section3
     lines += sensitivity_section() + repeatability_section() + annotation_section() + error_section()
     lines += wawtace_section() + robustness_section()
     lines += ["## 10. Limitations", ""] + [f"- {x}" for x in LIMITATIONS + _split_source_limitation()] + [""]

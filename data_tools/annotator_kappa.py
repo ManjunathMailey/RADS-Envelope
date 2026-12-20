@@ -1,8 +1,8 @@
 r"""
-Inter-annotator agreement on feature-level gold labels.
+Reference reproducibility (--sheets) and a generic two-file label comparison.
 
     .\.venv\Scripts\python.exe data_tools\annotator_kappa.py --sheets
-    .\.venv\Scripts\python.exe data_tools\annotator_kappa.py annotator_a.csv annotator_b.csv
+    .\.venv\Scripts\python.exe data_tools\annotator_kappa.py labels_1.csv labels_2.csv
 
 --sheets runs the reference-reproducibility study: the existing reference category of each
 DEVELOPMENT case (radiologist_category in data/real/radiopaedia_cases.csv) against one independent

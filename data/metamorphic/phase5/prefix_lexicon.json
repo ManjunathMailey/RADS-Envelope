@@ -1,0 +1,19 @@
+{
+ "lexicon_source": "eval-freeze-4:radsenvelope/extraction/lexicon.py",
+ "suites": {
+  "original": {
+   "generated_cases": 242,
+   "violations": [
+    "EPMC012 (irrelevant_finding)",
+    "EPMC021 (irrelevant_finding)"
+   ]
+  },
+  "structured": {
+   "generated_cases": 275,
+   "violations": [
+    "EPMC012 (irrelevant_finding)",
+    "EPMC021 (irrelevant_finding)"
+   ]
+  }
+ }
+}

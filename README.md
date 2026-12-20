@@ -128,7 +128,7 @@ flowchart LR
     FZ --> OA["Our systems<br/>Ours (LLM-only ablation)<br/>Ours-consensus (primary)"]
     BA --> PR["Pre-registration committed<br/>before implementation"]
     OA --> PR
-    PR --> TS["Test split scored once<br/>logged with commit and prompt hash"]
+    PR --> TS["Test split scored only under a freeze tag<br/>every run logged with commit and prompt hash"]
 ```
 
 Every number below is copied from [docs/EVALUATION.md](docs/EVALUATION.md), which is generated from the
@@ -137,7 +137,7 @@ counts as wrong.
 
 **Real cases** ([EVALUATION.md, Results at a glance, sections 2 and 3](docs/EVALUATION.md#results-at-a-glance-development-vs-test-real-cases))
 
-| System | Development accuracy | Test accuracy (scored once) | Envelope coverage, dev | Envelope coverage, test | Contradictions, dev | Contradictions, test |
+| System | Development accuracy | Test accuracy (interim run, 13 Nov 2026) | Envelope coverage, dev | Envelope coverage, test | Contradictions, dev | Contradictions, test |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 LLM-direct | 0.06 [0.01 to 0.28] (1/16) | 0.29 [0.08 to 0.64] (2/7) |, |, | 5/14 | 3/5 |
 | B2 lexicon + rules | **0.81** [0.57 to 0.93] (13/16) | 0.57 [0.25 to 0.84] (4/7) |, |, | 0/19 | 0/8 |
@@ -309,7 +309,7 @@ setup.ps1, run.ps1, reproduce.ps1
 ## Roadmap
 
 1. Radiologist validation of references and error attribution
-2. Second annotator and per-feature inter-annotator agreement
+2. Reference reproducibility: an independent annotator's reading of the development reports, run through the published table and compared with the published categories (sheet and guide ready)
 3. A larger held-out test set, pre-registered and scored once, with a risk-coverage curve
 4. BI-RADS as a new rule file on the same engine, and a Lung-RADS real-case evaluation if reports become available
 5. External evaluation on RXL-RADSet
