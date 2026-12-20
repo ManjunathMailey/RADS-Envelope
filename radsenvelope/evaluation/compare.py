@@ -21,7 +21,7 @@ import time
 
 from radsenvelope.engine.ruleset import FEATURES
 from radsenvelope.extraction.consensus import EXTRACTOR_DISAGREEMENT, combine_extractors
-from radsenvelope.extraction.schema import Extraction
+from radsenvelope.extraction.schema import Extraction, require_evidence
 from radsenvelope.extraction.segment import split_sections
 from radsenvelope.generation import impression
 from radsenvelope.pipeline import Settings, analyse_report, run_observation
@@ -70,7 +70,7 @@ def _extraction(row: dict) -> Extraction:
     data = {"size_mm": row.get("size_mm"), "size_evidence": row.get("size_evidence") or ""}
     for k in FEATURES:
         data[k] = {"state": (row.get("features") or {}).get(k, "not_documented"), "evidence": ev.get(k, "") or ""}
-    return Extraction.model_validate(data)
+    return require_evidence(Extraction.model_validate(data))[0]      # the pipeline's evidence check, on stored rows
 
 
 def consensus_row(llm_row: dict, lex_row: dict) -> dict:

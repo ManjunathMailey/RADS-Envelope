@@ -4683,7 +4683,7 @@
      "value": null,
      "ci95": null
     },
-    "mean_seconds": 0.0,
+    "mean_seconds": 0.001,
     "features": {
      "aphe": {
       "accuracy": 0.925,
@@ -4722,7 +4722,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.002,
+     "seconds": 0.019,
      "size_mm": 29.0,
      "features": {
       "aphe": "present",
@@ -4788,7 +4788,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.0,
      "features": {
       "aphe": "present",
@@ -4821,7 +4821,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 40.0,
      "features": {
       "aphe": "present",
@@ -4854,7 +4854,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 21.0,
      "features": {
       "aphe": "present",
@@ -4887,7 +4887,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.0,
      "features": {
       "aphe": "absent",
@@ -4921,7 +4921,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 10.0,
      "features": {
       "aphe": "absent",
@@ -4955,7 +4955,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 37.0,
      "features": {
       "aphe": "uncertain",
@@ -4988,7 +4988,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 23.0,
      "features": {
       "aphe": "present",
@@ -5022,7 +5022,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.0,
      "features": {
       "aphe": "not_documented",
@@ -5056,7 +5056,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 14.0,
      "features": {
       "aphe": "not_documented",
@@ -5090,7 +5090,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
@@ -5123,7 +5123,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "absent",
@@ -5156,7 +5156,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 25.0,
      "features": {
       "aphe": "absent",
@@ -5190,7 +5190,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "present",
@@ -5224,7 +5224,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "not_documented",
@@ -5257,7 +5257,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -5292,7 +5292,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 9.5,
      "features": {
       "aphe": "uncertain",
@@ -5327,7 +5327,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 11.0,
      "features": {
       "aphe": "not_documented",
@@ -5361,7 +5361,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 31.0,
      "features": {
       "aphe": "uncertain",
@@ -5394,7 +5394,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 44.0,
      "features": {
       "aphe": "present",
@@ -5428,7 +5428,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 33.0,
      "features": {
       "aphe": "present",
@@ -5461,7 +5461,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 14.0,
      "features": {
       "aphe": "present",
@@ -5494,7 +5494,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -5527,7 +5527,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 12.0,
      "features": {
       "aphe": "absent",
@@ -5562,7 +5562,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 34.0,
      "features": {
       "aphe": "uncertain",
@@ -5595,7 +5595,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 41.0,
      "features": {
       "aphe": "absent",
@@ -5628,7 +5628,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.0,
      "features": {
       "aphe": "present",
@@ -5662,7 +5662,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.003,
      "size_mm": 37.0,
      "features": {
       "aphe": "uncertain",
@@ -5696,7 +5696,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 19.5,
      "features": {
       "aphe": "not_documented",
@@ -5730,7 +5730,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
@@ -5764,7 +5764,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 22.0,
      "features": {
       "aphe": "uncertain",
@@ -5798,7 +5798,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 11.0,
      "features": {
       "aphe": "not_documented",
@@ -5832,7 +5832,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.002,
+     "seconds": 0.001,
      "size_mm": 23.0,
      "features": {
       "aphe": "uncertain",
@@ -5865,7 +5865,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 24.0,
      "features": {
       "aphe": "present",
@@ -5933,7 +5933,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 10.5,
      "features": {
       "aphe": "absent",
@@ -5967,7 +5967,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 33.0,
      "features": {
       "aphe": "not_documented",
@@ -6000,7 +6000,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -6034,7 +6034,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
@@ -6068,7 +6068,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 11.0,
      "features": {
       "aphe": "present",
@@ -6102,7 +6102,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 38.0,
      "features": {
       "aphe": "not_documented",
@@ -6135,7 +6135,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 34.0,
      "features": {
       "aphe": "present",
@@ -6169,7 +6169,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 9.5,
      "features": {
       "aphe": "absent",
@@ -6202,7 +6202,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 30.0,
      "features": {
       "aphe": "present",
@@ -6235,7 +6235,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 14.0,
      "features": {
       "aphe": "absent",
@@ -6268,7 +6268,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 13.0,
      "features": {
       "aphe": "absent",
@@ -6302,7 +6302,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 23.0,
      "features": {
       "aphe": "present",
@@ -6337,7 +6337,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.5,
      "features": {
       "aphe": "present",
@@ -6370,7 +6370,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 32.0,
      "features": {
       "aphe": "present",
@@ -6404,7 +6404,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "present",
@@ -6438,7 +6438,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "not_documented",
@@ -6472,7 +6472,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.003,
      "size_mm": 33.0,
      "features": {
       "aphe": "not_documented",
@@ -6506,7 +6506,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 24.0,
      "features": {
       "aphe": "present",
@@ -6540,7 +6540,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
@@ -6574,7 +6574,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 27.0,
      "features": {
       "aphe": "present",
@@ -6608,7 +6608,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
@@ -6641,7 +6641,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 14.0,
      "features": {
       "aphe": "present",
@@ -6674,7 +6674,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 7.0,
      "features": {
       "aphe": "present",
@@ -6709,7 +6709,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 21.0,
      "features": {
       "aphe": "present",
@@ -6744,7 +6744,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 41.0,
      "features": {
       "aphe": "not_documented",
@@ -6812,7 +6812,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 19.5,
      "features": {
       "aphe": "uncertain",
@@ -6845,7 +6845,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 32.0,
      "features": {
       "aphe": "present",
@@ -6878,7 +6878,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.0,
      "features": {
       "aphe": "present",
@@ -6911,7 +6911,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 24.0,
      "features": {
       "aphe": "present",
@@ -6945,7 +6945,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -6978,7 +6978,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.002,
+     "seconds": 0.001,
      "size_mm": 9.5,
      "features": {
       "aphe": "absent",
@@ -7012,7 +7012,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.0,
      "features": {
       "aphe": "present",
@@ -7046,7 +7046,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 25.0,
      "features": {
       "aphe": "not_documented",
@@ -7080,7 +7080,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 21.0,
      "features": {
       "aphe": "absent",
@@ -7113,7 +7113,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 44.0,
      "features": {
       "aphe": "present",
@@ -7146,7 +7146,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 44.0,
      "features": {
       "aphe": "absent",
@@ -7180,7 +7180,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 33.0,
      "features": {
       "aphe": "present",
@@ -7215,7 +7215,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 19.5,
      "features": {
       "aphe": "uncertain",
@@ -7249,7 +7249,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 26.0,
      "features": {
       "aphe": "uncertain",
@@ -7283,7 +7283,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 10.0,
      "features": {
       "aphe": "present",
@@ -7350,7 +7350,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.5,
      "features": {
       "aphe": "present",
@@ -7384,7 +7384,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "uncertain",
@@ -7417,7 +7417,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
@@ -7450,7 +7450,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
@@ -7483,7 +7483,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 41.0,
      "features": {
       "aphe": "present",
@@ -7516,7 +7516,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
@@ -7549,7 +7549,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 31.0,
      "features": {
       "aphe": "present",
@@ -7584,7 +7584,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
@@ -7618,7 +7618,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 18.0,
      "features": {
       "aphe": "present",
@@ -7651,7 +7651,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 16.0,
      "features": {
       "aphe": "absent",
@@ -7684,7 +7684,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 13.0,
      "features": {
       "aphe": "present",
@@ -7718,7 +7718,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "present",
@@ -7785,7 +7785,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 8.0,
      "features": {
       "aphe": "present",
@@ -7820,7 +7820,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 9.5,
      "features": {
       "aphe": "uncertain",
@@ -7855,7 +7855,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.003,
      "size_mm": 20.0,
      "features": {
       "aphe": "not_documented",
@@ -7922,7 +7922,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "present",
@@ -7956,7 +7956,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 22.0,
      "features": {
       "aphe": "not_documented",
@@ -7990,7 +7990,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
@@ -8023,7 +8023,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -8057,7 +8057,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 8.0,
      "features": {
       "aphe": "not_documented",
@@ -8090,7 +8090,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.5,
      "features": {
       "aphe": "absent",
@@ -8123,7 +8123,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 23.0,
      "features": {
       "aphe": "absent",
@@ -8156,7 +8156,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -8191,7 +8191,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 20.0,
      "features": {
       "aphe": "not_documented",
@@ -8225,7 +8225,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 40.0,
      "features": {
       "aphe": "present",
@@ -8258,7 +8258,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -8292,7 +8292,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 19.0,
      "features": {
       "aphe": "absent",
@@ -8325,7 +8325,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 26.0,
      "features": {
       "aphe": "present",
@@ -8359,7 +8359,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 39.0,
      "features": {
       "aphe": "absent",
@@ -8392,7 +8392,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 15.0,
      "features": {
       "aphe": "present",
@@ -8425,7 +8425,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.5,
      "features": {
       "aphe": "absent",
@@ -8459,7 +8459,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 11.0,
      "features": {
       "aphe": "present",
@@ -8492,7 +8492,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 7.0,
      "features": {
       "aphe": "present",
@@ -8526,7 +8526,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 32.0,
      "features": {
       "aphe": "uncertain",
@@ -8559,7 +8559,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 16.0,
      "features": {
       "aphe": "absent",
@@ -8627,7 +8627,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 11.0,
      "features": {
       "aphe": "uncertain",
@@ -8661,7 +8661,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 7.0,
      "features": {
       "aphe": "present",
@@ -8695,7 +8695,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 44.0,
      "features": {
       "aphe": "not_documented",
@@ -8728,7 +8728,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 43.0,
      "features": {
       "aphe": "absent",
@@ -8763,7 +8763,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 10.5,
      "features": {
       "aphe": "not_documented",
@@ -8797,7 +8797,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.5,
      "features": {
       "aphe": "present",
@@ -8830,7 +8830,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "present",
@@ -8863,7 +8863,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 33.0,
      "features": {
       "aphe": "absent",
@@ -8897,7 +8897,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "absent",
@@ -8930,7 +8930,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 17.0,
      "features": {
       "aphe": "absent",
@@ -8964,7 +8964,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 39.0,
      "features": {
       "aphe": "not_documented",
@@ -8998,7 +8998,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 35.0,
      "features": {
       "aphe": "absent",
@@ -9031,7 +9031,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "absent",
@@ -9064,7 +9064,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 31.0,
      "features": {
       "aphe": "present",
@@ -9131,7 +9131,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 22.0,
      "features": {
       "aphe": "uncertain",
@@ -9164,7 +9164,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 11.0,
      "features": {
       "aphe": "present",
@@ -9197,7 +9197,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 28.0,
      "features": {
       "aphe": "present",
@@ -9230,7 +9230,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 28.0,
      "features": {
       "aphe": "present",
@@ -9263,7 +9263,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 13.0,
      "features": {
       "aphe": "present",
@@ -9296,7 +9296,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 37.0,
      "features": {
       "aphe": "absent",
@@ -9329,7 +9329,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.0,
      "features": {
       "aphe": "absent",
@@ -9364,7 +9364,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 10.5,
      "features": {
       "aphe": "uncertain",
@@ -9399,7 +9399,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.005,
+     "seconds": 0.002,
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
@@ -9433,7 +9433,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 10.5,
      "features": {
       "aphe": "absent",
@@ -9467,7 +9467,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 8.0,
      "features": {
       "aphe": "present",
@@ -9502,7 +9502,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 9.0,
      "features": {
       "aphe": "not_documented",
@@ -9537,7 +9537,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.0,
      "features": {
       "aphe": "present",
@@ -9571,7 +9571,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 26.0,
      "features": {
       "aphe": "uncertain",
@@ -9606,7 +9606,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 20.0,
      "features": {
       "aphe": "uncertain",
@@ -9640,7 +9640,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 6.0,
      "features": {
       "aphe": "present",
@@ -9673,7 +9673,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -9707,7 +9707,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 6.0,
      "features": {
       "aphe": "absent",
@@ -9741,7 +9741,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 19.5,
      "features": {
       "aphe": "absent",
@@ -9775,7 +9775,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.003,
      "size_mm": 36.0,
      "features": {
       "aphe": "not_documented",
@@ -9809,7 +9809,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 44.0,
      "features": {
       "aphe": "uncertain",
@@ -9843,7 +9843,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "not_documented",
@@ -9877,7 +9877,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.003,
      "size_mm": 24.0,
      "features": {
       "aphe": "not_documented",
@@ -9912,7 +9912,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 40.0,
      "features": {
       "aphe": "not_documented",
@@ -9947,7 +9947,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 20.0,
      "features": {
       "aphe": "uncertain",
@@ -9981,7 +9981,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 19.0,
      "features": {
       "aphe": "absent",
@@ -10014,7 +10014,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 28.0,
      "features": {
       "aphe": "present",
@@ -10049,7 +10049,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 9.0,
      "features": {
       "aphe": "not_documented",
@@ -10084,7 +10084,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 19.0,
      "features": {
       "aphe": "not_documented",
@@ -10119,7 +10119,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 9.0,
      "features": {
       "aphe": "uncertain",
@@ -10154,7 +10154,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 19.5,
      "features": {
       "aphe": "uncertain",
@@ -10188,7 +10188,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 9.0,
      "features": {
       "aphe": "present",
@@ -10223,7 +10223,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 9.0,
      "features": {
       "aphe": "present",
@@ -10257,7 +10257,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 21.0,
      "features": {
       "aphe": "uncertain",
@@ -10290,7 +10290,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.5,
      "features": {
       "aphe": "absent",
@@ -10323,7 +10323,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 29.0,
      "features": {
       "aphe": "absent",
@@ -10356,7 +10356,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.0,
      "features": {
       "aphe": "present",
@@ -10390,7 +10390,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.0,
      "features": {
       "aphe": "absent",
@@ -10424,7 +10424,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "not_documented",
@@ -10458,7 +10458,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 9.0,
      "features": {
       "aphe": "not_documented",
@@ -10492,7 +10492,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.0,
      "features": {
       "aphe": "present",
@@ -10527,7 +10527,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.003,
      "size_mm": 10.0,
      "features": {
       "aphe": "uncertain",
@@ -10561,7 +10561,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 39.0,
      "features": {
       "aphe": "present",
@@ -10595,7 +10595,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
@@ -10628,7 +10628,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 26.0,
      "features": {
       "aphe": "absent",
@@ -10661,7 +10661,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 7.0,
      "features": {
       "aphe": "not_documented",
@@ -10696,7 +10696,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 10.5,
      "features": {
       "aphe": "not_documented",
@@ -10729,7 +10729,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 21.0,
      "features": {
       "aphe": "present",
@@ -10764,7 +10764,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 21.0,
      "features": {
       "aphe": "present",
@@ -10799,7 +10799,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 19.5,
      "features": {
       "aphe": "not_documented",
@@ -10834,7 +10834,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 21.0,
      "features": {
       "aphe": "uncertain",
@@ -10867,7 +10867,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "present",
@@ -10902,7 +10902,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 9.5,
      "features": {
       "aphe": "not_documented",
@@ -10936,7 +10936,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.0,
      "features": {
       "aphe": "not_documented",
@@ -10970,7 +10970,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 9.5,
      "features": {
       "aphe": "absent",
@@ -11037,7 +11037,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
@@ -11071,7 +11071,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.002,
      "size_mm": 9.5,
      "features": {
       "aphe": "present",
@@ -11106,7 +11106,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 15.0,
      "features": {
       "aphe": "uncertain",
@@ -11140,7 +11140,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 36.0,
      "features": {
       "aphe": "uncertain",
@@ -11173,7 +11173,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 15.0,
      "features": {
       "aphe": "present",
@@ -11206,7 +11206,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 44.0,
      "features": {
       "aphe": "absent",
@@ -11239,7 +11239,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 20.0,
      "features": {
       "aphe": "present",
@@ -11274,7 +11274,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.004,
      "size_mm": 21.0,
      "features": {
       "aphe": "not_documented",
@@ -11307,7 +11307,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 44.0,
      "features": {
       "aphe": "absent",
@@ -11342,7 +11342,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
@@ -11375,7 +11375,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 19.0,
      "features": {
       "aphe": "absent",
@@ -11409,7 +11409,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.002,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
@@ -11442,7 +11442,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 31.0,
      "features": {
       "aphe": "present",
@@ -11593,12 +11593,12 @@
     "mean_seconds": 3.795,
     "features": {
      "aphe": {
-      "accuracy": 0.97,
-      "macro_f1": 0.945
+      "accuracy": 1.0,
+      "macro_f1": 1.0
      },
      "washout": {
-      "accuracy": 0.935,
-      "macro_f1": 0.804
+      "accuracy": 0.985,
+      "macro_f1": 0.974
      },
      "capsule": {
       "accuracy": 1.0,
@@ -11879,7 +11879,7 @@
      "size_mm": 23.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -12282,7 +12282,7 @@
      "size_mm": 33.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -12499,7 +12499,7 @@
      "size_mm": 37.0,
      "features": {
       "aphe": "uncertain",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "not_documented",
@@ -12529,7 +12529,7 @@
      "seconds": 4.046,
      "size_mm": 19.5,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "present",
       "growth": "present",
@@ -12777,7 +12777,7 @@
      "seconds": 4.103,
      "size_mm": 33.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "uncertain",
       "capsule": "present",
       "growth": "absent",
@@ -13150,7 +13150,7 @@
      "size_mm": 32.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -13211,7 +13211,7 @@
      "seconds": 3.762,
      "size_mm": 9.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "absent",
       "capsule": "present",
       "growth": "present",
@@ -13677,7 +13677,7 @@
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -14606,7 +14606,7 @@
      "seconds": 3.3,
      "size_mm": 22.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "absent",
       "capsule": "absent",
       "growth": "absent",
@@ -14669,7 +14669,7 @@
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -14823,7 +14823,7 @@
      "seconds": 3.947,
      "size_mm": 20.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "absent",
       "growth": "absent",
@@ -14917,7 +14917,7 @@
      "size_mm": 19.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "not_documented",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -15258,7 +15258,7 @@
      "size_mm": 7.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "uncertain",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -16342,7 +16342,7 @@
      "seconds": 3.84,
      "size_mm": 20.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "present",
       "growth": "present",
@@ -16932,7 +16932,7 @@
      "size_mm": 10.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -17211,7 +17211,7 @@
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "uncertain",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -17459,7 +17459,7 @@
      "size_mm": 9.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "uncertain",
       "af_malignant": "not_documented",
@@ -17707,7 +17707,7 @@
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "not_documented",
       "af_malignant": "not_documented",
@@ -22701,33 +22701,33 @@
       1.0
      ]
     },
-    "mean_envelope_size": 1.62,
+    "mean_envelope_size": 1.665,
     "alert_rate": {
-     "k": 101,
+     "k": 109,
      "n": 200,
-     "value": 0.505,
+     "value": 0.545,
      "ci95": [
-      0.4363,
-      0.5735
+      0.4758,
+      0.6125
      ]
     },
     "any_uncertainty_rate": {
-     "k": 136,
+     "k": 146,
      "n": 200,
-     "value": 0.68,
+     "value": 0.73,
      "ci95": [
-      0.6125,
-      0.7407
+      0.6646,
+      0.7868
      ]
     },
     "features": {
      "aphe": {
-      "accuracy": 0.97,
-      "macro_f1": 0.945
+      "accuracy": 1.0,
+      "macro_f1": 1.0
      },
      "washout": {
-      "accuracy": 0.935,
-      "macro_f1": 0.804
+      "accuracy": 0.985,
+      "macro_f1": 0.974
      },
      "capsule": {
       "accuracy": 1.0,
@@ -23021,14 +23021,14 @@
       "LR-5"
      ],
      "critical": false,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.956,
      "size_mm": 23.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -23456,17 +23456,18 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.885,
      "size_mm": 33.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -23700,7 +23701,7 @@
      "size_mm": 37.0,
      "features": {
       "aphe": "uncertain",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "not_documented",
@@ -23723,16 +23724,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 4.046,
      "size_mm": 19.5,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "present",
       "growth": "present",
@@ -23993,16 +23995,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
+     "critical": true,
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 4.103,
      "size_mm": 33.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "uncertain",
       "capsule": "present",
       "growth": "absent",
@@ -24397,14 +24400,14 @@
       "LR-5"
      ],
      "critical": false,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.864,
      "size_mm": 32.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -24461,16 +24464,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.762,
      "size_mm": 9.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "absent",
       "capsule": "present",
       "growth": "present",
@@ -24967,17 +24971,18 @@
      "gold": "LR-3",
      "pred": "LR-3",
      "envelope": [
-      "LR-3"
+      "LR-3",
+      "LR-4"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.935,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -25975,16 +25980,17 @@
      "gold": "LR-3",
      "pred": "LR-3",
      "envelope": [
-      "LR-3"
+      "LR-3",
+      "LR-4"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.3,
      "size_mm": 22.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "absent",
       "capsule": "absent",
       "growth": "absent",
@@ -26045,14 +26051,14 @@
       "LR-3"
      ],
      "critical": false,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.828,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -26209,16 +26215,17 @@
      "pred": "LR-4",
      "envelope": [
       "LR-3",
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
      "critical": true,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.947,
      "size_mm": 20.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "absent",
       "growth": "absent",
@@ -26320,7 +26327,7 @@
      "size_mm": 19.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "not_documented",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -26688,7 +26695,7 @@
      "size_mm": 7.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "uncertain",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -27854,16 +27861,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.84,
      "size_mm": 20.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "present",
       "growth": "present",
@@ -28499,17 +28507,18 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.944,
      "size_mm": 10.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -28811,7 +28820,7 @@
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "uncertain",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -29083,7 +29092,7 @@
      "size_mm": 9.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "uncertain",
       "af_malignant": "not_documented",
@@ -29353,7 +29362,7 @@
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "not_documented",
       "af_malignant": "not_documented",
@@ -29607,33 +29616,33 @@
       1.0
      ]
     },
-    "mean_envelope_size": 1.625,
+    "mean_envelope_size": 1.67,
     "alert_rate": {
-     "k": 101,
+     "k": 109,
      "n": 200,
-     "value": 0.505,
+     "value": 0.545,
      "ci95": [
-      0.4363,
-      0.5735
+      0.4758,
+      0.6125
      ]
     },
     "any_uncertainty_rate": {
-     "k": 136,
+     "k": 146,
      "n": 200,
-     "value": 0.68,
+     "value": 0.73,
      "ci95": [
-      0.6125,
-      0.7407
+      0.6646,
+      0.7868
      ]
     },
     "features": {
      "aphe": {
-      "accuracy": 0.97,
-      "macro_f1": 0.945
+      "accuracy": 1.0,
+      "macro_f1": 1.0
      },
      "washout": {
-      "accuracy": 0.94,
-      "macro_f1": 0.812
+      "accuracy": 0.99,
+      "macro_f1": 0.985
      },
      "capsule": {
       "accuracy": 1.0,
@@ -29651,7 +29660,7 @@
      "value": 1.0,
      "tolerance_mm": 0.5
     },
-    "disagreement_cases": 2
+    "disagreement_cases": 3
    },
    "rows": [
     {
@@ -29938,14 +29947,14 @@
       "LR-5"
      ],
      "critical": false,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.956,
      "size_mm": 23.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -30386,17 +30395,18 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.885,
      "size_mm": 33.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -30637,7 +30647,7 @@
      "size_mm": 37.0,
      "features": {
       "aphe": "uncertain",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "not_documented",
@@ -30661,16 +30671,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 4.046,
      "size_mm": 19.5,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "present",
       "growth": "present",
@@ -30939,16 +30950,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
+     "critical": true,
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 4.103,
      "size_mm": 33.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "uncertain",
       "capsule": "present",
       "growth": "absent",
@@ -31355,14 +31367,14 @@
       "LR-5"
      ],
      "critical": false,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.864,
      "size_mm": 32.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -31421,16 +31433,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.762,
      "size_mm": 9.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "absent",
       "capsule": "present",
       "growth": "present",
@@ -31942,17 +31955,18 @@
      "gold": "LR-3",
      "pred": "LR-3",
      "envelope": [
-      "LR-3"
+      "LR-3",
+      "LR-4"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.935,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -32980,16 +32994,17 @@
      "gold": "LR-3",
      "pred": "LR-3",
      "envelope": [
-      "LR-3"
+      "LR-3",
+      "LR-4"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.3,
      "size_mm": 22.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "absent",
       "capsule": "absent",
       "growth": "absent",
@@ -33052,14 +33067,14 @@
       "LR-3"
      ],
      "critical": false,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.828,
      "size_mm": 9.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "absent",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -33221,16 +33236,17 @@
      "pred": "LR-4",
      "envelope": [
       "LR-3",
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
      "critical": true,
-     "any_unresolved": false,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.947,
      "size_mm": 20.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "absent",
       "growth": "absent",
@@ -33335,7 +33351,7 @@
      "size_mm": 19.0,
      "features": {
       "aphe": "absent",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "not_documented",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -33714,7 +33730,7 @@
      "size_mm": 7.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "uncertain",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -34915,16 +34931,17 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.84,
      "size_mm": 20.0,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "present",
       "growth": "present",
@@ -35579,17 +35596,18 @@
      "gold": "LR-4",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.944,
      "size_mm": 10.0,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "absent",
       "af_malignant": "not_documented",
@@ -35900,7 +35918,7 @@
      "size_mm": 19.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "uncertain",
       "growth": "present",
       "af_malignant": "not_documented",
@@ -36180,7 +36198,7 @@
      "size_mm": 9.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "not_documented",
       "capsule": "present",
       "growth": "uncertain",
       "af_malignant": "not_documented",
@@ -36461,7 +36479,7 @@
      "size_mm": 10.5,
      "features": {
       "aphe": "present",
-      "washout": "absent",
+      "washout": "uncertain",
       "capsule": "absent",
       "growth": "not_documented",
       "af_malignant": "not_documented",
@@ -36478,7 +36496,9 @@
       "af_benign": ""
      },
      "size_evidence": "",
-     "disagreements": []
+     "disagreements": [
+      "washout"
+     ]
     },
     {
      "id": "B0198",
@@ -36585,5 +36605,17 @@
     }
    ]
   }
+ },
+ "regenerated": {
+  "generated_at": "2026-12-20T21:01:12",
+  "git": {
+   "commit": "71bce5340caa36cc439f17f54e83811e82e735fa",
+   "dirty": true
+  },
+  "model": "qwen2.5:7b-instruct",
+  "prompt_hash": "7e69f08f6618d62e892b7522a57da7ee4cb05463b83f9b8fc3999267bd041111",
+  "b1_prompt_hash": "df9d166b2218575c589d84ab0249cdb296216d3afe8c9d69acfa35d6017ec076",
+  "method": "recomputed from the stored extractions with the current code; B1 answers as stored; no model call",
+  "protocol_change": "Phase 5: lexicon table-cell reader and clause-scoped growth negation; schema evidence check (present/absent must quote its words)"
  }
 }

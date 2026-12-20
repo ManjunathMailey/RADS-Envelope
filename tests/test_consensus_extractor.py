@@ -11,7 +11,7 @@ from radsenvelope.pipeline import Settings, analyse_report
 FEATS = ("aphe", "washout", "capsule", "growth", "af_malignant", "af_benign")
 
 
-def _ex(size=18.0, ev="", **states):
+def _ex(size=18.0, ev="as reported", **states):        # asserted features quote evidence
     d = {"size_mm": size, "size_evidence": f"{size} mm" if size else ""}
     for k in FEATS:
         st = states.get(k, "not_documented")
@@ -70,9 +70,12 @@ def test_consensus_falls_back_to_lexicon_without_llm(monkeypatch):
 def test_derived_consensus_row_matches_pipeline_combination():
     llm_row = {"id": "x", "gold": "LR-4", "features": {"aphe": "present", "washout": "present", "capsule": "absent",
                "growth": "not_documented", "af_malignant": "not_documented", "af_benign": "not_documented"},
-               "evidence": {"washout": "fades"}, "size_mm": 22.0, "size_evidence": "22 mm", "size_tolerance_mm": 2.0,
+               "evidence": {"aphe": "arterial phase hyperenhancement", "washout": "fades", "capsule": "no capsule"},
+               "size_mm": 22.0, "size_evidence": "22 mm", "size_tolerance_mm": 2.0,
                "defer_reasons": [], "seconds": 1.0}
-    lex_row = {**llm_row, "features": {**llm_row["features"], "washout": "absent"}, "evidence": {}, "seconds": 0.0}
+    lex_row = {**llm_row, "features": {**llm_row["features"], "washout": "absent"},
+               "evidence": {"aphe": "arterial phase hyperenhancement", "washout": "no washout", "capsule": "no capsule"},
+               "seconds": 0.0}
     r = compare.consensus_row(llm_row, lex_row)
     assert r["features"]["washout"] == "uncertain" and r["disagreements"] == ["washout"]
     assert r["pred"] == "LR-4" and r["envelope"] == ["LR-4", "LR-5"] and r["consistent"]
@@ -80,7 +83,7 @@ def test_derived_consensus_row_matches_pipeline_combination():
 
 def test_add_consensus_keeps_other_arms_unchanged():
     rows = lambda pred: [{"id": "a", "gold": "LR-5", "pred": pred, "features": {"aphe": "present", "washout": "present"},
-                          "evidence": {}, "size_mm": 25.0, "size_evidence": "25 mm", "size_tolerance_mm": 2.0,
+                          "evidence": {"aphe": "APHE", "washout": "washout"}, "size_mm": 25.0, "size_evidence": "25 mm", "size_tolerance_mm": 2.0,
                           "defer_reasons": [], "envelope": [pred], "critical": False, "contradiction": False,
                           "consistent": True, "seconds": 0, "any_unresolved": False}]
     res = {"systems": {s: {"summary": {"marker": s}, "rows": rows("LR-5")} for s in ("B2", "B3", "Ours")}}

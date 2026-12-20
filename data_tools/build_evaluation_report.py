@@ -165,6 +165,29 @@ def protocol() -> list[str]:
                  "114 rows across six arms), and an exhaustive grid of 200,708 engine results is byte-identical to the "
                  "pre-migration engine (`data_tools/lirads_equivalence.py`, digest in `data/engine/`). The test-id list is "
                  "unchanged; the next freeze tag precedes any test scoring.")
+    dev_now = load(REAL / "results.comparison.dev.json") or {}
+    acc = "; ".join(f"{s} {v['summary']['accuracy']['k']}/{v['summary']['accuracy']['n']}"
+                    for s, v in dev_now.get("systems", {}).items() if s != "per_source")
+    lines.append("(6) Phase 5, two extraction changes, each triggered by a development error and gated on development "
+                 "accuracy. (a) Lexicon: a structured table cell \"Label: Yes/No/Present/Absent\" is read from its value, "
+                 "and threshold-growth negation is scoped to its clause like the other features. Trigger: development "
+                 "cases EPMC012 and EPMC021, whose unterminated last cell (\"Threshold Growth *: Yes\") absorbed an "
+                 "appended sentence in the metamorphic suite, so a \"no\" in that sentence flipped growth (LR-5 to LR-3). It "
+                 "implements reading the LI-RADS v2018 CT/MRI major features, threshold growth among them, as the report "
+                 "states them. **The fix is justified by development errors and is unvalidated on held-out data by "
+                 "construction: the held-out split contains no table rows.** (b) Extraction schema: a feature asserted "
+                 "present or absent must quote the words it came from; with empty evidence it becomes not documented, "
+                 "applied to both states alike. Trigger: development case EPMC022 in the metamorphic suite (APHE returned "
+                 "absent with no evidence) and the APHE-absent-without-evidence pattern in EPMC014 and EPMC018. It "
+                 "implements no LI-RADS definition: it enforces the schema's own definition of absent (the report states "
+                 "the feature is not there), on which the LI-RADS tie-break then operates; it does not clear EPMC022's "
+                 "violation, which stays open (section 12). Gate: no development category changed in any arm, so "
+                 f"development accuracy is unchanged ({acc}); envelopes widened where an unsupported assertion had hidden a "
+                 "category. The stored development and robustness results were recomputed from their stored extractions "
+                 "with the new code (`data_tools/replay_dev_results.py --write`); no model was called, B1's answers are as "
+                 "stored, and the held-out test results were not touched. The test-id list is unchanged; freeze tag "
+                 "`eval-freeze-5`"
+                 f"{'' if git('rev-parse', '--verify', '--quiet', 'eval-freeze-5^{commit}') else ' (not yet created)'}.")
     lines.append("**Scope and deferrals.** LI-RADS CT/MRI v2018: the core diagnostic table for untreated observations "
                  "with one-step ancillary adjustment; LR-1, LR-M (rim APHE, targetoid), LR-TIV, treated observations "
                  "(LR-TR) and ultrasound/CEUS assessments are deferred to the radiologist with the reason shown. "
@@ -507,11 +530,12 @@ def _metamorphic_comparison(runs: dict) -> list[str]:
     if any(c == "EPMC022" for c, _ in bad.get("llm", ())):
         lines += ["", "**EPMC022 is an open violation.** Its mechanism differs from the lexicon's table-row failure: "
                       "after the appended sentence the LLM extractor returns APHE as absent with no evidence, although "
-                      "the row still reads APHE: Yes, and 11.1 mm with washout alone is LR-3 (LR-5 to LR-3). A planned schema check "
-                      "(a feature asserted present or absent with empty evidence becomes not documented) will not clear "
-                      "it: under the ACR tie-break not documented resolves to absent, so the category stays LR-3 and "
-                      "the invariant stays violated. The check would only widen the envelope honestly. This violation "
-                      "is reported as open, with its mechanism named, and is not expected to be fixed."]
+                      "the row still reads APHE: Yes, and 11.1 mm with washout alone is LR-3 (LR-5 to LR-3). The schema check "
+                      "applied in Phase 5 (a feature asserted present or absent with empty evidence becomes not documented, "
+                      "protocol change 6) does not clear it: under the ACR tie-break not documented resolves to absent, so "
+                      "the category stays LR-3 and the invariant stays violated; the check only widens the envelope "
+                      "honestly. This violation is reported as open, with its mechanism named, and is not expected to be "
+                      "fixed. The tables in this block are the Phase 0 run; the Phase 5 rerun follows below."]
     return lines
 
 
@@ -561,6 +585,47 @@ def _anchoring_layers(runs: dict, flags: list, failed: list, anchored: list, dec
     return out
 
 
+def _metamorphic_phase5(phase0: dict) -> list[str]:
+    """The Phase 5 rerun after protocol change 6: the original suite (comparable with Phase 0) and the suite with
+    three structured-input transforms, reported separately and never pooled."""
+    base = METAMORPHIC / "phase5"
+    suites = (("original", "Original suite (the same 14 transformations and seed as Phase 0)"),
+              ("structured", "Structured suite (the 14 plus three structured-input transformations)"))
+    arms = [(a, n) for a, n in METAMORPHIC_ARMS if a != "b1_llm_direct"]
+    if not any((base / s / f"{a}.json").exists() for s, _ in suites for a, _ in arms):
+        return []
+    rob = ("invariant", "no_increase", "no_decrease")
+
+    def cell(r, rels):
+        if not r:
+            return "pending"
+        vs = [v for v in r["verdicts"] if v["relation"] in rels]
+        return f"{sum(not v['ok'] for v in vs)}/{len(vs)}"
+
+    def ids(r):
+        return ", ".join(sorted({f"{v['case_id']} ({v['transform']})" for v in r["verdicts"]
+                                 if not v["ok"] and v["relation"] in rob})) if r else ""
+    out = ["", "**Phase 5 rerun, after protocol change 6.** The pipeline arms were rerun on two suites, reported "
+               "separately and never pooled. B1 uses neither changed component and is not rerun. The three structured "
+               "transformations apply only to the 11 table-row reports: a normal finding placed before the row, one "
+               "placed between two cells, and the row's cells reordered; all three must leave the category unchanged.", ""]
+    for key, title in suites:
+        runs = {a: load(base / key / f"{a}.json") for a, _ in arms}
+        out += [f"*{title}.*", "", "| Arm | Robustness | Phase 0 robustness | Defer | Flag | Violations |",
+                "| --- | --- | --- | --- | --- | --- |"]
+        for a, name in arms:
+            r = runs[a]
+            p0 = cell(phase0.get(a), rob) if key == "original" else "not run"
+            out.append(f"| {name} | {cell(r, rob)} | {p0} | {cell(r, ('defer',))} | {cell(r, ('flag',))} | "
+                       f"{ids(r) or ('none' if r else 'pending')} |")
+        out.append("")
+    out += ["The structured transformations did not expose any failure in the pre-fix lexicon either (it failed the "
+            "same two appended-sentence cases on both suites), because the original fault fired only when text followed "
+            "the last, unterminated cell. The structured suite therefore shows that the fix holds under these three "
+            "edits; it does not show that they were broken before.", ""]
+    return out
+
+
 def _metamorphic_by_split(runs: dict) -> list[str]:
     """Development / test breakdown of every block, from split membership only (no labels, no re-scoring)."""
     path = REAL / "split.csv"
@@ -583,8 +648,8 @@ def _metamorphic_by_split(runs: dict) -> list[str]:
     out = ["", f"**By split.** Each block divided by the frozen split of the source reports ({n_dev} development, "
                f"{n_test} test). The test column is observational: the suite reads the text of the test reports, never "
                "their reference labels, and nothing in the method, the rule files or the extractors was changed because "
-               "of a test-report result. Every violation that motivates a planned change (EPMC012, EPMC021, EPMC022) is "
-               "in development. The planned table-row fix (EPMC012, EPMC021) is justified by development errors, and its "
+               "of a test-report result. Every violation that motivated a change (EPMC012, EPMC021, EPMC022) is in "
+               "development. The table-row fix (EPMC012, EPMC021; protocol change 6) is justified by development errors, and its "
                "effect can never be measured on the current held-out split, because that split contains no table rows: "
                "the fix is unvalidated on held-out data by construction.", "",
            "| Arm | Block | Development | Test (observational) |", "| --- | --- | --- | --- |"]
@@ -727,6 +792,7 @@ def metamorphic_section() -> list[str]:
         if "appended_category" in (flags[0] if flags else {}):
             lines += _anchoring_layers(runs, flags, failed, anchored, declined)
     lines += _metamorphic_by_split(runs)
+    lines += _metamorphic_phase5(runs)
     lines += ["", "**Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited "
                   "text below is regenerated from the same seed.", ""]
     texts = _metamorphic_texts(first["seed"])

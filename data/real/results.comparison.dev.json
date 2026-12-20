@@ -714,7 +714,7 @@
       0.9385
      ]
     },
-    "mean_seconds": 0.001
+    "mean_seconds": 0.003
    },
    "rows": [
     {
@@ -730,7 +730,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.006,
+     "seconds": 0.038,
      "size_mm": 8.0,
      "features": {
       "aphe": "not_documented",
@@ -765,7 +765,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.005,
      "size_mm": 26.0,
      "features": {
       "aphe": "not_documented",
@@ -866,7 +866,7 @@
      "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.001,
+     "seconds": 0.005,
      "size_mm": 29.0,
      "features": {
       "aphe": "not_documented",
@@ -1061,7 +1061,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 11.6,
      "features": {
       "aphe": "present",
@@ -1194,7 +1194,7 @@
      "any_unresolved": false,
      "consistent": true,
      "contradiction": false,
-     "seconds": 0.0,
+     "seconds": 0.001,
      "size_mm": 18.7,
      "features": {
       "aphe": "present",
@@ -1565,7 +1565,7 @@
      "features": {
       "aphe": "present",
       "washout": "absent",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -1658,7 +1658,7 @@
      "seconds": 3.826,
      "size_mm": null,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "not_documented",
       "growth": "not_documented",
@@ -1694,7 +1694,7 @@
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [
@@ -1722,12 +1722,12 @@
      "seconds": 3.448,
      "size_mm": null,
      "features": {
-      "aphe": "absent",
-      "washout": "absent",
-      "capsule": "absent",
+      "aphe": "not_documented",
+      "washout": "not_documented",
+      "capsule": "not_documented",
       "growth": "not_documented",
-      "af_malignant": "absent",
-      "af_benign": "absent"
+      "af_malignant": "not_documented",
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -1815,7 +1815,7 @@
      "seconds": 3.351,
      "size_mm": 11.6,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "absent",
       "growth": "present",
@@ -1939,7 +1939,7 @@
      "seconds": 3.568,
      "size_mm": 18.7,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "absent",
       "growth": "present",
@@ -2787,31 +2787,31 @@
     },
     "mean_seconds": 4.207,
     "envelope_coverage": {
-     "k": 11,
+     "k": 13,
      "n": 16,
-     "value": 0.6875,
+     "value": 0.8125,
      "ci95": [
-      0.444,
-      0.8584
+      0.5699,
+      0.9341
      ]
     },
-    "mean_envelope_size": 1.4,
+    "mean_envelope_size": 1.533,
     "alert_rate": {
-     "k": 6,
+     "k": 8,
      "n": 19,
-     "value": 0.3158,
+     "value": 0.4211,
      "ci95": [
-      0.1536,
-      0.5399
+      0.2314,
+      0.6372
      ]
     },
     "any_uncertainty_rate": {
-     "k": 7,
+     "k": 9,
      "n": 19,
-     "value": 0.3684,
+     "value": 0.4737,
      "ci95": [
-      0.1915,
-      0.5896
+      0.2733,
+      0.6829
      ]
     }
    },
@@ -2897,7 +2897,7 @@
      "features": {
       "aphe": "present",
       "washout": "absent",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -2995,7 +2995,7 @@
      "seconds": 3.826,
      "size_mm": null,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "not_documented",
       "growth": "not_documented",
@@ -3031,7 +3031,7 @@
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [
@@ -3059,12 +3059,12 @@
      "seconds": 3.448,
      "size_mm": null,
      "features": {
-      "aphe": "absent",
-      "washout": "absent",
-      "capsule": "absent",
+      "aphe": "not_documented",
+      "washout": "not_documented",
+      "capsule": "not_documented",
       "growth": "not_documented",
-      "af_malignant": "absent",
-      "af_benign": "absent"
+      "af_malignant": "not_documented",
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -3149,16 +3149,17 @@
      "gold": "LR-5",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.351,
      "size_mm": 11.6,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "absent",
       "growth": "present",
@@ -3282,16 +3283,17 @@
      "gold": "LR-5",
      "pred": "LR-4",
      "envelope": [
-      "LR-4"
+      "LR-4",
+      "LR-5"
      ],
-     "critical": false,
-     "any_unresolved": false,
+     "critical": true,
+     "any_unresolved": true,
      "consistent": true,
      "contradiction": false,
      "seconds": 3.568,
      "size_mm": 18.7,
      "features": {
-      "aphe": "absent",
+      "aphe": "not_documented",
       "washout": "present",
       "capsule": "absent",
       "growth": "present",
@@ -3699,7 +3701,7 @@
      "features": {
       "aphe": "present",
       "washout": "absent",
-      "capsule": "absent",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "not_documented",
       "af_benign": "not_documented"
@@ -3841,7 +3843,7 @@
       "capsule": "present",
       "growth": "not_documented",
       "af_malignant": "present",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [
@@ -3870,12 +3872,12 @@
      "seconds": 3.448,
      "size_mm": null,
      "features": {
-      "aphe": "absent",
-      "washout": "absent",
-      "capsule": "absent",
+      "aphe": "not_documented",
+      "washout": "not_documented",
+      "capsule": "not_documented",
       "growth": "not_documented",
       "af_malignant": "uncertain",
-      "af_benign": "absent"
+      "af_benign": "not_documented"
      },
      "size_tolerance_mm": 2.0,
      "defer_reasons": [],
@@ -4934,31 +4936,31 @@
      },
      "mean_seconds": 4.053,
      "envelope_coverage": {
-      "k": 9,
+      "k": 11,
       "n": 12,
-      "value": 0.75,
+      "value": 0.9167,
       "ci95": [
-       0.4677,
-       0.9111
+       0.6461,
+       0.9851
       ]
      },
-     "mean_envelope_size": 1.364,
+     "mean_envelope_size": 1.545,
      "alert_rate": {
-      "k": 4,
+      "k": 6,
       "n": 14,
-      "value": 0.2857,
+      "value": 0.4286,
       "ci95": [
-       0.1172,
-       0.5465
+       0.2138,
+       0.6741
       ]
      },
      "any_uncertainty_rate": {
-      "k": 4,
+      "k": 6,
       "n": 14,
-      "value": 0.2857,
+      "value": 0.4286,
       "ci95": [
-       0.1172,
-       0.5465
+       0.2138,
+       0.6741
       ]
      }
     },
@@ -5366,7 +5368,7 @@
       "value": null,
       "ci95": null
      },
-     "mean_seconds": 0.001
+     "mean_seconds": 0.003
     },
     "B3": {
      "cases": 2,
@@ -6173,7 +6175,7 @@
        1.0
       ]
      },
-     "mean_seconds": 0.002
+     "mean_seconds": 0.014
     },
     "B3": {
      "cases": 3,
@@ -6770,5 +6772,17 @@
   "prompt_hash": "7e69f08f6618d62e892b7522a57da7ee4cb05463b83f9b8fc3999267bd041111",
   "b1_prompt_hash": "df9d166b2218575c589d84ab0249cdb296216d3afe8c9d69acfa35d6017ec076",
   "method": "derived from the stored B3 and B2 extractions"
+ },
+ "regenerated": {
+  "generated_at": "2026-12-20T21:00:20",
+  "git": {
+   "commit": "71bce5340caa36cc439f17f54e83811e82e735fa",
+   "dirty": true
+  },
+  "model": "qwen2.5:7b-instruct",
+  "prompt_hash": "7e69f08f6618d62e892b7522a57da7ee4cb05463b83f9b8fc3999267bd041111",
+  "b1_prompt_hash": "df9d166b2218575c589d84ab0249cdb296216d3afe8c9d69acfa35d6017ec076",
+  "method": "recomputed from the stored extractions with the current code; B1 answers as stored; no model call",
+  "protocol_change": "Phase 5: lexicon table-cell reader and clause-scoped growth negation; schema evidence check (present/absent must quote its words)"
  }
 }

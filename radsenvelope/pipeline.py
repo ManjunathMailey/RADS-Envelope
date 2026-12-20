@@ -16,7 +16,7 @@ from radsenvelope.engine.envelope import NOT_DOCUMENTED, PRESENT, UNCERTAIN, Obs
 from radsenvelope.engine.exam import summarise
 from radsenvelope.engine.ruleset import FEATURES, get_ruleset
 from radsenvelope.extraction import consensus, lexicon, llm
-from radsenvelope.extraction.schema import Extraction, grounding_errors
+from radsenvelope.extraction.schema import Extraction, grounding_errors, require_evidence
 from radsenvelope.extraction.scope import defer_reasons
 from radsenvelope.extraction.segment import split_observations, split_sections, stated_categories
 from radsenvelope.extraction.sizes import reconcile_size
@@ -37,6 +37,7 @@ def _guarded_merge(draws: list[Extraction], text: str) -> tuple[Extraction, dict
     Guarding before the merge keeps one misread draw from widening the size spread."""
     fixed, originals = [], []
     for d in draws:
+        d, _ = require_evidence(d)                                   # present/absent must quote its words
         size, evidence, corrected = reconcile_size(d.size_mm, d.size_evidence, text)
         if corrected:
             originals.append(d.size_mm)

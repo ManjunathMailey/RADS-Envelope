@@ -59,31 +59,25 @@
     },
     "no_alert": {
      "graded": 16,
-     "covered": 9,
-     "errors": 2,
-     "coverage": 0.5625,
-     "risk": 0.2222,
-     "error_ids": [
-      "EPMC014",
-      "EPMC018"
-     ]
+     "covered": 7,
+     "errors": 0,
+     "coverage": 0.4375,
+     "risk": 0.0,
+     "error_ids": []
     },
     "single_category": {
      "graded": 16,
-     "covered": 9,
-     "errors": 2,
-     "coverage": 0.5625,
-     "risk": 0.2222,
-     "error_ids": [
-      "EPMC014",
-      "EPMC018"
-     ]
+     "covered": 7,
+     "errors": 0,
+     "coverage": 0.4375,
+     "risk": 0.0,
+     "error_ids": []
     }
    },
    "alert": {
-    "errors_inside_alert": 3,
+    "errors_inside_alert": 5,
     "errors": 5,
-    "alerts": 6,
+    "alerts": 8,
     "correct_but_alerted": 3
    }
   },
@@ -183,17 +177,17 @@
     },
     "no_alert": {
      "graded": 200,
-     "covered": 99,
+     "covered": 91,
      "errors": 0,
-     "coverage": 0.495,
+     "coverage": 0.455,
      "risk": 0.0,
      "error_ids": []
     },
     "single_category": {
      "graded": 200,
-     "covered": 99,
+     "covered": 91,
      "errors": 0,
-     "coverage": 0.495,
+     "coverage": 0.455,
      "risk": 0.0,
      "error_ids": []
     }
@@ -201,8 +195,8 @@
    "alert": {
     "errors_inside_alert": 0,
     "errors": 0,
-    "alerts": 101,
-    "correct_but_alerted": 101
+    "alerts": 109,
+    "correct_but_alerted": 109
    }
   },
   "Ours": {
@@ -217,17 +211,17 @@
     },
     "no_alert": {
      "graded": 200,
-     "covered": 99,
+     "covered": 91,
      "errors": 0,
-     "coverage": 0.495,
+     "coverage": 0.455,
      "risk": 0.0,
      "error_ids": []
     },
     "single_category": {
      "graded": 200,
-     "covered": 99,
+     "covered": 91,
      "errors": 0,
-     "coverage": 0.495,
+     "coverage": 0.455,
      "risk": 0.0,
      "error_ids": []
     }
@@ -235,8 +229,8 @@
    "alert": {
     "errors_inside_alert": 0,
     "errors": 0,
-    "alerts": 101,
-    "correct_but_alerted": 101
+    "alerts": 109,
+    "correct_but_alerted": 109
    }
   },
   "B2": {

@@ -65,7 +65,7 @@ def _flagged(report: str, result: dict) -> bool:
     return bool(check and check["status"] == "contradicts")
 
 
-def run_pipeline_arm(cases: list[dict], extractor: str, tolerance: float, seed: int) -> dict:
+def run_pipeline_arm(cases: list[dict], extractor: str, tolerance: float, seed: int, suite_name: str = "original") -> dict:
     settings = Settings(extractor=extractor, size_tolerance_mm=tolerance)
     started = time.time()
 
@@ -75,7 +75,8 @@ def run_pipeline_arm(cases: list[dict], extractor: str, tolerance: float, seed: 
         before[case["id"]] = _observation(result)
     baselines = before
 
-    suite = metamorphic.build(cases, baselines, seed=seed)
+    transforms = metamorphic.TRANSFORMS + (metamorphic.STRUCTURED_TRANSFORMS if suite_name == "structured" else [])
+    suite = metamorphic.build(cases, baselines, seed=seed, transforms=transforms)
 
     verdicts = []
     for item in suite:
@@ -87,6 +88,7 @@ def run_pipeline_arm(cases: list[dict], extractor: str, tolerance: float, seed: 
 
     return {
         "arm": extractor,
+        "suite": suite_name,
         "seed": seed,
         "tolerance_mm": tolerance,
         "source_cases": len(cases),
@@ -205,6 +207,9 @@ def main() -> None:
     ap.add_argument("--cases", default=str(REAL))
     ap.add_argument("--rescore", action="store_true",
                     help="with --arm b1: re-score the stored run from its saved answers, no model calls")
+    ap.add_argument("--suite", default="original", choices=["original", "structured"],
+                    help="original: the 14 transforms; structured: the 14 plus 3 structured-input transforms")
+    ap.add_argument("--out", default=None, help="output folder (default data/metamorphic)")
     args = ap.parse_args()
 
     cases = load_cases(Path(args.cases))
@@ -214,9 +219,11 @@ def main() -> None:
     elif args.arm == "b1":
         report = run_b1_arm(cases, args.tolerance, args.seed)
     else:
-        report = run_pipeline_arm(cases, args.extractor, args.tolerance, args.seed)
+        report = run_pipeline_arm(cases, args.extractor, args.tolerance, args.seed, args.suite)
 
-    path = OUT_DIR / f"{report['arm']}.json"
+    out_dir = Path(args.out) if args.out else OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{report['arm']}.json"
     path.write_text(json.dumps(report, indent=1), encoding="utf-8")
 
     b = blocks(report["summary"])

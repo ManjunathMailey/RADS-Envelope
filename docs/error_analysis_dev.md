@@ -16,6 +16,6 @@ Each disagreement is attributed to the minimal change the deterministic engine n
 | PMC002 | LR-3 | LR-4 | LR-4/LR-5 | extraction_error | growth: present -> absent; af_benign: not_documented -> present | growth: "In June 2021 the abdominal ultrasound revealed the growth of the nodule to a diameter of 29 mm." |
 | EPMC001 | LR-5 | not_assignable | - | out_of_scope | the findings text states no size | - |
 | EPMC009 | LR-M | not_assignable | - | scope_error | reference LR-M not deferred (ours not_assignable) | - |
-| EPMC014 | LR-5 | LR-4 | LR-4 | extraction_error | aphe: absent -> present | - |
-| EPMC018 | LR-5 | LR-4 | LR-4 | extraction_error | aphe: absent -> present | - |
-| EPMC019 | LR-4 | LR-3 | LR-3/LR-4 | extraction_error | capsule: absent -> present; af_malignant: not_documented -> present | capsule: "Enhancing "Capsule": No" |
+| EPMC014 | LR-5 | LR-4 | LR-4/LR-5 | extraction_error | aphe: not_documented -> present | - |
+| EPMC018 | LR-5 | LR-4 | LR-4/LR-5 | extraction_error | aphe: not_documented -> present | - |
+| EPMC019 | LR-4 | LR-3 | LR-3/LR-4 | extraction_error | capsule: absent -> present; af_malignant: not_documented -> present | capsule: "Enhancing “Capsule”: No" |

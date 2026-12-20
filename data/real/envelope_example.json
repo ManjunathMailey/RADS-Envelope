@@ -15,7 +15,7 @@
  },
  "readers": {
   "llm": {
-   "aphe": "absent",
+   "aphe": "not_documented",
    "washout": "present",
    "capsule": "absent",
    "growth": "present",

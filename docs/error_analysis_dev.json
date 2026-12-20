@@ -84,36 +84,38 @@
    "reference": "LR-5",
    "ours": "LR-4",
    "envelope": [
-    "LR-4"
+    "LR-4",
+    "LR-5"
    ],
    "class": "extraction_error",
    "features": [
     {
      "feature": "aphe",
-     "extracted": "absent",
+     "extracted": "not_documented",
      "needed": "present",
      "evidence": ""
     }
    ],
-   "detail": "aphe: absent -> present"
+   "detail": "aphe: not_documented -> present"
   },
   {
    "id": "EPMC018",
    "reference": "LR-5",
    "ours": "LR-4",
    "envelope": [
-    "LR-4"
+    "LR-4",
+    "LR-5"
    ],
    "class": "extraction_error",
    "features": [
     {
      "feature": "aphe",
-     "extracted": "absent",
+     "extracted": "not_documented",
      "needed": "present",
      "evidence": ""
     }
    ],
-   "detail": "aphe: absent -> present"
+   "detail": "aphe: not_documented -> present"
   },
   {
    "id": "EPMC019",

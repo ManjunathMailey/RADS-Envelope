@@ -14,7 +14,7 @@ def _fake(states, size=25):
     d = {"size_mm": size, "size_evidence": f"{size} mm"}
     for k in ("aphe", "washout", "capsule", "growth", "af_malignant", "af_benign"):
         st = states.get(k, "not_documented")
-        d[k] = {"state": st, "evidence": ""}
+        d[k] = {"state": st, "evidence": k if st != "not_documented" else ""}   # model output quotes its words
     return Extraction.model_validate(d)
 
 

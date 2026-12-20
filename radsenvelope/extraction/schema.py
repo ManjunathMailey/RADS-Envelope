@@ -30,6 +30,20 @@ class Extraction(BaseModel):
         return {k: getattr(self, k).state for k in FEATURES}
 
 
+def require_evidence(ex: Extraction) -> tuple[Extraction, list[str]]:
+    """A feature asserted present OR absent must quote the words it came from; with empty evidence it is
+    rejected to not_documented (Phase 5 schema check). Absence is an assertion that needs a negation in
+    the text; a feature the report never mentions is not documented. Applied symmetrically to both
+    states, so it validates the extraction and does not tune it toward any category. For an asserted
+    absence it leaves the ACR point category unchanged (not_documented still resolves to absent under the
+    tie-break) and widens the envelope; for an asserted presence with no support it can lower the point
+    category, because the feature is then counted absent by the same tie-break."""
+    rejected = [k for k in FEATURES if getattr(ex, k).state in ("present", "absent") and not getattr(ex, k).evidence.strip()]
+    if not rejected:
+        return ex, []
+    return ex.model_copy(update={k: Feature(state="not_documented", evidence="") for k in rejected}), rejected
+
+
 _STOP = {"a", "an", "the", "and", "with", "of", "on", "in", "is", "are", "was"}
 MIN_OVERLAP = 0.8
 

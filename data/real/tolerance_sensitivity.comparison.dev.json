@@ -8,24 +8,24 @@
    "tolerance_mm": 0.0,
    "cases": 19,
    "alert_rate": {
-    "k": 1,
+    "k": 3,
     "n": 19,
-    "value": 0.0526,
+    "value": 0.1579,
     "ci95": [
-     0.0094,
-     0.2464
+     0.0552,
+     0.3757
     ]
    },
    "envelope_coverage": {
-    "k": 10,
+    "k": 12,
     "n": 16,
-    "value": 0.625,
+    "value": 0.75,
     "ci95": [
-     0.3864,
-     0.8152
+     0.505,
+     0.8982
     ]
    },
-   "mean_envelope_size": 1.067,
+   "mean_envelope_size": 1.2,
    "near_cutoff_rate": {
     "k": 0,
     "n": 15,
@@ -40,24 +40,24 @@
    "tolerance_mm": 1.0,
    "cases": 19,
    "alert_rate": {
-    "k": 1,
+    "k": 3,
     "n": 19,
-    "value": 0.0526,
+    "value": 0.1579,
     "ci95": [
-     0.0094,
-     0.2464
+     0.0552,
+     0.3757
     ]
    },
    "envelope_coverage": {
-    "k": 10,
+    "k": 12,
     "n": 16,
-    "value": 0.625,
+    "value": 0.75,
     "ci95": [
-     0.3864,
-     0.8152
+     0.505,
+     0.8982
     ]
    },
-   "mean_envelope_size": 1.067,
+   "mean_envelope_size": 1.2,
    "near_cutoff_rate": {
     "k": 0,
     "n": 15,
@@ -72,24 +72,24 @@
    "tolerance_mm": 2.0,
    "cases": 19,
    "alert_rate": {
-    "k": 6,
+    "k": 8,
     "n": 19,
-    "value": 0.3158,
+    "value": 0.4211,
     "ci95": [
-     0.1536,
-     0.5399
+     0.2314,
+     0.6372
     ]
    },
    "envelope_coverage": {
-    "k": 11,
+    "k": 13,
     "n": 16,
-    "value": 0.6875,
+    "value": 0.8125,
     "ci95": [
-     0.444,
-     0.8584
+     0.5699,
+     0.9341
     ]
    },
-   "mean_envelope_size": 1.4,
+   "mean_envelope_size": 1.533,
    "near_cutoff_rate": {
     "k": 7,
     "n": 15,
@@ -104,24 +104,24 @@
    "tolerance_mm": 3.0,
    "cases": 19,
    "alert_rate": {
-    "k": 6,
+    "k": 8,
     "n": 19,
-    "value": 0.3158,
+    "value": 0.4211,
     "ci95": [
-     0.1536,
-     0.5399
+     0.2314,
+     0.6372
     ]
    },
    "envelope_coverage": {
-    "k": 11,
+    "k": 13,
     "n": 16,
-    "value": 0.6875,
+    "value": 0.8125,
     "ci95": [
-     0.444,
-     0.8584
+     0.5699,
+     0.9341
     ]
    },
-   "mean_envelope_size": 1.4,
+   "mean_envelope_size": 1.533,
    "near_cutoff_rate": {
     "k": 8,
     "n": 15,

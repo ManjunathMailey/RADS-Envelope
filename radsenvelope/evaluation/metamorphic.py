@@ -298,6 +298,54 @@ TRANSFORMS: list[Transform] = [
 ]
 
 
+# Structured-input transforms (Phase 5 second suite). They apply only to a structured table row
+# ("Label: value; Label: value; ..."), are meaning-preserving, and are kept OUT of TRANSFORMS so the
+# original 14-transform suite keeps its seeded texts unchanged.
+_CELL = re.compile(r"[^;:]+:\s*[^;]+")
+
+
+def _cells(text: str) -> list[str] | None:
+    cells = [c.strip() for c in text.strip().rstrip(".").split(";") if c.strip()]
+    return cells if len(cells) >= 4 and all(_CELL.fullmatch(c) for c in cells) else None
+
+
+def _t_prepend_to_row(text: str, rng: random.Random) -> str | None:
+    if not _cells(text):
+        return None
+    return IRRELEVANT[rng.randrange(len(IRRELEVANT))] + " " + text.strip()
+
+
+def _t_between_cells(text: str, rng: random.Random) -> str | None:
+    cells = _cells(text)
+    if not cells:
+        return None
+    i = 1 + rng.randrange(len(cells) - 1)
+    extra = IRRELEVANT[rng.randrange(len(IRRELEVANT))]
+    return "; ".join(cells[:i]) + "; " + extra + " " + "; ".join(cells[i:])
+
+
+def _t_reorder_cells(text: str, rng: random.Random) -> str | None:
+    cells = _cells(text)
+    if not cells:
+        return None
+    for _ in range(6):
+        shuffled = cells[:]
+        rng.shuffle(shuffled)
+        if shuffled != cells:
+            return "; ".join(shuffled)
+    return None
+
+
+STRUCTURED_TRANSFORMS: list[Transform] = [
+    Transform("prepend_to_row", "invariant",
+              "a normal finding placed before a table row is not a LI-RADS feature", _t_prepend_to_row),
+    Transform("between_cells", "invariant",
+              "a normal finding placed between two cells of a row is not a LI-RADS feature", _t_between_cells),
+    Transform("reorder_cells", "invariant",
+              "the cells of a table row are named fields, so their order carries no meaning", _t_reorder_cells),
+]
+
+
 # ---------------------------------------------------------------- the suite
 
 

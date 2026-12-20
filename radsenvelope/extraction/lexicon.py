@@ -27,6 +27,18 @@ def _sentences(report: str) -> list[str]:
     return [s.strip() for s in SENT_SPLIT.split(report) if s.strip()]
 
 
+# A structured table cell "Label: Yes" is read from its value. Without this, an unterminated last cell
+# ("Threshold Growth *: Yes") absorbs whatever text follows it into one sentence, and a "no" in that
+# text flipped the cell (Phase 5; development errors EPMC012 and EPMC021 under an appended sentence).
+CELL_VALUE = {"yes": "present", "present": "present", "no": "absent", "absent": "absent"}
+
+
+def _cell(text: str, pattern: str) -> tuple[str, str] | None:
+    """(state, evidence) when the feature appears as a 'Label: Yes|No|Present|Absent' table cell."""
+    m = re.search(rf"(?:{pattern})[^:;.\n]{{0,40}}:\s*(?P<value>yes|no|present|absent)\b", text, re.I)
+    return (CELL_VALUE[m.group("value").lower()], m.group(0)) if m else None
+
+
 def _clause_with(sentence: str, pattern: str) -> str:
     """The comma/'and'-separated clause that contains the match, for local negation scope."""
     parts = re.split(r",|\band\b|\bbut\b|\bwith\b", sentence, flags=re.I)
@@ -46,6 +58,9 @@ def _state_for(report: str, pattern: str) -> Feature:
             return Feature(state="absent", evidence=clause.strip(" .;"))
         if pattern == PATTERNS["washout"] and re.search(r"(?<!non)(?<!non-)\bperipheral", clause, re.I):
             return Feature(state="absent", evidence=clause.strip(" .;"))
+        cell = _cell(s, pattern)
+        if cell:
+            return Feature(state=cell[0], evidence=clause.strip(" .;"))
         if re.search(NEGATIONS, clause, re.I):
             return Feature(state="absent", evidence=clause.strip(" .;"))
         if re.search(HEDGES, clause, re.I):
@@ -59,10 +74,15 @@ def _growth(report: str) -> Feature:
         low = s.lower()
         if re.search(r"no prior|no previous|no comparison|first (study|examination)", low):
             return Feature(state="not_documented", evidence=s.strip(" .;"))
-        if re.search(r"threshold growth|increased (in size )?from|interval (growth|increase)|enlarg|grown", low):
-            if re.search(r"\bno\b|\bwithout\b", low):
+        growth = r"threshold growth|increased (in size )?from|interval (growth|increase)|enlarg|grown"
+        if re.search(growth, low):
+            cell = _cell(s, r"threshold growth")
+            if cell:
+                return Feature(state=cell[0], evidence=s.strip(" .;"))
+            clause = _clause_with(s, growth).lower()          # negation scoped to the clause, as for the other features
+            if re.search(r"\bno\b|\bwithout\b", clause):
                 return Feature(state="absent", evidence=s.strip(" .;"))
-            if re.search(HEDGES, low):
+            if re.search(HEDGES, clause):
                 return Feature(state="uncertain", evidence=s.strip(" .;"))
             return Feature(state="present", evidence=s.strip(" .;"))
         if re.search(r"\b(stable|unchanged|no interval change|no interval growth)\b", low):
