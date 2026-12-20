@@ -205,6 +205,13 @@ development 9 of 10 such moves went toward the reference and one (EPMC014) away 
 answer. Its answer follows a stated impression rather than the findings, in either direction
 (section 12).
 
+The table above is the run before Phase 5. After the Phase 5 extraction changes (a table-cell reader
+in the lexicon and an evidence check on every model extraction, with development accuracy unchanged
+in every arm) the same suite gives lexicon 0/138, LLM 1/138 and consensus 1/138; the remaining
+violation is EPMC022, which stays open by design. A second suite with three structured-row edits
+exposed a new open finding: the LLM's reading of table rows flips under meaning-preserving edits
+(6 of 33), and consensus inherits it, while the lexicon holds (section 12).
+
 <img src="docs/figures/fig_metamorphic.png" alt="Metamorphic robustness: violation rate per relation for each arm, with defer and flag in a separate table">
 
 **Read these results honestly**

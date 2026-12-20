@@ -619,10 +619,32 @@ def _metamorphic_phase5(phase0: dict) -> list[str]:
             out.append(f"| {name} | {cell(r, rob)} | {p0} | {cell(r, ('defer',))} | {cell(r, ('flag',))} | "
                        f"{ids(r) or ('none' if r else 'pending')} |")
         out.append("")
-    out += ["The structured transformations did not expose any failure in the pre-fix lexicon either (it failed the "
+    out += ["For the lexicon, the structured transformations exposed nothing in the pre-fix reader either (it failed the "
             "same two appended-sentence cases on both suites), because the original fault fired only when text followed "
-            "the last, unterminated cell. The structured suite therefore shows that the fix holds under these three "
+            "the last, unterminated cell. For the lexicon the structured suite shows that the fix holds under these three "
             "edits; it does not show that they were broken before.", ""]
+    llm = load(base / "structured" / "llm.json")
+    cons = load(base / "structured" / "consensus.json")
+    if llm and cons:
+        struct = {"prepend_to_row", "between_cells", "reorder_cells"}
+        bad = [v for v in llm["verdicts"] if not v["ok"] and v["transform"] in struct]
+        cbad = {(v["case_id"], v["transform"]) for v in cons["verdicts"] if not v["ok"] and v["transform"] in struct}
+        n_struct = sum(v["transform"] in struct for v in llm["verdicts"])
+        up = [v for v in bad if v["before"] == "LR-4" and v["after"] == "LR-5"]
+        down = [v for v in bad if v["before"] == "LR-5" and v["after"] == "LR-4"]
+        same = cbad == {(v["case_id"], v["transform"]) for v in bad}
+        if bad:
+            out += [f"**A new open finding: the LLM reader is unstable on structured rows.** The structured suite exposed "
+                    f"{len(bad)} violations in the LLM arm out of {n_struct} structured edits, all in development table rows "
+                    f"({', '.join(sorted({v['case_id'] for v in bad}))}), and the same mechanism in each: the LLM's reading of "
+                    "\"APHE: Yes\" changes when an unrelated sentence is placed before the row or between cells, or the cells "
+                    f"are reordered. It moves in both directions: {len(up)} from LR-4 to LR-5 (where the unedited reading had "
+                    f"missed APHE) and {len(down)} from LR-5 to LR-4. "
+                    + ("Ours-consensus inherits exactly the same violations: when the two readers disagree its point "
+                       "category follows the tie-break, so it moves whenever the LLM's reading moves. " if same else "")
+                    + "The lexicon holds on all of them. No fix is applied: correcting the LLM reader would be a prompt "
+                    "change, which needs its own development-error analysis and protocol change. This is reported as an "
+                    "open finding with its mechanism named.", ""]
     return out
 
 
@@ -875,7 +897,8 @@ def _split_source_limitation() -> list[str]:
             "held-out result therefore speaks to narrative findings prose from published case reports; it does not "
             "evidence structured table reports, Radiopaedia-style reports or clinical radiology reports. The split is "
             "frozen under seed 2026 and is not rebalanced; a second held-out set will be stratified by source and by "
-            "report style. One consequence: the planned table-row fix is justified by development errors and is "
+            "report style. It does not exist yet: it needs cases outside the original 27, and the 22 accepted Europe PMC "
+            "candidates are the 22 already in use, so a new harvest and its review must come first. One consequence: the planned table-row fix is justified by development errors and is "
             "unvalidated on held-out data by construction, because the held-out split contains no table rows."]
 
 
@@ -1037,7 +1060,18 @@ def _lexicon_pattern(dev: dict) -> list[str]:
                 f"{b2['errors']} of {b2['covered']} against {oc['errors']} of {oc['covered']} (above). Neither gap is "
                 "significant at this sample size, and both point the same way. On these reports, adding an LLM extractor "
                 "alongside the lexicon did not improve accuracy or robustness, and it introduced failure modes the lexicon "
-                "does not have (EPMC022 in section 12). The pre-registered primary arm is reported unchanged."]
+                "does not have (EPMC022 in section 12). The pre-registered primary arm is reported unchanged."
+            + _phase5_pattern(rob)]
+
+
+def _phase5_pattern(rob) -> str:
+    parts = []
+    for key, label in (("original", "original suite"), ("structured", "structured suite")):
+        lx, cs = load(METAMORPHIC / "phase5" / key / "lexicon.json"), load(METAMORPHIC / "phase5" / key / "consensus.json")
+        if lx and cs:
+            (a, n), (b, m) = rob(lx), rob(cs)
+            parts.append(f"{a} of {n} against {b} of {m} on the {label}")
+    return (" After protocol change 6 the gap persists: " + "; ".join(parts) + " (section 12).") if parts else ""
 
 
 def risk_coverage_section() -> list[str]:

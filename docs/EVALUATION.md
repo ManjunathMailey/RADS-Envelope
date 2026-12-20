@@ -267,7 +267,7 @@ B4 corrected 73 of B1's 200 categories.
 - The robustness test uses rule-generated gold and is reported as robustness, never as accuracy. It is not held out: its error list informed the APHE definition, which quotes one of the generator's phrasings, so part of its last gain reflects the generator's vocabulary.
 - Clustered cases: one article (PMC8122342) contributes 11 of the 27 real cases (rows of one per-lesion table), all in dev; the 27 cases come from 16 independent sources.
 - Small test set: forcing every inspected case into dev leaves 8 test cases (dev 19 / test 8), so test intervals are wide.
-- Source-homogeneous test split: all 8 test cases come from one source (Europe PMC 8 (EPMC002, EPMC003, EPMC004, EPMC005, EPMC006, EPMC007, EPMC010, EPMC011)); development holds the rest (Europe PMC 14 (EPMC001, EPMC008, EPMC009, EPMC012, EPMC013, EPMC014, EPMC015, EPMC016, EPMC017, EPMC018, EPMC019, EPMC020, EPMC021, EPMC022); PMC 2 (PMC001, PMC002); Radiopaedia 3 (RP001, RP002, RP003)). The test cases are narrative excerpts from seven published case-report articles. The structured per-lesion table rows (the 11 rows of PMC8122342, where the lexicon's table-row brittleness lives) and the Radiopaedia and PMC teaching cases are all in development. The held-out result therefore speaks to narrative findings prose from published case reports; it does not evidence structured table reports, Radiopaedia-style reports or clinical radiology reports. The split is frozen under seed 2026 and is not rebalanced; a second held-out set will be stratified by source and by report style. One consequence: the planned table-row fix is justified by development errors and is unvalidated on held-out data by construction, because the held-out split contains no table rows.
+- Source-homogeneous test split: all 8 test cases come from one source (Europe PMC 8 (EPMC002, EPMC003, EPMC004, EPMC005, EPMC006, EPMC007, EPMC010, EPMC011)); development holds the rest (Europe PMC 14 (EPMC001, EPMC008, EPMC009, EPMC012, EPMC013, EPMC014, EPMC015, EPMC016, EPMC017, EPMC018, EPMC019, EPMC020, EPMC021, EPMC022); PMC 2 (PMC001, PMC002); Radiopaedia 3 (RP001, RP002, RP003)). The test cases are narrative excerpts from seven published case-report articles. The structured per-lesion table rows (the 11 rows of PMC8122342, where the lexicon's table-row brittleness lives) and the Radiopaedia and PMC teaching cases are all in development. The held-out result therefore speaks to narrative findings prose from published case reports; it does not evidence structured table reports, Radiopaedia-style reports or clinical radiology reports. The split is frozen under seed 2026 and is not rebalanced; a second held-out set will be stratified by source and by report style. It does not exist yet: it needs cases outside the original 27, and the 22 accepted Europe PMC candidates are the 22 already in use, so a new harvest and its review must come first. One consequence: the planned table-row fix is justified by development errors and is unvalidated on held-out data by construction, because the held-out split contains no table rows.
 
 ## 11. Implementation against the pre-project plan
 
@@ -370,18 +370,20 @@ B1 deferred on 34 of 81 defer cases. Only the 54 tumour-in-vein and rim/targetoi
 | Arm | Robustness | Phase 0 robustness | Defer | Flag | Violations |
 | --- | --- | --- | --- | --- | --- |
 | Lexicon extractor + rules | 0/138 | 2/138 | 0/81 | 0/23 | none |
-| LLM extractor + rules | pending | 1/138 | pending | pending | pending |
-| Consensus extractor + rules (primary) | pending | 3/138 | pending | pending | pending |
+| LLM extractor + rules | 1/138 | 1/138 | 0/81 | 0/23 | EPMC022 (irrelevant_finding) |
+| Consensus extractor + rules (primary) | 1/138 | 3/138 | 0/81 | 0/23 | EPMC022 (irrelevant_finding) |
 
 *Structured suite (the 14 plus three structured-input transformations).*
 
 | Arm | Robustness | Phase 0 robustness | Defer | Flag | Violations |
 | --- | --- | --- | --- | --- | --- |
 | Lexicon extractor + rules | 0/171 | not run | 0/81 | 0/23 | none |
-| LLM extractor + rules | pending | not run | pending | pending | pending |
-| Consensus extractor + rules (primary) | pending | not run | pending | pending | pending |
+| LLM extractor + rules | 6/171 | not run | 0/81 | 0/23 | EPMC014 (reorder_cells), EPMC015 (prepend_to_row), EPMC017 (prepend_to_row), EPMC018 (between_cells), EPMC018 (prepend_to_row), EPMC018 (reorder_cells) |
+| Consensus extractor + rules (primary) | 6/171 | not run | 0/81 | 0/23 | EPMC014 (reorder_cells), EPMC015 (prepend_to_row), EPMC017 (prepend_to_row), EPMC018 (between_cells), EPMC018 (prepend_to_row), EPMC018 (reorder_cells) |
 
-The structured transformations did not expose any failure in the pre-fix lexicon either (it failed the same two appended-sentence cases on both suites), because the original fault fired only when text followed the last, unterminated cell. The structured suite therefore shows that the fix holds under these three edits; it does not show that they were broken before.
+For the lexicon, the structured transformations exposed nothing in the pre-fix reader either (it failed the same two appended-sentence cases on both suites), because the original fault fired only when text followed the last, unterminated cell. For the lexicon the structured suite shows that the fix holds under these three edits; it does not show that they were broken before.
+
+**A new open finding: the LLM reader is unstable on structured rows.** The structured suite exposed 6 violations in the LLM arm out of 33 structured edits, all in development table rows (EPMC014, EPMC015, EPMC017, EPMC018), and the same mechanism in each: the LLM's reading of "APHE: Yes" changes when an unrelated sentence is placed before the row or between cells, or the cells are reordered. It moves in both directions: 4 from LR-4 to LR-5 (where the unedited reading had missed APHE) and 2 from LR-5 to LR-4. Ours-consensus inherits exactly the same violations: when the two readers disagree its point category follows the tie-break, so it moves whenever the LLM's reading moves. The lexicon holds on all of them. No fix is applied: correcting the LLM reader would be a prompt change, which needs its own development-error analysis and protocol change. This is reported as an open finding with its mechanism named.
 
 
 **Violating examples.** Every violation is listed in `data/metamorphic/<arm>.json`; the edited text below is regenerated from the same seed.
@@ -438,7 +440,7 @@ How often each system is wrong on the cases it commits to, as it declines more o
 
 On development the second and third signals coincide: every multi-category envelope spanned management classes.
 
-**A pattern: lexicon-only ahead of the pre-registered primary arm.** On both measures where the two are scored on the same reports, the lexicon arm (B2) is ahead of Ours-consensus: metamorphic robustness violations 2 of 138 against 3 of 138 (section 12), and committed-answer errors on development 2 of 15 against 5 of 15 (above). Neither gap is significant at this sample size, and both point the same way. On these reports, adding an LLM extractor alongside the lexicon did not improve accuracy or robustness, and it introduced failure modes the lexicon does not have (EPMC022 in section 12). The pre-registered primary arm is reported unchanged.
+**A pattern: lexicon-only ahead of the pre-registered primary arm.** On both measures where the two are scored on the same reports, the lexicon arm (B2) is ahead of Ours-consensus: metamorphic robustness violations 2 of 138 against 3 of 138 (section 12), and committed-answer errors on development 2 of 15 against 5 of 15 (above). Neither gap is significant at this sample size, and both point the same way. On these reports, adding an LLM extractor alongside the lexicon did not improve accuracy or robustness, and it introduced failure modes the lexicon does not have (EPMC022 in section 12). The pre-registered primary arm is reported unchanged. After protocol change 6 the gap persists: 0 of 138 against 1 of 138 on the original suite; 0 of 171 against 6 of 171 on the structured suite (section 12).
 
 On the robustness set (rule-generated reports, a robustness measure, not accuracy) the envelope systems make no error by construction, because the reference is the rule table's own category; B2 makes 18 errors and all of them raise the alert (18 of 18).
 
