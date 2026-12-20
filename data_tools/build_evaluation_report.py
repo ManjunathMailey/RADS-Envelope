@@ -220,6 +220,20 @@ def _test_id_hash(rev: str) -> str | None:
     return hashlib.sha256("\n".join(ids).encode()).hexdigest()
 
 
+def _verification_asymmetry(runs: list[dict]) -> str:
+    """Which logged commits still resolve: the interim one does not (history rewrite), the final one must."""
+    ok = [git("cat-file", "-t", r["git"]["commit"]) == "commit" for r in runs]
+    if len(runs) == 1:
+        return ("The interim run's code state is therefore linked only by the freeze tags and its timestamp; the final "
+                "run's logged commit will resolve, because nothing has been rewritten since, which makes the final run the "
+                "fully verifiable one.")
+    if not ok[0] and all(ok[1:]):
+        return ("The interim run's code state is therefore linked only by the freeze tags and its timestamp, while the "
+                f"final run's logged commit (`{runs[-1]['git']['commit'][:12]}`) resolves, because nothing has been "
+                "rewritten since: the final run is the fully verifiable one.")
+    return "Logged commits that resolve: " + ", ".join(f"run {i + 1} {'yes' if o else 'no'}" for i, o in enumerate(ok)) + "."
+
+
 def test_run_disclosure() -> list[str]:
     """Written and committed before the final test run, so that it cannot be shaped by the result."""
     from datetime import datetime
@@ -250,7 +264,8 @@ def test_run_disclosure() -> list[str]:
            f"came {gap} seconds after the commit tagged `{last_before}`"
            + ("" if known else "; its logged commit hash predates the repository's history rewrite and no longer resolves, "
                                "so the freeze tags and the time are the link")
-           + f". The system has changed since, so the interim numbers do not describe the current system and a final run "
+           + ". " + _verification_asymmetry(runs)
+           + f" The system has changed since, so the interim numbers do not describe the current system and a final run "
            f"under `{after[-1] if after else 'the final freeze tag'}` is necessary; it is the second scoring of the split, "
            "not the first.",
            "",

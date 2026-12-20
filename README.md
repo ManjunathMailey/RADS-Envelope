@@ -137,33 +137,34 @@ counts as wrong.
 
 **Real cases** ([EVALUATION.md, Results at a glance, sections 2 and 3](docs/EVALUATION.md#results-at-a-glance-development-vs-test-real-cases))
 
+<!-- results:real:start -->
 | System | Development accuracy | Test accuracy (interim run, 13 Nov 2026) | Envelope coverage, dev | Envelope coverage, test | Contradictions, dev | Contradictions, test |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 LLM-direct | 0.06 [0.01 to 0.28] (1/16) | 0.29 [0.08 to 0.64] (2/7) |, |, | 5/14 | 3/5 |
-| B2 lexicon + rules | **0.81** [0.57 to 0.93] (13/16) | 0.57 [0.25 to 0.84] (4/7) |, |, | 0/19 | 0/8 |
-| B3 LLM + rules | 0.62 [0.39 to 0.82] (10/16) | 0.71 [0.36 to 0.92] (5/7) |, |, | 0/19 | 0/8 |
-| B4 hybrid (B1 corrected by rules) | 0.25 [0.10 to 0.49] (4/16) | 0.43 [0.16 to 0.75] (3/7) |, |, | 0/14 | 0/5 |
-| Ours, LLM-only (ablation) | 0.62 [0.39 to 0.82] (10/16) | 0.71 [0.36 to 0.92] (5/7) | 11/16 | 5/7 | 0/19 | 0/8 |
+| B1 LLM-direct | 0.06 [0.01 to 0.28] (1/16) | 0.29 [0.08 to 0.64] (2/7) | n/a | n/a | 5/14 | 3/5 |
+| B2 lexicon + rules | **0.81** [0.57 to 0.93] (13/16) | 0.57 [0.25 to 0.84] (4/7) | n/a | n/a | 0/19 | 0/8 |
+| B3 LLM + rules | 0.62 [0.39 to 0.82] (10/16) | **0.71** [0.36 to 0.92] (5/7) | n/a | n/a | 0/19 | 0/8 |
+| B4 hybrid (B1 corrected by rules) | 0.25 [0.10 to 0.49] (4/16) | 0.43 [0.16 to 0.75] (3/7) | n/a | n/a | 0/14 | 0/5 |
+| Ours, LLM-only (ablation) | 0.62 [0.39 to 0.82] (10/16) | **0.71** [0.36 to 0.92] (5/7) | 13/16 | 5/7 | 0/19 | 0/8 |
 | **Ours-consensus (primary, pre-registered)** | 0.62 [0.39 to 0.82] (10/16) | **0.71** [0.36 to 0.92] (5/7) | **13/16** | **6/7** | **0/19** | **0/8** |
 
-Contradictions for B1 and B4 are checked only where B1's stated category and the rule category from its
-own features are both LR-1-LR-5 (14 development, 5 test cases); the rule-computed arms are checked on all 27.
+Contradictions for B1 and B4 are checked only where B1's stated category and the rule category from its own features are both LR-1-LR-5 (14 development, 5 test cases); the rule-computed arms are checked on every case.
 
-On test, Ours-consensus has weighted kappa 0.78 (n = 7) and envelope coverage 0.86 [0.49 to 0.97] with 1.57
-categories on average (section 3).
+On test, Ours-consensus has weighted kappa 0.78 (n = 7) and envelope coverage 0.86 [0.49 to 0.97] with 1.57 categories on average (section 3).
+<!-- results:real:end -->
 
 **Robustness test** (200 generated reports, rule-generated gold; measures robustness of feature recovery, not clinical accuracy; [section 9](docs/EVALUATION.md#9-robustness-test-rule-generated-gold))
 
+<!-- results:robustness:start -->
 | System | Agreement with gold | Contradictions | Envelope coverage | Alert rate |
 | --- | --- | --- | --- | --- |
-| B1 LLM-direct | 0.64 [0.57 to 0.70] (127/200) | 73/200 |, |, |
-| B2 lexicon + rules | 0.91 [0.86 to 0.94] (182/200) | 0/200 |, |, |
-| B3 LLM + rules | 1.00 [0.98 to 1.00] (200/200) | 0/200 |, |, |
-| B4 hybrid | 0.97 [0.94 to 0.99] (195/200) | 0/200 |, |, |
-| Ours-consensus | 1.00 [0.98 to 1.00] (200/200) | 0/200 | 1.00 (200/200), mean 1.62 categories | 101/200 |
+| B1 LLM-direct | 0.64 [0.57 to 0.70] (127/200) | 73/200 | n/a | n/a |
+| B2 lexicon + rules | 0.91 [0.86 to 0.94] (182/200) | 0/200 | n/a | n/a |
+| B3 LLM + rules | 1.00 [0.98 to 1.00] (200/200) | 0/200 | n/a | n/a |
+| B4 hybrid | 0.97 [0.94 to 0.99] (195/200) | 0/200 | n/a | n/a |
+| Ours-consensus | 1.00 [0.98 to 1.00] (200/200) | 0/200 | 1.00 (200/200), mean 1.67 categories | 109/200 |
 
-Decision-critical alerts fire on 101/200 reports, against 136/200 if every uncertainty were flagged
-(Headline numbers).
+Decision-critical alerts fire on 109/200 reports, against 146/200 if every uncertainty were flagged (Headline numbers).
+<!-- results:robustness:end -->
 
 <table>
 <tr>
