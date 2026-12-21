@@ -91,7 +91,8 @@ Segment VI: 18 mm observation with nonrim arterial phase hyperenhancement. Possi
 - Category **LR-3**.
 - The envelope strip shows **LR-3, LR-4 and LR-5** all lit, so three categories are still possible.
 - An orange warning that this could change management.
-- A question: **"Is the washout real and nonperipheral?"** with two buttons, Present and Absent.
+- A question: **"Is the washout real and nonperipheral?"** with two buttons, Present and Absent. Two smaller
+  questions follow it: threshold growth, and a re-measure prompt because 18 mm is close to the 20 mm cut-off.
 - In the report text above, the words "Possible subtle washout" are highlighted as the reason.
 
 **Say:** "The doctor wrote the word possible. The official rule says treat an unsure finding as absent,
@@ -168,8 +169,8 @@ answer. A system that guesses outside its own scope is worse than one that says 
 Segment VI: small observation with arterial phase hyperenhancement and washout. No capsule.
 ```
 
-**What you will see:** the category is **not assignable**, because no size is written in the report, and
-size decides which row of the rule table applies. The missing item is named.
+**What you will see:** "Category cannot be assigned", because no size is written in the report, and
+size decides which row of the rule table applies. The missing item is named: "Observation size is not documented."
 
 **Say:** "We never invent a number. If the size is not written in the report, the system says so instead
 of guessing."
@@ -233,7 +234,8 @@ the output. And if they disagree, they change it and the category recomputes."
 
 ### Batch mode, checking many reports at once
 
-Click the **Batch** tab at the top, then **Load examples**. Nine reports load (the tenth example has a prior study, so it is left out of batch mode). Press **Check reports**.
+Make sure **LI-RADS** is selected on the Analyse screen first: with Lung-RADS selected, **Load examples** loads
+the chest CT examples into the LI-RADS batch. Click the **Batch** tab at the top, then **Load examples**. Nine reports load (the tenth example has a prior study, so it is left out of batch mode). Press **Check reports**.
 
 **What you will see:** a summary row across the top with the number of observations, how many contradict
 the rules, how many could change management, how many need review, and the documentation score. Below it,
@@ -315,7 +317,7 @@ Stay calm and keep talking. Every one of these has an answer.
 | --- | --- | --- |
 | The page will not load | The PowerShell window was closed. Reopen it and run `run.ps1` again. Takes about ten seconds. | "One moment, bringing the server back up." |
 | The screen says the deterministic reader is in use | The model is not running. Everything still works, but **skip step 1**, because that case comes out as LR-3 without the model. Use step 2 instead. Step 8 (Lung-RADS) and the Evidence screens never use the model, so they are unaffected. | "The local model is not loaded, so it is running the deterministic reader. The rules and the envelope are unchanged." |
-| An analysis is slow | Normal. About four seconds per report in Standard mode and about eleven in Thorough, longer on the first one after startup. Lung-RADS is instant. | "It is reading the report now." |
+| An analysis is slow | Normal. About five to seven seconds per report in Standard mode and about eleven in Thorough, longer on the first one after startup. Batch mode takes thirty to forty seconds for the nine examples. Lung-RADS is instant. | "It is reading the report now." |
 | The laptop or the projector fails completely | Play the recorded demonstration video. | "I have a recording of the same session, let me play that." |
 | A result differs from what this guide says | Do not argue with the screen. Read out what it actually shows and move on. | "That is what it computed, and the Why panel shows the path it took." |
 

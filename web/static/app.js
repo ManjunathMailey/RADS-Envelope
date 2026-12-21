@@ -415,7 +415,7 @@ function downloadReport() {
 /* ---------------- reporting system ---------------- */
 const SYSTEM_TEXT = {
   lirads: { h: "Every LI-RADS category,<br>checked before you sign.", lede: "Paste a liver CT or MRI report. You get the ACR category, every category it could still be, and the one question that settles it.",
-            ph: "Paste the findings here, or drop a .txt or .docx file", tol: 2, tolNote: "Measurement variability considered around each reported size." },
+            ph: "Paste the findings here, or drop a .txt or .docx file", tol: 2, tolNote: "Measurement variability considered around each reported size. In Thorough mode it widens automatically when the readings disagree on the size." },
   lungrads: { h: "Every Lung-RADS category,<br>checked before you sign.", lede: "Paste a low-dose screening chest CT report. You get the Lung-RADS category, every category it could still be, and what would settle it.",
               ph: "Paste a low-dose screening CT report here", tol: 1.5, tolNote: "Lung-RADS uses 1.5 mm, its own growth threshold, not a measurement study." },
 };

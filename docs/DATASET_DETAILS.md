@@ -87,25 +87,32 @@ All PNG. Sizes in pixels are width by height.
 | --- | --- | --- | --- | --- | --- |
 | `fig_accuracy_dev_test.png` | 2288 by 1142 | 87,386 B | accuracy with 95% CI, all arms, development vs test | `data_tools/make_figures.py` from the result files | project |
 | `fig_contradiction.png` | 1823 by 1051 | 87,155 B | contradiction rate, B1 vs rule-computed arms | same | project |
-| `fig_alerts.png` | 1902 by 922 | 50,558 B | decision-critical alerts vs flagging any uncertainty | same | project |
+| `fig_alerts.png` | 1902 by 922 | 51,134 B | decision-critical alerts vs flagging any uncertainty | same | project |
 | `fig_confusion_real.png` | 1421 by 1072 | 56,682 B | Ours-consensus confusion matrix, real cases | same | project |
 | `ct_preview_HCC_001.png` | 1129 by 728 | 295,020 B | arterial and portal phases with the expert tumour outline | `data_tools/ct_lesions.py preview` | derived from HCC-TACE-Seg, CC BY 4.0 |
 | `ct_preview_HCC_002.png` | 1129 by 728 | 305,103 B | same, patient HCC_002 | same | same |
 | `ct_preview_HCC_008.png` | 1129 by 728 | 368,723 B | same, patient HCC_008 | same | same |
 | `app_01_landing.png` | 2880 by 7470 | 768,678 B | landing page, full length (device scale factor 2) | browser screenshot | project |
-| `app_02_rp002_result.png` | 1440 by 1259 | 181,777 B | analyser on RP002 (real case) | browser screenshot | project; case text CC BY-NC-SA 3.0 |
-| `app_03_s1_decision_critical.png` | 1440 by 1996 | 223,502 B | S1: decision-critical envelope and question | browser screenshot | project |
-| `app_04_s1_after_present_addendum.png` | 1440 by 1362 | 162,421 B | S1 after answering Present, with addendum | browser screenshot | project |
-| `app_05_s2_report_check.png` | 1440 by 1672 | 186,052 B | S2: report check "contradicts" | browser screenshot | project |
-| `app_06_rp003_deferred.png` | 1440 by 1250 | 158,815 B | RP003 deferred (real case) | browser screenshot | project; case text CC BY-NC-SA 3.0 |
+| `app_02_rp002_result.png` | 1440 by 1259 | 182,365 B | analyser on RP002 (real case) | browser screenshot | project; case text CC BY-NC-SA 3.0 |
+| `app_03_s1_decision_critical.png` | 1440 by 1996 | 224,220 B | S1: decision-critical envelope and question | browser screenshot | project |
+| `app_04_s1_after_present_addendum.png` | 1440 by 1362 | 163,098 B | S1 after answering Present, with addendum | browser screenshot | project |
+| `app_05_s2_report_check.png` | 1440 by 1672 | 186,953 B | S2: report check "contradicts" | browser screenshot | project |
+| `app_06_rp003_deferred.png` | 1440 by 1250 | 160,906 B | RP003 deferred (real case) | browser screenshot | project; case text CC BY-NC-SA 3.0 |
 | `app_07_batch_samples.png` | 1440 by 1798 | 260,561 B | batch mode on the demo samples | browser screenshot | project |
-| `app_08_fhir_export.png` | 1440 by 1259 | 184,208 B | FHIR export from a result | browser screenshot | project |
+| `app_08_fhir_export.png` | 1440 by 1259 | 184,636 B | FHIR export from a result | browser screenshot | project |
 | `landing_v2_light_1440.png` | 1440 by 3735 | 339,648 B | landing page, light mode, desktop | browser screenshot | project |
 | `landing_v2_dark_1440.png` | 1440 by 3735 | 336,495 B | landing page, dark mode, desktop | browser screenshot | project |
 | `landing_v2_light_390.png` | 390 by 4978 | 291,096 B | landing page, light mode, phone width | browser screenshot | project |
 | `landing_v2_dark_390.png` | 390 by 4978 | 289,351 B | landing page, dark mode, phone width | browser screenshot | project |
 | `landing_v2_demo_after_present.png` | 552 by 583 | 47,948 B | landing example after answering Present | browser screenshot | project |
 | `readme_hero.png` | 1440 by 780 | 161,728 B | README header image (crop of the landing page) | crop of `app_01_landing.png` | project |
+| `fig_metamorphic.png` | 2775 by 1346 | 213,895 B | metamorphic violation rate per relation, one group per arm; original suite, run before the Phase 5 extraction changes (title says so) | `data_tools/make_figures.py` from the result files | project |
+| `fig_risk_coverage.png` | 1819 by 1245 | 132,137 B | risk-coverage: error rate against the share of cases committed to | `data_tools/make_figures.py` from the result files | project |
+| `fig_envelope_example.png` | 3996 by 1320 | 295,282 B | the Certainty Envelope on one real development report (EPMC018) | `data_tools/make_figures.py`, recomputed by the engine from stored inputs | project; case text CC BY |
+| `fig_architecture.png` | 3082 by 1215 | 241,646 B | pipeline stages around the declarative rule file, in the order the code runs them | drawn by `data_tools/make_figures.py` (`architecture()`); no result data | project |
+| `app_09_lungrads_result.png` | 1440 by 1246 | 124,704 B | Lung-RADS result (demo step 8) | browser screenshot | project |
+| `app_10_evidence_robustness.png` | 1440 by 2308 | 318,063 B | Evidence tab: live robustness check on the hedged example, with the worked example opened | browser screenshot | project; EPMC014 case text CC BY |
+| `app_11_evidence_rules_lungrads.png` | 1440 by 3151 | 437,907 B | Evidence tab: the Lung-RADS rule file shown as data | browser screenshot | project |
 
 ### 2.7 Raw downloads (`data/raw/`, git-ignored)
 

@@ -9,6 +9,9 @@ Writes 300 dpi PNGs with a white background and no titles into docs\figures\:
   fig_alerts.png              decision-critical alerts vs flagging any uncertainty (robustness test)
   fig_confusion_real.png      Ours-consensus confusion matrix on development + test real cases
   fig_metamorphic.png         metamorphic violation rate per relation, one group per arm (real reports)
+  fig_risk_coverage.png       error rate against the share of cases committed to (risk-coverage)
+  fig_envelope_example.png    the Certainty Envelope on one real development report
+  fig_architecture.png        the pipeline stages around the declarative rule file (drawn, no result data)
 """
 from __future__ import annotations
 
@@ -344,6 +347,73 @@ def envelope_example():
     save(fig, "fig_envelope_example.png")
 
 
+STAGES = {"extract": ("#dbeafe", "#1d4ed8"), "verify": ("#fef3c7", "#b45309"),
+          "decide": ("#dcfce7", "#15803d"), "out": ("#ede9fe", "#6d28d9")}
+
+
+def architecture():
+    """The pipeline as the code runs it (no result data): each reader's output passes the evidence check and the
+    size guard before the readers are combined; grounding and the scope gate follow; the declarative rule file feeds
+    the one engine, then the envelope, the impression and the outputs (radsenvelope/pipeline.py)."""
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+    fig, ax = plt.subplots(figsize=(13, 5))
+    ax.set_xlim(0, 130)
+    ax.set_ylim(0, 50)
+    ax.axis("off")
+
+    def box(x, y, w, h, title, sub, stage):
+        fill, edge = STAGES[stage]
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=1.2", fc=fill, ec=edge, lw=1.3))
+        ax.text(x + w / 2, y + h * 0.66, title, ha="center", va="center", fontsize=8.4, color=INK, fontweight="bold")
+        ax.text(x + w / 2, y + h * 0.29, sub, ha="center", va="center", fontsize=6.5, color=MUTED, linespacing=1.15)
+        return (x, y, w, h)
+
+    def at(b, side):
+        x, y, w, h = b
+        return {"r": (x + w, y + h / 2), "l": (x, y + h / 2), "t": (x + w / 2, y + h), "b": (x + w / 2, y)}[side]
+
+    def arrow(a, b):
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9, color=MUTED, lw=1.0, shrinkA=1, shrinkB=1))
+
+    r = box(2, 29.5, 10, 9, "Report", "paste, .txt\nor .docx", "extract")
+    s = box(15, 29.5, 12, 9, "Segmentation", "one block per\nobservation", "extract")
+    llm_ = box(30, 35, 15, 8, "LLM extractor", "JSON-schema constrained,\nlocal model", "extract")
+    lex = box(30, 24.5, 15, 8, "Lexicon extractor", "deterministic", "extract")
+    g1 = box(48, 35, 17, 8, "Evidence + size guard", "no span: not documented\nsize must be in the text", "verify")
+    g2 = box(48, 24.5, 17, 8, "Evidence + size guard", "no span: not documented\nsize must be in the text", "verify")
+    c = box(68, 29.5, 14, 9, "Consensus", "readers disagree:\nuncertain", "extract")
+    gr = box(85, 29.5, 17, 9, "Grounding check", "quoted words must\nappear in the report", "verify")
+    sc = box(105, 29.5, 17, 9, "Scope gate", "defers LR-M, LR-TIV,\nLR-TR, ultrasound", "verify")
+    for a, b in ((r, s), (llm_, g1), (lex, g2), (c, gr), (gr, sc)):
+        arrow(at(a, "r"), at(b, "l"))
+    arrow(at(s, "r"), at(llm_, "l"))
+    arrow(at(s, "r"), at(lex, "l"))
+    arrow(at(g1, "r"), at(c, "l"))
+    arrow(at(g2, "r"), at(c, "l"))
+
+    rf = box(2, 4, 21, 11, "Declarative rule file", "rule_list/1 YAML\nLI-RADS v2018 · Lung-RADS v2022", "out")
+    e = box(27, 4, 17, 11, "Rule engine", "one interpreter,\nno system-specific code", "decide")
+    v = box(48, 4, 21, 11, "Certainty Envelope", "reachable categories, witnesses,\nmanagement, decisive question", "decide")
+    im = box(73, 4, 19, 11, "Impression", "generated from the result,\nparsed back and verified", "decide")
+    ui = box(98, 10.5, 24, 6.5, "Analyser UI", "category, envelope, alert", "out")
+    fh = box(98, 1.5, 24, 6.5, "HL7 FHIR R4 Bundle", "export", "out")
+    for a, b in ((rf, e), (e, v), (v, im)):
+        arrow(at(a, "r"), at(b, "l"))
+    arrow(at(im, "r"), at(ui, "l"))
+    arrow(at(im, "r"), at(fh, "l"))
+    # scope gate to rule engine, routed through the gap between the rows
+    (x0, y0), (x1, y1), gap = at(sc, "b"), at(e, "t"), 21.5
+    ax.plot([x0, x0, x1], [y0 - 0.3, gap, gap], color=MUTED, lw=1.0, solid_joinstyle="round")
+    arrow((x1, gap), (x1, y1))
+
+    for i, (stage, label) in enumerate((("extract", "Extraction"), ("verify", "Verification"),
+                                        ("decide", "Decision"), ("out", "Rule file and outputs"))):
+        fill, edge = STAGES[stage]
+        ax.add_patch(Rectangle((2 + i * 22, 46.2), 2.4, 2.2, fc=fill, ec=edge, lw=1.0))
+        ax.text(5.2 + i * 22, 47.3, label, fontsize=7.5, color=MUTED, va="center")
+    save(fig, "fig_architecture.png")
+
+
 def main():
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = FONT
@@ -356,6 +426,7 @@ def main():
     metamorphic()
     risk_coverage()
     envelope_example()
+    architecture()
 
 
 if __name__ == "__main__":

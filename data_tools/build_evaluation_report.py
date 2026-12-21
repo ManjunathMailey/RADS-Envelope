@@ -205,7 +205,26 @@ def protocol() -> list[str]:
     lines.append("**Rules.** Held-out cases are scored only with `RADS_RUN_TEST=1`; every test run is logged with its git "
                  "commit and prompt hash (`data/real/test_runs.log`). A prompt change must come from a development error "
                  "and cite the LI-RADS v2018 definition it implements; every results file stores the prompt hash.")
+    lines += _version_and_tags()
     return lines + [""]
+
+
+def _version_and_tags() -> list[str]:
+    """The release tag against the package version string, read from git rather than typed."""
+    import re
+    tag = "v2.0.0"
+    at_tag = git("show", f"{tag}:radsenvelope/__init__.py")
+    now = (ROOT / "radsenvelope" / "__init__.py").read_text(encoding="utf-8")
+    find = lambda t: (re.search(r'__version__\s*=\s*"([^"]+)"', t or "") or [None, None])[1]  # noqa: E731
+    v_tag, v_now = find(at_tag), find(now)
+    if not at_tag or v_tag == v_now:
+        return []
+    sha = git("rev-parse", "--short", f"{tag}^{{commit}}")
+    tags = [t for t in FREEZE_TAGS if git("rev-parse", "--verify", "--quiet", f"{t}^{{commit}}")]
+    return [f"**Versions and tags.** Freeze tags {', '.join(f'`{t}`' for t in tags)}, then the release tag `{tag}` "
+            f"(commit `{sha}`), which marks the final held-out run. The version string in `radsenvelope/__init__.py` "
+            f"reads `{v_tag}` at that tag; it was corrected to `{v_now}` after the tag was cut, so a checkout of `{tag}` "
+            f"still reports `{v_tag}`. The tag was deliberately left where it is, because it marks a scored run."]
 
 
 FREEZE_TAGS = ("eval-freeze", "eval-freeze-2", "eval-freeze-3", "eval-freeze-4", "eval-freeze-5")

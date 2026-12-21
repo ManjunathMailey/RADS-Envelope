@@ -150,7 +150,7 @@ async function renderEvaluation() {
       <div class="note">${esc(m.note)} Violations shown as violations / cases.</div>`;
     $("evBody").innerHTML = `<div class="card ev-card"><div class="kicker">Stored results · the same files docs/EVALUATION.md is generated from</div>
       ${comp(e.development, "Development set (real cases)")}
-      ${comp(e.test, "Held-out test set (real cases, scored once)", '<div class="note">The test split is all Europe PMC narrative case reports; see EVALUATION.md section 10.</div>')}
+      ${comp(e.test, "Held-out test set (real cases, final run)", '<div class="note">The test split was scored twice, at an interim and a final stage, with identical categories (EVALUATION.md section 3). It is all Europe PMC narrative case reports; see section 10. Its one case whose reference lies outside the envelope is the named limit of the method: a confident misreading, which the envelope cannot widen over (section 14).</div>')}
       ${comp(e.robustness, "Robustness test (rule-generated reports, not accuracy)")}
       ${meta}</div>`;
   } catch (err) { $("evBody").textContent = err.message; }

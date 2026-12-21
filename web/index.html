@@ -55,12 +55,12 @@
               <button type="button" data-n="1" aria-pressed="true">Standard</button>
               <button type="button" data-n="3" aria-pressed="false">Thorough</button>
             </div>
-            <small>Thorough reads the report three times and treats disagreement as uncertainty.</small>
+            <small>Standard reads the report once with the language model. Thorough reads it three times and adds the rule-based reader, and treats any disagreement between readings as uncertainty.</small>
           </div>
           <div class="opt">
-            <span>Size tolerance <b id="tolVal">±2 mm</b></span>
+            <span>Base size tolerance <b id="tolVal">±2 mm</b></span>
             <input id="tol" type="range" min="0" max="4" step="0.5" value="2" aria-label="Size tolerance in millimetres">
-            <small id="tolNote">Measurement variability considered around each reported size.</small>
+            <small id="tolNote">Measurement variability considered around each reported size. In Thorough mode it widens automatically when the readings disagree on the size.</small>
           </div>
           <label class="opt check" for="risk" id="optRisk">
             <input id="risk" type="checkbox" checked>

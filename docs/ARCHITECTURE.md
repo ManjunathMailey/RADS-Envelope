@@ -52,9 +52,12 @@ flowchart LR
 
 Each feature takes one of four states: `present`, `absent`, `uncertain`, `not_documented`.
 Ancillary features are optional in LI-RADS, so an undocumented ancillary feature is treated as not
-applied. Size is an interval: the reported value plus or minus a tolerance (default 2 mm, matching
-reported inter-reader measurement variability), widened further when repeated extractions disagree
-on the size.
+applied. Size is an interval: the reported value plus or minus a tolerance. The tolerance is 2 mm for
+a single reading (from the WAW-TACE measurement-variability analysis, EVALUATION.md section 8) and is
+not a constant: it widens by half the spread when Thorough mode's repeated readings disagree on the
+size, and under consensus by the full disagreement between the two readers, `2 mm + |LLM size -
+lexicon size|`, so the interval always contains both readings. On held-out case EPMC011 the readers
+returned 13 and 17 mm and the tolerance became 6 mm (EVALUATION.md section 3).
 
 **Size integrity guard.** The table is keyed on size, and a language model can drop a decimal point
 (9.5 mm read as 95). `extraction/sizes.py` parses every size the report writes with a unit
@@ -71,9 +74,12 @@ Let `U` be the set of unresolved features and `I` the size interval. The envelop
 
 Because the rule table is piecewise constant in size, it is enough to evaluate the interval end
 points, the reported size, and the two sides of every cut-off inside the interval. With six binary
-features and cut-offs at 10 and 20 mm the enumeration is at most 2^6 x 7 = 448 rule evaluations
-(2^6 x 5 = 320 when the interval holds at most one cut-off, as it always does at plus or minus 2 mm), so `E` is computed
-exactly, in well under a millisecond.
+features and cut-offs at 10 and 20 mm there are at most seven size points (the reported size, both
+ends of the interval, and both sides of each cut-off inside it), so the enumeration is at most
+2^6 x 7 = 448 rule evaluations whatever the tolerance. A single reading at plus or minus 2 mm can hold
+at most one cut-off (2^6 x 5 = 320), but a widened interval can straddle both: EPMC011's 7 to 19 mm
+interval held the 10 mm cut-off, and a wider one can hold 10 and 20 mm together. `E` is computed
+exactly, in about 0.6 ms per observation on the development inputs (EVALUATION.md section 15).
 
 For every category in `E` the engine also returns a **witness**: the completion with the fewest
 departures from the ACR point assumption (hedged features are cheaper assumptions than undocumented

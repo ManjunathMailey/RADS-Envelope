@@ -408,8 +408,10 @@ def _metamorphic_summary() -> dict | None:
         row["defer_by_transform"] = {t: res["summary"]["by_transform"].get(t) for t in
                                      ("inject_tumour_in_vein", "inject_rim_targetoid", "inject_treated")}
         arms.append(row)
-    return {"arms": arms, "note": "Robustness and capability are never pooled. The test column is observational: the "
-                                  "suite reads test-report text, never their reference labels."} if arms else None
+    return {"arms": arms, "note": "This is the original suite, run before the Phase 5 extraction changes; the Phase 5 "
+                                  "reruns and the structured-row suite are in EVALUATION.md section 12. Robustness and "
+                                  "capability are never pooled. The test column is observational: the suite reads "
+                                  "test-report text, never their reference labels."} if arms else None
 
 
 class RobustnessRequest(BaseModel):
